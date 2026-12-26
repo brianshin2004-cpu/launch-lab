@@ -31,17 +31,17 @@ export function sampleSignals(index) {
 export const PRESETS = [
   { id: 'scent', title: '손으로 만든 향', sub: '실물 상품 · 한국에서 북미, 일본으로', cfg: {
     brand: { name: 'Onsol', line: '숲 냄새를 담은 고체 향', tone: 'premium' },
-    product: { name: '고체 향 20g', kind: 'goods', category: null, price: 38000, cost: 9000, refPrice: 36000, quality: 58, firstBatch: 150 },
+    product: { name: '고체 향 20g', kind: 'goods', type: 'scent', category: null, price: 38000, cost: 9000, refPrice: 36000, quality: 55, firstBatch: 150 },
     founder: { capital: 25000000, living: 1600000, salary: 800000, hours: 40, strength: 'product' },
     channel: 'both', ship: 'direct', home: 'KR', targets: ['US', 'JP'] } },
   { id: 'saas', title: '작은 가게용 예약 앱', sub: '구독 소프트웨어 · 한국에서 일본, 영국으로', cfg: {
     brand: { name: 'Tably', line: '1분 만에 만드는 예약 페이지', tone: 'value' },
-    product: { name: '월 구독', kind: 'saas', category: null, price: 19000, cost: 500, refPrice: 22000, quality: 45, firstBatch: 0 },
+    product: { name: '월 구독', kind: 'saas', type: 'shop', category: null, price: 19000, cost: 500, refPrice: 22000, quality: 40, firstBatch: 0 },
     founder: { capital: 18000000, living: 1500000, salary: 1000000, hours: 45, strength: 'product' },
     channel: 'own', ship: 'direct', home: 'KR', targets: ['JP', 'GB'] } },
   { id: 'class', title: '영상 편집 템플릿', sub: '디지털 상품 · 한국에서 북미로', cfg: {
     brand: { name: '컷노트', line: '혼자 만드는 사람을 위한 편집 틀', tone: 'expert' },
-    product: { name: '템플릿 묶음', kind: 'digital', category: null, price: 49000, cost: 0, refPrice: 45000, quality: 62, firstBatch: 0 },
+    product: { name: '템플릿 묶음', kind: 'digital', type: 'template', category: null, price: 49000, cost: 0, refPrice: 45000, quality: 55, firstBatch: 0 },
     founder: { capital: 8000000, living: 1400000, salary: 1400000, hours: 25, strength: 'content' },
     channel: 'own', ship: 'direct', home: 'KR', targets: ['US'] } },
 ];

@@ -1,5 +1,5 @@
 // 서버와 주고받기. 화면은 젠랭크 키를 읽을 수 없다.
-import { signals, assumedSignals } from './genrank.js';
+import { signals, assumedSignals, pricesIn, priceSummary } from './genrank.js';
 import { sampleSignals } from './sample.js';
 import { MARKETS } from './markets.js';
 export class ApiError extends Error { constructor(code, msg, wait) { super(msg); this.code = code; this.wait = wait; } }
@@ -40,8 +40,19 @@ async function patient(fn, say) { // 1분 제한은 기다렸다가 한 번 더
   }
 }
 
-export async function loadSignals(cfg, useReal, say = () => {}) {
-  const ids = [cfg.home, ...cfg.targets.filter(t => t !== cfg.home)], out = {};
+// 이 분야를 물은 AI 답변에 적힌 가격 (질문 3개)
+export async function answerPrices(key, say = () => {}) {
+  const qs = ((await patient(() => gr(`/categories/${key}/questions`, 'ko', { limit: 100 }), say)).data.questions || []).filter(q => q.status !== 'retired');
+  const rank = q => (/가격|가성비|비용|저렴|얼마/.test(q.text) ? 1e9 : 0) + (+q.signals?.naver_mobile || 0) + (+q.signals?.google || 0);
+  const pick = qs.sort((a, b) => rank(b) - rank(a)).slice(0, 3), all = [];
+  let week = null;
+  for (const q of pick) { const d = (await patient(() => gr(`/questions/${q.slug}/results`, 'ko'), say)).data; week = d.week_start || week; for (const r of d.responses || []) all.push(...pricesIn(r.response_text, 'ko')); }
+  return { sum: priceSummary(all), n: all.length, week, questions: pick.map(q => ({ text: q.text, slug: q.slug })) };
+}
+
+export async function loadSignals(cfg, useReal, say = () => {}, only) {
+  // 고르지 않은 나라도 한 화면에서 비교하도록 모두 준비한다
+  const ids = only || [cfg.home, ...Object.keys(MARKETS).filter(t => t !== cfg.home)], out = {};
   let done = 0; const total = ids.filter(id => MARKETS[id].index).length * 3;
   for (const id of ids) {
     const lang = MARKETS[id].index;

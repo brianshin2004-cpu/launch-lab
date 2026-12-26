@@ -103,7 +103,7 @@ class T(unittest.TestCase):
 
     def test_paths(self):
         self.req("/api/key", {"key": GOOD}); HITS.clear()
-        for x in ("/api/gr/questions/results?language=ko", "/api/gr/categories/../runs?language=ko", "/api/gr/categories?language=xx", "/api/gr/categories?language=ko&evil=1", "/api/gr/categories"):
+        for x in ("/api/gr/questions/results?language=ko&slugs=a", "/api/gr/categories/../runs?language=ko", "/api/gr/categories?language=xx", "/api/gr/categories?language=ko&evil=1", "/api/gr/categories"):
             self.assertEqual(self.req(x)[0], 404, x)
         self.assertEqual(HITS, [])
         for x in ("/../server/server.py", "/%2e%2e/server/server.py", "/..%2fshared/routes.json"):

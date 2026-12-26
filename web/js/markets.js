@@ -20,10 +20,10 @@ export const MARKET_FIELDS = {
 
 // 제품 종류별 가정값
 export const KINDS = {
-  goods:   { name: '실물 상품',     conv: 0.019, cpc: 420, hours: 0.16, repeat: 0.09, fade: 0.05, perUser: 0,    returns: 0.05 },
-  digital: { name: '디지털 상품',   conv: 0.0065, cpc: 420, hours: 0.03, repeat: 0.035, fade: 0.05, perUser: 0,    returns: 0.03 },
-  saas:    { name: '구독 소프트웨어', conv: 0.0038, cpc: 650, hours: 0.1, repeat: 0,    fade: 0.065, perUser: 700, returns: 0.01 },
-  service: { name: '온라인 서비스', conv: 0.005, cpc: 700, hours: 3.0,  repeat: 0.12, fade: 0.05, perUser: 0,    returns: 0.02 },
+  goods:   { name: '실물 상품',     conv: 0.019, cpc: 420, hours: 0.16, repeat: 0.09, fade: 0.05, perUser: 0,    returns: 0.05, ref: 33000 },
+  digital: { name: '디지털 상품',   conv: 0.0065, cpc: 420, hours: 0.03, repeat: 0.035, fade: 0.05, perUser: 0,    returns: 0.03, ref: 42000 },
+  saas:    { name: '구독 소프트웨어', conv: 0.0038, cpc: 650, hours: 0.1, repeat: 0,    fade: 0.065, perUser: 700, returns: 0.01, ref: 22000 },
+  service: { name: '온라인 서비스', conv: 0.005, cpc: 700, hours: 3.0,  repeat: 0.12, fade: 0.05, perUser: 0,    returns: 0.02, ref: 100000 },
 };
 
 export const TONES = {
@@ -34,9 +34,10 @@ export const TONES = {
 };
 
 export const CHANNELS = {
-  own:    { name: '자사몰',       fee: 0.035, reach: 1.0,  trust: 0,    note: '수수료가 낮고 고객이 내 것입니다.' },
-  market: { name: '마켓플레이스', fee: 0.15,  reach: 1.4,  trust: 0.1,  note: '방문이 많지만 수수료 15%를 냅니다.' },
-  both:   { name: '둘 다',        fee: 0.095, reach: 1.25, trust: 0.05, note: '중간 수수료, 관리 시간이 더 듭니다.' },
+  own:    { fee: 0.035, reach: 1.0,  trust: 0 },
+  store:  { fee: 0.15,  reach: 1.25, trust: 0.15 },
+  market: { fee: 0.15,  reach: 1.4,  trust: 0.1 },
+  both:   { fee: 0.095, reach: 1.25, trust: 0.05 },
 };
 
 export const SHIPS = {

@@ -1,12 +1,11 @@
 // 화면 도우미: 자동으로 글자를 안전하게 바꾸는 템플릿, 숫자 표기, 차트
+import { int, won, pct } from './fmt.js';
+export { int, won, pct };
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 export const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const put = v => v == null || v === false ? '' : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(put).join('') : esc(v);
 export const h = (a, ...v) => new Raw(a.reduce((o, s, i) => o + s + (i < v.length ? put(v[i]) : ''), ''));
 
-export const int = x => Math.round(x).toLocaleString('ko-KR');
-export const won = x => { const a = Math.abs(x), g = x < 0 ? '-' : ''; if (a >= 1e8) return `${g}${(a / 1e8).toFixed(a >= 1e9 ? 1 : 2).replace(/\.?0+$/, '')}억원`; if (a >= 1e5) return `${g}${int(a / 1e4)}만원`; return `${g}${int(a)}원`; };
-export const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
 export const tag = k => h`<span class="tag ${{ real: 'real', calc: 'calc', guess: 'guess', demo: 'demo' }[k]}">${{ real: '젠랭크', calc: '계산', guess: '가정', demo: '예시' }[k]}</span>`;
 
 export function hbars(items, max = Math.max(...items.map(i => i.v), 1e-9), fmt = x => pct(x)) {

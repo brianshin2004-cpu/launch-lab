@@ -3,14 +3,15 @@ import { SOURCE_TYPES } from './markets.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const num = x => (Number.isFinite(+x) ? +x : 0);
 
-export function difficultyOf(comp) {
-  if (!comp.length) return 0.4;
+export function difficultyParts(comp) {
+  if (!comp.length) return null;
   const all = comp.reduce((a, c) => a + c.mentions, 0);
   const top = comp.slice(0, 5);
   const avg = top.reduce((a, c) => a + c.rate, 0) / top.length;
   const conc = all ? top.reduce((a, c) => a + c.mentions, 0) / all : 0;
-  return clamp(0.1 + 0.6 * avg + 0.3 * conc, 0.1, 0.95);
+  return { avg, conc, value: clamp(0.1 + 0.6 * avg + 0.3 * conc, 0.1, 0.95) };
 }
+export const difficultyOf = comp => difficultyParts(comp)?.value ?? 0.4;
 
 export function signals(matrix, citations, questions, source = 'genrank') {
   const comp = (matrix?.rows || []).filter(r => r.rank != null).map(r => {
@@ -36,6 +37,26 @@ export function signals(matrix, citations, questions, source = 'genrank') {
     difficulty: difficultyOf(comp),
     demandMult: volume > 0 ? clamp(0.6 + 0.2 * (Math.log10(volume) - 2), 0.5, 1.5) : 1,
   };
+}
+
+// AI 답변 글에서 가격을 찾는다. 원화로 바꿀 때는 가정 환율을 쓴다.
+export const RATE = { ko: 1, en: 1400, ja: 9.3 };
+export function pricesIn(text, lang) {
+  const out = [], n = x => parseFloat(String(x).replace(/,/g, '')); let t = String(text || ''), m;
+  if (lang === 'ko') {
+    t = t.replace(/(\d+(?:\.\d+)?)\s*(?:~|-|–|에서)\s*(\d+(?:\.\d+)?)\s*만\s*원/g, '$1만원 $2만원');
+    const a = /(\d+(?:\.\d+)?)\s*만\s*(?:(\d)\s*천)?\s*(\d{1,3}(?:,\d{3})|\d{3,4})?\s*원/g;
+    while ((m = a.exec(t))) out.push(n(m[1]) * 1e4 + (m[2] ? +m[2] * 1000 : 0) + (m[3] ? n(m[3]) : 0));
+    t = t.replace(a, ' '); // 이미 센 것은 지운다
+    const b = /(?:^|[^\d,.만천])(\d{1,3}(?:,\d{3})+|\d{4,8})\s*원/g; while ((m = b.exec(t))) out.push(n(m[1]));
+  } else if (lang === 'en') { const a = /\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\s*(?:million|billion|[mbk]\b))/gi; while ((m = a.exec(t))) out.push(n(m[1]) * RATE.en); }
+  else { const a = /(\d{1,3}(?:,\d{3})+|\d{3,7})\s*円/g; while ((m = a.exec(t))) out.push(n(m[1]) * RATE.ja); const b = /[¥￥]\s?(\d{1,3}(?:,\d{3})+|\d{3,7})/g; while ((m = b.exec(t))) out.push(n(m[1]) * RATE.ja); }
+  return out.filter(x => x >= 500 && x <= 2e7);
+}
+export function priceSummary(list) {
+  if (list.length < 5) return null;
+  const a = [...list].sort((x, y) => x - y), at = p => a[Math.min(a.length - 1, Math.floor(p * a.length))], r = x => Math.round(x / 100) * 100;
+  return { n: a.length, lo: r(at(0.25)), mid: r(at(0.5)), hi: r(at(0.75)) };
 }
 
 // 젠랭크가 재지 않는 시장: 모두 가정값
