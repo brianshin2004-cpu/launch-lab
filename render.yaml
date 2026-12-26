@@ -14,6 +14,8 @@ services:
         value: "60"
       - key: VISITOR_LIMIT
         value: "30"
+      - key: PROXY_HOPS # Render는 방문자 주소 뒤에 두 개를 더 붙인다 (/api/me 로 확인)
+        value: "3"
       - key: CACHE_HOURS
         value: "72"
       - key: GENRANK_API_KEY
