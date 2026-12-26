@@ -198,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
         if WEB.resolve() not in f.parents or not f.is_file():
             return self.send(404, b"Not found", "text/plain")
         kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-        self.send(200, f.read_bytes(), kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "no-cache")
+        self.send(200, f.read_bytes(), kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=86400" if kind.startswith("image/") else "no-cache")
 
     def do_POST(self):
         size = int(self.headers.get("Content-Length") or 0)

@@ -1,4 +1,5 @@
-// 픽셀 그림. 모두 이 코드로 그린 원본이다. 한 칸 = 사각형 하나, [x, y, 너비, 높이, 색]
+// 픽셀 그림. 가게, 손님, 등장인물은 이 코드로 그린 원본이고 창업가 유형 여덟은 animals.js의 동물이다. 한 칸 = 사각형 하나, [x, y, 너비, 높이, 색]
+import { ANIMALS, animalImg, animalIn } from './animals.js';
 export const INK = '#1d2b38';
 export const LOOKS = ['#e4572e', '#2a9d8f', '#3a6ea5', '#e0a11b', '#b0507a']; // 가게 색
 const SKIN = '#f6c9a0', BLUSH = '#ee9a86';
@@ -34,7 +35,7 @@ const PROP = {
   cup: ['.WWWW..', '.WWWWW.', '.WWWW.W', '.WWWWW.', '.WWWW..'], parcel: ['YYYYYY', 'YYWWYY', 'YYWWYY', 'YYYYYY', 'YYYYYY'], film: ['RWRWRW', 'KKKKKK', 'KAAAAK', 'KAAAAK', 'KKKKKK'],
   card: ['WWWWWW', 'WRWRWR', 'WWWWWW', 'WRWRWW', 'WWWWWW'], chart: ['WWWWWW', 'WWWWGW', 'WWGWGW', 'WGGWGW', 'WWWWWW'],
 };
-const WHO = { // 유형마다 머리, 옷, 물건
+const WHO = { // 가게 앞 손님들. 동물 그림을 불러오지 못했을 때도 쓴다
   PGF: { hair: '#5b3a29', cloth: '#c97b36', pants: '#4b5a6a', top: 'band', wear: 'apron', prop: 'hammer', a: '#8a5a33', r: '#e4572e' },
   PGW: { hair: '#2e2a33', cloth: '#e0a11b', pants: '#39506b', top: 'cap', prop: 'rocket', r: '#e4572e' },
   PCF: { hair: '#6d6f7b', cloth: '#7fb7be', pants: '#4b5a6a', face: 'glasses', wear: 'coat', prop: 'lens', r: '#e4572e' },
@@ -110,7 +111,7 @@ const raw = r => r.map(([x, y, w, h, c]) => `<path fill="${c}" d="M${x} ${y}h${w
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const signText = (s, name, c) => { const [x, y, w, h] = s, t = [...String(name || '')].slice(0, 12).join(''), wide = [...t].reduce((a, k) => a + (k.charCodeAt(0) > 255 ? 1 : 0.58), 0) || 1, z = Math.min(h - 2, (w - 3) / wide); return `${raw([...box(x, y, w, h, c)])}<text x="${x + w / 2}" y="${(y + h / 2 + z * 0.36).toFixed(2)}" font-size="${z.toFixed(2)}" text-anchor="middle" fill="#fff" font-weight="800">${esc(t)}</text>`; };
 const svg = (w, h, body, label, cls = '', extra = '') => `<svg class="px ${cls}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'} ${extra}>${body}</svg>`;
-export const personSvg = (code, label, o) => svg(o?.prop === false ? 16 : PERSON.w, PERSON.h, raw(person(code, o)), label, 'who');
+export const personSvg = (code, label, o) => ANIMALS[code] ? animalImg(code, label ? esc(label) : '') : svg(o?.prop === false ? 16 : PERSON.w, PERSON.h, raw(person(code, o)), label, 'who');
 export const iconSvg = name => svg(ICON.w, ICON.h, raw(icon(name)), '', 'ic');
 export function shopSvg(level, look, name, label) { const s = shop(level, look); return svg(SHOP.w, SHOP.h + 2, `${raw([[0, 60, 48, 2, '#5b8c4a']])}${raw(s.rects)}${signText(s.sign, name, LOOKS[look % LOOKS.length])}`, label, 'shop'); }
 
@@ -122,7 +123,7 @@ export function townSvg(w = 300, walkers = ['TGW', 'PCF', 'TGF']) { // 노점에
   o.push([0, 66, w, 3, '#79b85c'], [0, 69, w, 1, INK], [0, 70, w, 14, '#d9c7a0'], [0, 70, w, 1, '#efe2c2']); for (let x = 4; x < w; x += 16) o.push([x, 77, 8, 1, '#b9a57c']);
   const spots = [[4, 0, 0, '노점'], [60, 1, 1, '작은 가게'], [118, 2, 3, '인기 매장'], [178, 3, 2, '본사'], [240, 4, 0, '글로벌']];
   const shops = spots.map(([x, lv, look, t]) => { const s = shop(lv, look); return `<g transform="translate(${x} 9)">${raw(s.rects)}${signText(s.sign, t, LOOKS[look])}</g>`; }).join('');
-  const people = walkers.map((c, i) => `<g class="walk w${i}"><g transform="translate(${[30, 150, 235][i]} 57)">${raw(person(c))}</g></g>`).join('');
+  const people = walkers.map((c, i) => animalIn(c, [42, 162, 247][i], 80, 27)).join('');
   return svg(w, H, raw(o) + raw([...tree(52, 69), ...tree(109, 69), ...tree(168, 69), ...tree(230, 69)]) + shops + people, '노점이 작은 가게, 인기 매장, 본사, 글로벌 본사로 커지는 동네', 'town', 'preserveAspectRatio="xMidYMax slice"');
 }
 
@@ -131,7 +132,7 @@ export function sceneSvg(level, look, name, code, crowd = 0, label = '') { // �
   for (const [x, k] of far) o.push([x, 69 - k, 21, k, '#a9dcea']);
   o.push([0, 66, W, 3, '#79b85c'], [0, 69, W, 1, INK], [0, 70, W, 14, '#d9c7a0'], [0, 70, W, 1, '#efe2c2'], ...tree(8, 69), ...tree(150, 69), ...tree(172, 69)); for (let x = 4; x < W; x += 16) o.push([x, 80, 8, 1, '#b9a57c']);
   const who = Object.keys(WHO).filter(c => c !== code), people = Array.from({ length: crowd }, (_, i) => `<g class="walk w${i % 3}"><g transform="translate(${102 + i * 14} ${i % 2 ? 53 : 56})">${raw(person(who[(i * 3 + level) % 7], { prop: false }))}</g></g>`).join('');
-  return svg(W, 84, `${raw([[0, 0, W, 84, '#cfeaf3']])}${raw(o)}<g transform="translate(26 9)">${raw(s.rects)}${signText(s.sign, name, LOOKS[look % LOOKS.length])}</g>${people}<g transform="translate(78 56)">${raw(person(code))}</g>`, label, 'scn', 'preserveAspectRatio="xMidYMax slice"');
+  return svg(W, 84, `${raw([[0, 0, W, 84, '#cfeaf3']])}${raw(o)}<g transform="translate(26 9)">${raw(s.rects)}${signText(s.sign, name, LOOKS[look % LOOKS.length])}</g>${people}${animalIn(code, 88, 80, 27)}`, label, 'scn', 'preserveAspectRatio="xMidYMax slice"');
 }
 
 export function paint(ctx, rects, x, y, k) { for (const [a, b, w, h, c] of rects) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * k), Math.round(y + b * k), Math.ceil(w * k), Math.ceil(h * k)); } }
@@ -152,11 +153,11 @@ const ART = {
   star: () => [...box(2, 6, 40, 24, '#ffffff'), [10, 31, 5, 3, INK], [10, 30, 4, 3, '#ffffff'], ...[0, 1, 2, 3, 4].flatMap(i => grid(['..Y..', '.YYY.', 'YYYYY', '.YYY.', '.Y.Y.'], { Y: i ? '#d3dcd8' : '#f0a81b' }, 5 + i * 7, 11)), [6, 20, 24, 2, '#9fb3c4'], [6, 24, 16, 2, '#9fb3c4']],
 };
 const WALL = { wow: ['#ffd97a', '#f9b85a'], worry: ['#c9dcea', '#a9c4d8'], happy: ['#ffd3c2', '#f6b7a2'], calm: ['#cfe8d8', '#aed3bd'] };
+export const mark = mood => mood === 'wow' ? [[58, 5, 14], [65, 2, 15], [72, 6, 13]].flatMap(([x, y, h]) => [...box(x, y, 3, h - 6, '#e4572e'), ...box(x, y + h - 3, 3, 3, '#e4572e')]) : mood === 'worry' ? outline(grid(['..A..', '.AAA.', 'AAAAA', 'AWAAA', '.AAA.'], { A: '#5bb7d6', W: '#ffffff' }, 60, 9)) : mood === 'happy' ? outline(grid(['.R.R.', 'RRRRR', 'RRRRR', '.RRR.', '..R..'], { R: '#e4572e' }, 60, 8)) : [];
 export function eventSvg(e, label = '') {
   const [a, b] = WALL[e.mood] || WALL.calm, W = 184, H = 58, o = [[0, 0, W, H, a]];
   for (let x = 0; x < W; x += 22) o.push([x, 0, 11, H - 10, b]);
   o.push([0, H - 10, W, 1, INK], [0, H - 9, W, 9, '#e8d6b0'], [0, H - 9, W, 1, '#f6e9cb']);
-  const marks = e.mood === 'wow' ? [[58, 5, 14], [65, 2, 15], [72, 6, 13]].flatMap(([x, y, h]) => [...box(x, y, 3, h - 6, '#e4572e'), ...box(x, y + h - 3, 3, 3, '#e4572e')]) : e.mood === 'worry' ? outline(grid(['..A..', '.AAA.', 'AAAAA', 'AWAAA', '.AAA.'], { A: '#5bb7d6', W: '#ffffff' }, 60, 9)) : e.mood === 'happy' ? outline(grid(['.R.R.', 'RRRRR', 'RRRRR', '.RRR.', '..R..'], { R: '#e4572e' }, 60, 8)) : [];
-  return svg(W, H, `${raw(o)}<g transform="translate(26 0)"><g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>${raw(marks)}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
+  return svg(W, H, `${raw(o)}<g transform="translate(26 0)"><g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>${raw(mark(e.mood))}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
 }
 export const faceSvg = (code, mood) => svg(16, 15, `<g transform="translate(0 -1)">${raw(person(code, { prop: false, mood }).filter(r => r[1] < 17))}</g>`, '', 'face');

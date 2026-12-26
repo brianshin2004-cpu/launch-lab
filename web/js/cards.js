@@ -1,6 +1,7 @@
 // SNS 공유용 카드 세 가지: 캐릭터 수집 카드, CEO 뉴스 속보, 친구 대결 결과. 내용은 모두 이 판의 장부에서 계산한다
 import { CEO } from './quiz.js';
-import { person, shop, paint, LOOKS, INK } from './pixel.js';
+import { person, shop, paint, mark, LOOKS, INK } from './pixel.js';
+import { ANIMALS, BOX, drawAnimal, ready } from './animals.js';
 import { won, int, josa } from './fmt.js';
 import { topRate, MONTHS } from './engine.js';
 import { ownCash, joyOf, openIds, cut } from './state.js';
@@ -87,6 +88,7 @@ function pen(c) {
 const CROWN = [[0, 2, 1, 4, '#f0c04a'], [3, 1, 2, 5, '#f0c04a'], [7, 2, 1, 4, '#f0c04a'], [0, 4, 8, 3, '#f0c04a'], [1, 5, 1, 1, '#d8405b'], [4, 5, 1, 1, '#5bb7d6'], [6, 5, 1, 1, '#d8405b'], [0, 7, 8, 1, INK]];
 function figure(x, code, cx, foot, k, tier = 0) { // 받침대 위의 피규어
   const w = 24 * k; x.fillStyle = CHAR; x.fillRect(cx - w * 0.5, foot - 4, w, 46); x.fillStyle = '#d9a86c'; x.fillRect(cx - w * 0.5 + 6, foot + 2, w - 12, 34); x.fillStyle = '#edc491'; x.fillRect(cx - w * 0.5 + 6, foot + 2, w - 12, 8);
+  const s = k * 0.0765; if (drawAnimal(x, code, cx, foot, s)) { if (tier >= 2) { const [hx, hy] = ANIMALS[code].head; paint(x, CROWN, cx + (hx - BOX.w / 2 - 32) * s, foot - (BOX.foot - hy + 64) * s, 8 * s); } return; }
   paint(x, person(code), cx - 10 * k, foot - 23 * k, k); if (tier >= 2) paint(x, CROWN, cx - 6 * k, foot - 23 * k - 5 * k, k);
 }
 const dots = (x, color) => { x.fillStyle = color; for (let j = 0; j < 23; j++) for (let i = 0; i < 18; i++) x.fillRect(30 + i * 62 + (j % 2) * 31, 24 + j * 60, 10, 10); };
@@ -109,7 +111,8 @@ export function drawNews(c, st) {
   const end = para(d.title, 92, 338, W - 184, 72, 800, CHAR, 3), py = Math.max(490, end + 44), ph = 1000 - py; box(84, py, W - 168, ph, '#d9efe6', CHAR, 6);
   x.save(); x.beginPath(); x.rect(90, py + 6, W - 180, ph - 12); x.clip(); const ground = py + ph - 60; x.fillStyle = '#b9dcc6'; for (let i = 0; i < 8; i++) x.fillRect(90 + i * 118, ground - 90 - (i * 53) % 90, 100, 300); x.fillStyle = '#e8d6b0'; x.fillRect(90, ground, W - 180, 80); x.fillStyle = CHAR; x.fillRect(90, ground, W - 180, 5);
   const k = Math.min(7.4, (ph - 90) / 62), p = shop(lv.i, look), sx = 210, sy = ground - 60 * k; paint(x, p.rects, sx, sy, k); const [a, b, w, h] = p.sign; x.fillStyle = INK; x.fillRect(sx + (a - 1) * k, sy + (b - 1) * k, (w + 2) * k, (h + 2) * k); x.fillStyle = LOOKS[look]; x.fillRect(sx + a * k, sy + b * k, w * k, h * k); text(g.cfg.brand.name, sx + (a + w / 2) * k, sy + (b + h / 2) * k + 12, 36, 800, '#fff', 'center', w * k - 12);
-  const q = Math.min(13, (ph - 80) / 25), dead = g.over?.kind === 'bankrupt'; paint(x, person(grown(g, st.me?.code), { prop: false, mood: dead ? 'worry' : d.w > 62 ? 'wow' : 'happy' }), 640, ground - 22 * q + 24, q); x.restore();
+  const q = Math.min(13, (ph - 80) / 25), code = grown(g, st.me?.code), mood = g.over?.kind === 'bankrupt' ? 'worry' : d.w > 62 ? 'wow' : 'happy';
+  if (drawAnimal(x, code, 800, ground + 24, q * 0.08)) paint(x, mark(mood), 800 - 62 * q, ground - 32 * q, q * 0.85); else paint(x, person(code, { prop: false, mood }), 640, ground - 22 * q + 24, q); x.restore();
   para(d.sub, 92, 1054, W - 184, 34, 500, '#54505c', 3);
   d.facts.forEach(([n, v], i) => { const bx = 84 + i * 308; box(bx, 1150, 296, 92, ['#fff0b8', '#d9efe6', '#e5dcf5'][i], CHAR, 4); text(n, bx + 148, 1184, 24, 600, '#6b6475', 'center'); text(v, bx + 148, 1226, 36, 800, CHAR, 'center', 270); });
   text(`${d.foot} · 게임 속 가상 기사`, 92, 1284, 25, 600, '#6b6475', 'left', 520); text(site(), W - 92, 1284, 25, 600, '#6b6475', 'right', 380);
@@ -125,4 +128,4 @@ export function drawBattle(c, st) {
   text(`${d.a.brand} ${d.a.months}개월, ${d.b.brand} ${d.b.months}개월`, W / 2, 1212, 28, 600, '#6b6475', 'center', W - 200); text('친구와 함께 도전하는 나의 첫 창업', W / 2, 1254, 32, 700, CHAR, 'center'); text(site(), W / 2, 1288, 25, 600, '#6b6475', 'center', W - 200);
 }
 export const DRAW = { ceo: drawCeo, news: drawNews, battle: drawBattle };
-export const paintCards = st => document.querySelectorAll('canvas[data-card]').forEach(c => DRAW[c.dataset.card]?.(c, st));
+export const paintCards = st => { const L = [...document.querySelectorAll('canvas[data-card]')]; if (L.length) ready().then(() => L.forEach(c => c.isConnected && DRAW[c.dataset.card]?.(c, st))); };

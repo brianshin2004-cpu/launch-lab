@@ -2,6 +2,7 @@
 import { h, raw, won, int, tag, esc } from './ui.js';
 import { QUESTIONS, INTERESTS, STYLES, STEPS, CEO, STATS, ITEMS, recommend, match, itemOf, kindName } from './quiz.js';
 import { personSvg, shopSvg, iconSvg, townSvg, sceneSvg, faceSvg, LOOKS } from './pixel.js';
+import { ANIMALS } from './animals.js';
 import { TYPES, MONEY } from './guide.js';
 import { TONES, MARKETS, SOURCE_TYPES } from './markets.js';
 import { sourceFit } from './genrank.js';
@@ -22,7 +23,7 @@ export function home(st) {
   ${f ? h`<p class="bub">${josa(f.name, '이', '가')} 보낸 궁합 초대: ${f.name}의 유형은 <b>${CEO[f.code].name}</b></p>` : r ? h`<p class="bub">${josa(r.name, '이', '가')} 보낸 도전장: "${r.brand}" ${r.months}개월, 잔고 <b>${won(Math.max(0, r.cash))}</b></p>` : ''}
   <h1>나도 CEO 재질일까?</h1><p>어려운 창업을 재미있게 겪어 보는 게임입니다. 질문 10개로 내 유형을 찾고, 노점에서 시작해 24개월을 버텨 보세요.</p>
   <div class="row">${r ? h`<button class="pbtn go" data-act="accept">${r.item ? '같은 아이템으로 도전하기' : '도전하기'}</button>` : ''}${st.me ? h`<button class="pbtn ${r ? '' : 'go'}" data-go="me">${f ? '궁합 보기' : '내 유형과 추천 아이템'}</button><button class="pbtn" data-act="quiz">테스트 다시 하기</button>` : h`<button class="pbtn ${r ? '' : 'go'}" data-act="quiz">${f ? '나도 테스트하고 궁합 보기' : '테스트 시작 (1분)'}</button><button class="pbtn" data-act="own">팔고 싶은 게 이미 있어요</button>`}${g ? h`<button class="pbtn" data-go="${g.over ? 'result' : 'play'}">이어서 하기: ${g.cfg.brand.name} ${g.month}개월차</button>` : ''}</div></div>${pic(townSvg())}</section>
-  <section><h2>여덟 명 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c))}<b>${CEO[c].name}</b></div>`)}</div></section>
+  <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div></section>
   ${hall(st)}
   <section><h2>게임처럼 고르고, 현실처럼 계산합니다</h2><div class="three"><div>${pic(faceSvg('post', 'wow'))}<h3>사건이 생기고, 내가 정합니다</h3><p>릴스가 터졌는데 재고가 없다면? 예약 판매, 긴급 생산, 한정판. 고른 대로 이야기가 이어집니다.</p></div><div>${pic(faceSvg('mori'))}<h3>모든 선택이 장부를 움직입니다</h3><p>매출, 현금, 재고, 만족도, 신뢰, 기력이 함께 바뀝니다. 끝나면 어떻게 결정했는지까지 돌아봅니다.</p></div><div>${pic(iconSvg('cup'))}<h3>AI가 추천하는 브랜드와 겨룹니다</h3><p>${st.key ? '젠랭크가 잰 실제 브랜드의 추천 횟수가 경쟁 상대와 난이도가 됩니다.' : '젠랭크 데이터를 연결하면 실제 브랜드의 추천 횟수가 경쟁 상대가 됩니다. 지금은 예시입니다.'}</p></div></div></section>
   <section class="stack"><div><h2>사업 계획이 이미 있다면</h2><p class="sub">가격, 원가, 진출할 나라까지 직접 정하고 시장 조사부터 시작합니다.</p></div>${demo(st)}
@@ -49,7 +50,7 @@ export function matchCard(st) {
 export function me(st) {
   const m = st.me, c = CEO[m.code], list = recommend(m, 9), at = (st.page || 0) * 3 % 9, cards = list.slice(at, at + 3);
   return h`<div class="stack fun">${st.friend ? matchCard(st) : ''}
-  <section class="card1"><div class="who1">${pic(personSvg(m.code, c.name))}</div><div><p class="sub">나의 창업가 유형</p><h1>${c.name}</h1><p class="line">${c.line}</p>${bars(m.stats)}<ul class="why"><li>${c.good}</li><li class="bad">${c.care}</li></ul>
+  <section class="card1"><div class="who1">${pic(personSvg(m.code, `${c.name} ${ANIMALS[m.code].name}`))}</div><div><p class="sub">나의 창업가 유형</p><h1>${c.name}</h1><p class="line">${c.line}</p>${bars(m.stats)}<ul class="why"><li>${c.good}</li><li class="bad">${c.care}</li></ul>
   <div class="row"><button class="pbtn" data-act="share" data-id="ceo">친구와 창업 궁합 보기</button><button class="pbtn" data-act="card" data-id="ceo" data-fresh="1">CEO 카드 저장</button><button class="link" data-act="quiz">다시 하기</button></div><p class="tiny sub">재미로 보는 테스트이며 심리 검사가 아닙니다.</p></div></section>
   <section><div class="row between"><h2>내 취향에 맞는 창업 아이템</h2><button class="btn small" data-act="more">다른 아이템 보기</button></div>
   <div class="items">${cards.map(x => h`<article><div class="row">${pic(iconSvg(x.kind))}<span class="sub tiny">${kindName(x.kind, x.type)}</span></div><h3>${x.name}</h3><p>${x.line}</p><p class="tiny sub">${x.why.join(', ') || '새로운 분야에 도전해 보고 싶다면'}</p><p class="tiny num">가격 ${won(TYPES[x.kind][x.type].price[1])}, 자본금 ${won(MONEY['founder.capital'][x.kind][1])}으로 시작</p><button class="pbtn go" data-act="item" data-id="${x.id}">이걸로 가게 열기</button></article>`)}</div></section>
