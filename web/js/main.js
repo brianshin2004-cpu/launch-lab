@@ -8,14 +8,17 @@ import { switchKind, rangeOf, TYPES } from './guide.js';
 import * as A from './advice.js';
 import * as Q from './quiz.js';
 import { levelOf, rankOf } from './game.js';
-import { shareText, shareUrl, drawCard } from './share.js';
+import { shareText, shareUrl, drawCard, drawReport } from './share.js';
+import { weigh } from './partner.js';
+import { ownCash, mend } from './state.js';
+import { snap, swings } from './report.js';
 
 const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(o)), SAVE = 'launchlab.v1';
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite })); } catch { /* 저장 공간이 없어도 계속 */ } }
-function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; } catch { localStorage.removeItem(SAVE); } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; mend(st.game); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; } catch { localStorage.removeItem(SAVE); } }
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
 
 // 휴대폰의 뒤로 가기로 앞 화면(테스트에서는 앞 질문)에 돌아가게 한다
@@ -59,7 +62,7 @@ function advice() { // 화면을 먼저 보여 주고 계산한다
 }
 function go(s) { if (s === 'research') advice();
   if (s === 'research' && st.sigFor === 'quick') { st.cfg = copy(st.game?.cfg || st.cfg); return research(); }
-  if (s === 'compare') return runCompare(); st.screen = s; draw(); }
+  if (s === 'compare') return runCompare(); st.screen = s; draw(); if (s === 'result') review(); }
 function open(html, big) { dlg.className = big ? 'big' : ''; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
 
 const sigKey = () => JSON.stringify([st.key && !!st.cfg.product.category, st.cfg.product.category?.key, st.cfg.home]);
@@ -86,7 +89,7 @@ function begin(strategy, quick) {
   st.cfg.quick = !!quick;
   // 다른 나라도 나중에 열 수 있게, 읽지 않은 시장은 엔진이 가정값으로 채운다
   st.game = E.newGame(st.cfg, st.signals, (Date.now() ^ (Math.random() * 1e9)) | 0, st.params);
-  st.plan = strategy ? copy(strategy.plan) : E.defaultPlan(st.cfg); st.plan.open = []; st.plan.prices ||= {}; st.plan.project = null; st.plan.buzz = null; st.buzzTab = null; st.tips = null; st.told = 0;
+  st.plan = strategy ? copy(strategy.plan) : E.defaultPlan(st.cfg); st.plan.open = []; st.plan.prices ||= {}; st.plan.project = null; st.plan.buzz = null; st.buzzTab = null; st.tips = null; st.told = 0; st.log = []; st.snaps = []; st.swing = null; st.weigh = null;
   st.road = st.advFor === advKey() && st.adv ? st.adv.order : [];
   st.sel = st.cfg.home; st.screen = 'play'; st.strats = null; save(); draw();
 }
@@ -105,14 +108,20 @@ function runCompare() {
     st.screen = 'compare'; draw();
   }, 30);
 }
-function next() { st.game = E.step(st.game, st.plan); st.plan.open = []; st.plan.rest = false; st.plan.order = 0; st.plan.project = null; st.plan.buzz = null; }
+function next() { (st.log ||= []).push({ plan: copy(st.plan) }); st.swing = null; st.game = E.step(st.game, st.plan); if (st.game.pending) (st.snaps ||= []).push(snap(st.game)); st.plan.open = []; st.plan.rest = false; st.plan.order = 0; st.plan.project = null; st.plan.buzz = null; }
 function after() {
   save(); st.tips = null; draw(true);
-  const e = E.eventOf(st.game); if (e) return open(V.eventBox(st.game, e));
+  const e = E.eventOf(st.game); if (e) return open(V.eventBox(st, e));
   const big = st.told !== st.game.month && V.bigNews(st); st.told = st.game.month;
-  if (st.game.over) { st.screen = 'result'; draw(); return; }
+  if (st.game.over) { st.screen = 'result'; draw(); review(); return; }
   const top = $('.dash').getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 70, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); // 한 달이 지나면 가게와 소식이 보이게
   if (big) return open(big);
+}
+// 성적표의 "그때 다르게 골랐다면". 화면을 막지 않게 결정 하나씩 나눠 계산한다
+function review() {
+  const g = st.game; if (!g?.over || st.swing || !st.snaps?.length || (st.log?.length || 0) < g.month) return; const job = st.swing = { at: 0, all: st.snaps.length, list: [], done: false };
+  const show = () => { const e = $('#swing'); if (e && st.swing === job) e.outerHTML = V.swingCard(st); }, one = () => { if (st.swing !== job) return; job.list.push(...swings(g, [st.snaps[job.at]], st.log)); job.at++; if (job.at >= job.all) job.done = true; show(); if (!job.done) setTimeout(one, 10); };
+  draw(true); setTimeout(one, 60);
 }
 async function refresh(first) { if (st.demo) return; try { const s = await Api.status(first); const ch = s.key !== st.key; Object.assign(st, { key: s.key, editable: s.editable, quota: s.quota, demo: !!s.demo }); $('#top').innerHTML = V.top(st); return ch; } catch (e) { toast(e.message); } }
 
@@ -138,7 +147,7 @@ async function openShop() {
   try { say('가게 자리를 알아보는 중', 0); st.signals = await Api.loadSignals(st.cfg, real, say, real ? ['KR'] : undefined); } catch (e) { toast(e.message); st.signals = await Api.loadSignals(st.cfg, false); }
   st.sigFor = real ? 'quick' : sigKey() + false; st.adv = null; st.road = []; begin({ plan: Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code) }, true); if (real) refresh();
 }
-const myBest = () => { const g = st.game, k = rankOf(g.signals[g.cfg.home], g.markets[g.cfg.home].ai); return { n: st.nick, b: g.cfg.brand.name, i: g.cfg.item || undefined, c: Math.round(g.cash), r: Math.round(g.ledger.reduce((a, x) => a + x.revenue, 0)), k: k && !k.out ? k.rank : undefined, m: g.month, l: levelOf(g.ledger, g.cfg.home).i }; };
+const myBest = () => { const g = st.game, k = rankOf(g.signals[g.cfg.home], g.markets[g.cfg.home].ai); return { n: st.nick, b: g.cfg.brand.name, i: g.cfg.item || undefined, c: Math.round(ownCash(g)), r: Math.round(g.ledger.reduce((a, x) => a + x.revenue, 0)), k: k && !k.out ? k.rank : undefined, m: g.month, l: levelOf(g.ledger, g.cfg.home).i }; };
 
 const ACT = {
   quiz: () => { st.quiz = { i: 0, picks: [], likes: [], style: null }; st.screen = 'quiz'; draw(); },
@@ -182,8 +191,12 @@ const ACT = {
   focus: d => { const f = st.plan.focus, i = f.indexOf(d.id); if (i >= 0) f.splice(i, 1); else { f.push(d.id); if (f.length > 2) f.shift(); } save(); draw(true); },
   step: () => { next(); after(); },
   step3: () => { for (let i = 0; i < 3 && !st.game.over && !st.game.pending; i++) next(); after(); },
-  event: () => open(V.eventBox(st.game, E.eventOf(st.game))),
-  choose: d => { st.game = E.applyEvent(st.game, +d.id); dlg.close(); const r = st.game.ledger.at(-1).event.result; after(); toast(r); },
+  event: () => open(V.eventBox(st, E.eventOf(st.game))),
+  why: d => open(V.whyBox(st, d.id)),
+  weigh: () => { st.weigh = { at: st.game.month, ...weigh(st.game, st.plan) }; const l = st.log?.at(-1); if (l) l.asked = true; save(); const y = dlg.scrollTop; open(V.eventBox(st, E.eventOf(st.game))); dlg.scrollTop = y; },
+  reply: d => { st.game = E.applyReply(st.game, d.id); save(); if (st.game.over) return after(); draw(true); },
+  cardimg: async () => { try { await drawReport(st); toast('성적표를 이미지로 저장했습니다'); } catch { toast('이미지를 만들지 못했습니다'); } },
+  choose: d => { st.game = E.applyEvent(st.game, +d.id); st.weigh = null; save(); st.tips = null; draw(true); st.then = after; open(V.outcome(st)); dlg.scrollTop = 0; },
   again: () => { const q = st.game.cfg.quick; st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); begin(q ? { plan: Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code) } : null, q); },
   adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); } begin(s); toast(`"${s.name}" 계획으로 시작합니다`); },
   delkey: async () => { try { await Api.saveKey(''); await refresh(); dlg.close(); draw(true); toast('저장된 키를 지웠습니다'); } catch (e) { toast(e.message); } },
@@ -212,6 +225,7 @@ document.addEventListener('click', e => {
   if (b.closest('form')) e.preventDefault();
   ACT[b.dataset.act]?.(b.dataset);
 });
+dlg.addEventListener('close', () => { const f = st.then; st.then = null; f?.(); });
 dlg.addEventListener('cancel', e => { if (dlg.querySelector('.choice')) e.preventDefault(); });
 let cats;
 document.addEventListener('input', async e => {
@@ -225,7 +239,7 @@ document.addEventListener('input', async e => {
     if (path === 'home') return draw(true);
     outs(); $('#econ').innerHTML = V.econ(st);
   } else if (d.plan) {
-    setPath(st.plan, d.plan, t.type === 'checkbox' ? t.checked : t.type === 'select-one' ? t.value : Math.max(0, +t.value || 0));
+    setPath(st.plan, d.plan, t.type === 'checkbox' ? t.checked : d.plan === 'cover' ? +t.value : t.type === 'select-one' ? t.value : Math.max(0, +t.value || 0));
     if (d.plan === 'autoOrder') { save(); return draw(true); }
     const o = V.planOut(st); document.querySelectorAll('[data-pout]').forEach(x => { x.textContent = o[x.dataset.pout]; });
   } else if (d.draft) {

@@ -1,4 +1,6 @@
 // 이달의 홍보: 릴스, 인플루언서 협업, 라이브, 팝업. 한 달에 하나. 조회수와 전환은 모두 가정값이며 실제 통계가 아니다.
+import { perk } from './state.js';
+import { steady } from './sns.js';
 // views: 보통 조회수, spread: 들쭉날쭉함, viral: 터질 확률, rate: 조회수 중 가게에 오는 비율, fan: 조회수 중 팔로워가 되는 비율
 export const BUZZ = [
   { id: 'reels', name: '릴스 올리기', hours: 10, note: '돈은 안 들고 운이 큽니다', opts: [
@@ -17,7 +19,8 @@ export const BUZZ = [
     { id: 'store', name: '편집숍 한쪽', cost: 1200000, meet: 1700, fanAdd: 320, trust: 0.07, hint: '두 주 동안 진열합니다' }] },
 ];
 export const buzzOf = p => { const b = BUZZ.find(x => x.id === p?.id), o = b?.opts.find(x => x.id === p.opt); return o ? { ...b, ...o, id: b.id, opt: o.id, title: `${b.name}: ${o.name}` } : null; };
-export const canBuzz = (s, b) => !!b && s.markets[b.at || s.cfg.home]?.open && (!b.goods || s.cfg.product.kind === 'goods') && s.cash > b.cost * 1.3;
+export const costOf = (s, b) => Math.round(b.cost * (b.id === 'collab' && perk(s, 'fans') ? 0.85 : 1));
+export const canBuzz = (s, b) => !!b && s.markets[b.at || s.cfg.home]?.open && (!b.goods || s.cfg.product.kind === 'goods') && s.cash > costOf(s, b) * 1.3;
 export const fansOf = s => Object.values(s.markets).reduce((a, m) => a + (m.fans || 0), 0);
 
 const cut = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -25,16 +28,17 @@ export function runBuzz(s, plan, rnd, gauss) { // 결과 {views, visits, fans, v
   const at = s.markets[plan.at]?.open ? plan.at : s.cfg.home, b = buzzOf(plan), m = s.markets[at], q = s.quality / 100, fans = m.fans || 0;
   if (!canBuzz(s, { ...b, at })) return null;
   const tired = s.lastBuzz === `${b.id}.${b.opt}` ? 0.6 : s.lastBuzz?.startsWith(b.id) ? 0.85 : 1; s.lastBuzz = `${b.id}.${b.opt}`;
-  const out = { id: b.id, opt: b.opt, title: b.title, at, cost: b.cost, hours: b.hours, views: 0, visits: 0, fans: 0, viral: false, flop: false };
-  const luck = Math.exp(gauss() * (b.spread || 0.25)), hit = rnd() < (b.viral || 0), loc = 0.4 + 0.6 * m.loc;
+  const out = { id: b.id, opt: b.opt, title: b.title, at, cost: costOf(s, b), hours: b.hours, views: 0, visits: 0, fans: 0, viral: false, flop: false };
+  const hit = rnd() < (b.viral || 0), luck = Math.max(hit ? 0.9 : 0, Math.exp(gauss() * (b.spread || 0.25))), loc = 0.4 + 0.6 * m.loc;
   if (b.live) { out.views = Math.round(fans * b.live * luck); out.visits = out.views * 0.9; out.fans = out.views * 0.04; if (b.sale) s.mods.push({ k: 'price', v: 0.9, left: 1 }, { k: 'conv', v: 1.3, left: 1 }); }
   else if (b.meet) { out.views = Math.round(b.meet * luck); out.visits = out.views; out.fans = b.fanAdd * luck; }
   else {
-    out.viral = hit; out.flop = b.strict ? !hit && q < 0.55 && rnd() < 0.55 : !hit && luck < 0.4;
-    out.views = Math.round(b.views * luck * (hit ? 14 : 1) * tired * loc * (0.7 + 0.6 * q) * Math.sqrt(1 + fans / 3000));
-    out.visits = out.views * b.rate * (hit ? 0.55 : 1) * (b.strict && out.flop ? 0.4 : 1); out.fans = out.views * b.fan * (hit ? 0.5 : 1);
+    const boom = hit ? 14 * (1 + 2 * rnd() ** 2) : 1; out.viral = hit; // 터지면 보통의 14~42배 out.flop = b.strict ? !hit && q < 0.55 && rnd() < 0.55 : !hit && luck < 0.4;
+    out.views = Math.round(b.views * luck * boom * tired * loc * (0.7 + 0.6 * q) * Math.sqrt(1 + fans / 3000));
+    out.visits = out.views * b.rate * (hit ? 0.8 : 1) * (b.strict && out.flop ? 0.4 : 1); out.fans = out.views * b.fan * (hit ? 0.5 : 1);
   }
-  m.fans = fans + out.fans; m.buzz = (m.buzz || 0) + out.visits; m.trust = cut(m.trust + (b.strict && out.flop ? -0.05 : b.trust), 0.02, 1);
+  out.fans *= (perk(s, 'viral') ? 1.15 : 1) * (steady(s) ? 1.15 : 1);
+  m.fans = fans + out.fans; if (b.id === 'collab') s.flags.star = s.month; m.buzz = (m.buzz || 0) + out.visits; m.trust = cut(m.trust + (b.strict && out.flop ? -0.05 : b.trust), 0.02, 1);
   // SNS를 많이 인용하는 시장일수록 화제가 AI 추천으로 이어진다 (인용 비율은 젠랭크 자료)
   const social = s.signals[at].types.find(t => t.type === 'social')?.share || 0;
   m.aiPush = (m.aiPush || 0) + cut(out.visits / 1500, 0.05, 1) * cut(social / 0.2, 0.2, 1.6) * 0.1;

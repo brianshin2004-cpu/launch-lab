@@ -23,7 +23,7 @@ for (const p of PRESETS) for (const st of ST(p.cfg)) for (let sd = 1; sd < 25; s
 }
 { // 돈이 맞는지: 시작 자본 + 이익 + 받을 돈 변화 = 현금
   for (let sd = 1; sd < 40; sd++) { const c = cfg(), s0 = E.newGame(c, G, sd), r = E.autoRun(s0, ST(c)[1], sd);
-    const p = r.ledger.reduce((a, x) => a + x.profit, 0);
+    const p = r.ledger.reduce((a, x) => a + x.profit + x.funds, 0); // funds: 투자, 대출, 밀린 정산
     ok('현금 합계', Math.abs(s0.cash + p - r.cash) < 1, [sd, s0.cash + p - r.cash]); }
 }
 { const c = cfg(), a = E.autoRun(E.newGame(c, G, 9), ST(c)[0]), b = E.autoRun(E.newGame(c, G, 9), ST(c)[0]); ok('같은 씨앗이면 같은 결과', JSON.stringify(a) === JSON.stringify(b)); }

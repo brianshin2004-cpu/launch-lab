@@ -31,6 +31,7 @@ const WEAR = { apron: ['..AAAAAA..', '..AAAAAA..', '..AAAAAA..', '..AAAAAA..'], 
 const PROP = {
   hammer: ['KKKKK', 'KKKKK', '..Y..', '..Y..', '..Y..', '..Y..'], rocket: ['..R..', '.WWW.', '.WAW.', '.WWW.', 'RWWWR', '..Y..'], lens: ['.KKK..', 'KAAAK.', 'KAAAK.', '.KKKK.', '....KK', '.....K'],
   globe: ['.AAA..', 'AGGAA.', 'AAGGA.', 'AGAAA.', '.AAA..', '.YYY..'], horn: ['....R.', '..RRR.', 'WRRRR.', 'WRRRR.', '..RRR.', '....R.'], phone: ['KKKKK', 'KRRRK', 'KRWRK', 'KRRRK', 'KKKKK', 'KKWKK'],
+  cup: ['.WWWW..', '.WWWWW.', '.WWWW.W', '.WWWWW.', '.WWWW..'], parcel: ['YYYYYY', 'YYWWYY', 'YYWWYY', 'YYYYYY', 'YYYYYY'], film: ['RWRWRW', 'KKKKKK', 'KAAAAK', 'KAAAAK', 'KKKKKK'],
   card: ['WWWWWW', 'WRWRWR', 'WWWWWW', 'WRWRWW', 'WWWWWW'], chart: ['WWWWWW', 'WWWWGW', 'WWGWGW', 'WGGWGW', 'WWWWWW'],
 };
 const WHO = { // 유형마다 머리, 옷, 물건
@@ -43,13 +44,27 @@ const WHO = { // 유형마다 머리, 옷, 물건
   TCF: { hair: '#a4622c', cloth: '#f0b7a4', pants: '#7a4b5b', top: 'bun', wear: 'heart', prop: 'card', r: '#d8405b' },
   TCW: { hair: '#1f2a36', cloth: '#dfe7ea', pants: '#26313d', face: 'glasses', wear: 'tie', prop: 'chart', r: '#3a6ea5' },
 };
+const NPC = { // 이야기에 나오는 사람들
+  maker: { hair: '#8a8f98', cloth: '#5b7f9e', pants: '#39506b', top: 'cap', wear: 'apron', prop: 'hammer', a: '#7a99b3', r: '#e0a11b' },
+  fan: { hair: '#7b4a2d', cloth: '#c9a7e0', pants: '#6b5b8a', top: 'bun', wear: 'heart', prop: 'phone', r: '#d8405b' },
+  star: { hair: '#e08aa6', cloth: '#f2c84b', pants: '#4b5a6a', top: 'beret', prop: 'film', r: '#d8405b' },
+  rival: { hair: '#26252b', cloth: '#7d2f3f', pants: '#26313d', wear: 'tie', prop: 'chart', r: '#f0c04a' },
+  post: { hair: '#3b2b23', cloth: '#3a6ea5', pants: '#2c4a6b', top: 'cap', prop: 'parcel', r: '#2a5b8f' },
+  senior: { hair: '#5a4638', cloth: '#8a9a6b', pants: '#4a4238', face: 'glasses', wear: 'coat', prop: 'cup', r: '#e4572e' },
+};
+const MORI = [['.....RR.......', '......K.......', '..WWWWWWWWWW..', '.WWWWWWWWWWWW.', '.WDDDDDDDDDDW.', '.WDDADDDDADDW.', '.WDDADDDDADDW.', '.WDDDDAADDDDW.', '.WWWWWWWWWWWW.', '..WWWWWWWWWW..', '.....GGGG.....', '..CCCCCCCCCC..', '.WCCCYYYYCCCW.', '.WCCCYYYYCCCW.', '..CCCCCCCCCC..', '...GG....GG...', '..GGG....GGG..'], { R: '#e4572e', K: INK, W: '#eef4f6', D: '#24404f', A: '#7fe0d0', G: '#8fa3ad', C: '#2a9d8f', Y: '#f0c04a' }];
+const MOOD = { // 얼굴 위에 겹친다 (10 x 6)
+  wow: ['..K....K..', '.WW....WW.', '.WE....EW.', '..........', '...KKKK...', '...KRRK...'], worry: ['...K..K...', '..K....K..', '..E....E..', '..E....E..', '..........', '...KKKK...'], happy: ['..........', '..EE..EE..', '.E......E.', '..........', '...LLLL...', '....LL....'],
+};
 export const PERSON = { w: 24, h: 24 };
-export function person(code, { prop = true } = {}) {
-  const p = WHO[code] || WHO.TGW, map = { H: p.hair, S: SKIN, E: INK, M: BLUSH, L: '#b5533c', C: p.cloth, P: p.pants, B: '#4a3328', R: p.r, W: '#ffffff', K: INK, A: p.a || '#8fd3ee', G: '#5fa845', Y: '#d9a441' };
+export function person(code, { prop = true, mood } = {}) {
+  if (code === 'mori') return outline(grid(MORI[0], MORI[1], 1, 6));
+  const p = WHO[code] || NPC[code] || WHO.TGW, map = { H: p.hair, S: SKIN, E: INK, M: BLUSH, L: '#b5533c', C: p.cloth, P: p.pants, B: '#4a3328', R: p.r, W: '#ffffff', K: INK, A: p.a || '#8fd3ee', G: '#5fa845', Y: '#d9a441' };
   let r = grid(BODY, map, 1, 4);
   if (p.wear) r.push(...grid(WEAR[p.wear], map, 3, 14));
   if (p.top) r.push(...grid(TOP[p.top], map, 1, p.top === 'band' ? 4 : 2));
-  if (p.face) r.push(...grid(FACE[p.face], map, 3, 8));
+  if (MOOD[mood]) { r.push([5, 9, 6, 2, SKIN], [6, 12, 4, 1, SKIN], ...grid(MOOD[mood], { ...map, R: '#d8405b' }, 3, 8)); }
+  if (p.face && mood !== 'wow') r.push(...grid(FACE[p.face], map, 3, 8));
   r = outline(r);
   if (prop && p.prop) r.push(...outline(grid(PROP[p.prop], { ...map, A: '#8fd3ee' }, 17, 13)));
   return r;
@@ -65,6 +80,12 @@ const ICONS = {
   live: [['...KKKKKK...', '...KWWWWK...', '...KWWWWK...', '...KKKKKK...', '....KKKK....', '.....YY.....', '.....YY.....', '...YYYYYY...'], { K: '#5a6b7a', W: '#cdd8df', Y: '#d9a441' }],
   popup: [['.RRWWRRWWRR.', '.RRWWRRWWRR.', '.R.W.RR.W.R.', '..Y......Y..', '..Y......Y..', '.OOOOOOOOOO.', '.OOOOOOOOOO.', '..O......O..'], { R: '#e4572e', W: '#ffffff', Y: '#a87b3c', O: '#c98d3e' }],
   cup: [['..YYYYYYYY..', '.YYYYWYYYYY.', '.Y.YYWYYY.Y.', '.YYYYYYYYYY.', '...YYYYYY...', '....YYYY....', '.....YY.....', '...OOOOOO...'], { Y: '#f0c04a', W: '#fff4d9', O: '#a87b3c' }],
+  heart: [['..RR....RR..', '.RRRR..RRRR.', '.RWRRRRRRRR.', '.RRRRRRRRRR.', '..RRRRRRRR..', '...RRRRRR...', '....RRRR....', '.....RR.....'], { R: '#d8405b', W: '#f7b8c4' }],
+  cash: [['............', '.GGGGGGGGGG.', '.GWGGYYGGWG.', '.GGGYYYYGGG.', '.GGGYYYYGGG.', '.GWGGYYGGWG.', '.GGGGGGGGGG.', '............'], { G: '#4f9a63', W: '#d6efd9', Y: '#f0c04a' }],
+  bolt: [['.....YYYY...', '....YYYY....', '...YYYY.....', '..YYYYYYY...', '.....YYY....', '....YYY.....', '...YY.......', '..Y.........'], { Y: '#f0a81b' }],
+  gem: [['...AAAAAA...', '..AWWAAAAA..', '.AWWAAAAAAA.', '.AAAAAAAAAA.', '..AAAAAAAA..', '...AAAAAA...', '....AAAA....', '.....AA.....'], { A: '#5bb7d6', W: '#e4f6fc' }],
+  shield: [['.BBBBBBBBBB.', '.BWWBBBBBBB.', '.BWBBBBBBBB.', '.BBBBBBBBBB.', '..BBBBBBBB..', '..BBBBBBBB..', '...BBBBBB...', '.....BB.....'], { B: '#3a6ea5', W: '#bcd6ee' }],
+  people: [['..HH....HH..', '.HSSH..HSSH.', '..SS....SS..', '.CCCC..DDDD.', '.CCCC..DDDD.', '.CCCC..DDDD.', '.C..C..D..D.', '............'], { H: '#4a3328', S: SKIN, C: '#2a9d8f', D: '#b0507a' }],
   badge: [['...YYYYYY...', '..YYWWYYYY..', '..YWYYYYYY..', '..YYYYYYYY..', '..YYYYYYYY..', '...YYYYYY...', '..RR....RR..', '..RR....RR..'], { Y: '#f0c04a', W: '#fff4d9', R: '#d8405b' }],
 };
 export const icon = name => outline(grid(ICONS[name][0], ICONS[name][1], 1, 1));
@@ -113,3 +134,28 @@ export function sceneSvg(level, look, name, code, crowd = 0, label = '') { // �
 }
 
 export function paint(ctx, rects, x, y, k) { for (const [a, b, w, h, c] of rects) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * k), Math.round(y + b * k), Math.ceil(w * k), Math.ceil(h * k)); } }
+
+// 사건 장면: 등장인물의 표정과 이야기의 물건
+const parcel = (x, y, w = 15, h = 11) => [...box(x, y, w, h, '#dba75f'), [x, y, w, 3, '#e9bd7c'], [x + Math.floor(w / 2) - 1, y, 3, h, '#fff1d6'], [x + 2, y + h - 4, 3, 2, '#a87034']];
+const ART = {
+  box: () => [...box(4, 20, 34, 22, '#dba75f'), [4, 20, 34, 2, '#b98341'], ...box(0, 15, 11, 5, '#e9bd7c'), ...box(31, 15, 11, 5, '#e9bd7c'), ...box(9, 10, 8, 10, '#5fa845'), [11, 7, 4, 3, '#86c96a'], ...box(19, 13, 11, 7, '#e4572e'), [21, 15, 7, 1, '#ffd9cc'], [9, 28, 12, 7, '#fff1d6'], [11, 30, 8, 1, '#a87034'], [11, 32, 5, 1, '#a87034']],
+  pile: () => [...parcel(0, 31), ...parcel(17, 31), ...parcel(34, 31, 11), ...parcel(7, 18), ...parcel(24, 18), ...parcel(15, 5)],
+  phone: () => [...box(10, 1, 24, 41, '#39434f'), [12, 4, 20, 34, '#fff6ee'], [13, 5, 18, 17, '#ffd1dc'], ...grid(['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'], { R: '#d8405b' }, 18, 10), [14, 25, 12, 2, '#9fb3c4'], [14, 29, 15, 2, '#d3dcd8'], [14, 33, 9, 2, '#d3dcd8'], ...outline(grid(['.RR.RR.', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'], { R: '#e4572e' }, 36, 4)), ...outline(grid(['.R.R.', 'RRRRR', '.RRR.', '..R..'], { R: '#e08aa6' }, 2, 14))],
+  tag: () => [...box(8, 8, 28, 30, '#fff1d6'), [19, 4, 6, 5, INK], [20, 5, 4, 3, '#cfeaf3'], ...grid(['RR...R', 'RR..R.', '...R..', '..R...', '.R..RR', 'R...RR'], { R: '#d8405b' }, 13, 14), ...grid(['RR...R', 'RR..R.', '...R..', '..R...', '.R..RR', 'R...RR'], { R: '#d8405b' }, 13, 14).map(([x, y, w, h, c]) => [x + 9, y, w, h, c]), [13, 26, 18, 2, INK], [13, 31, 11, 2, '#9fb3c4']],
+  cargo: () => [...box(2, 26, 40, 14, '#e4572e'), ...[6, 12, 18, 24, 30, 36].map(x => [x, 28, 2, 10, '#b9402a']), ...box(9, 11, 28, 14, '#3a6ea5'), ...[13, 19, 25, 31].map(x => [x, 13, 2, 10, '#2c5580'])],
+  gift: () => [...box(6, 18, 32, 24, '#e08aa6'), [6, 18, 32, 5, '#f0a9bf'], [20, 18, 4, 24, '#fff6ee'], ...outline(grid(['.WWW..WWW.', 'WWWWWWWWWW', 'WWWWRRWWWW', '.WWWRRWWW.', '...WWWW...'], { W: '#d8405b', R: '#f7b8c4' }, 17, 12))],
+  coin: () => [[4, 34, 14, 4, 0], [4, 28, 14, 4, 0], [24, 34, 14, 4, 0], [24, 28, 14, 4, 0], [24, 22, 14, 4, 0], [24, 16, 14, 4, 0]].flatMap(([x, y, w, h]) => [...box(x, y, w, h, '#f0c04a'), [x + 2, y + 1, 6, 1, '#fff4d9']]),
+  paper: () => [...box(8, 4, 27, 37, '#ffffff'), [12, 9, 14, 2, INK], ...[14, 18, 22].map(y => [12, y, 19, 1, '#9fb3c4']), [12, 26, 12, 1, '#9fb3c4'], ...outline(grid(['.RRRRR.', 'RR...RR', 'R..R..R', 'RR...RR', '.RRRRR.'], { R: '#d8405b' }, 23, 30), '#f7c9d2')],
+  food: () => [...box(4, 20, 36, 20, '#b0507a'), [4, 20, 36, 4, '#c9729a'], ...box(9, 10, 26, 9, '#fff1d6'), [12, 12, 7, 5, '#5fa845'], [21, 12, 5, 5, '#e4572e'], [28, 12, 5, 5, '#f0c04a'], ...grid(['.W.W.', 'WWWWW', '.WWW.', '..W..'], { W: '#fff6ee' }, 20, 29)],
+  screen: () => [...box(2, 6, 40, 27, '#39434f'), [4, 8, 36, 23, '#24404f'], [17, 34, 10, 4, INK], ...box(12, 38, 20, 3, '#8fa3ad'), ...grid(['....YY....', '...YYYY...', '...YKKY...', '..YYKKYY..', '..YYKKYY..', '.YYYYYYYY.', '.YYYKKYYY.', 'YYYYYYYYYY'], { Y: '#f0c04a', K: INK }, 17, 13)],
+  star: () => [...box(2, 6, 40, 24, '#ffffff'), [10, 31, 5, 3, INK], [10, 30, 4, 3, '#ffffff'], ...[0, 1, 2, 3, 4].flatMap(i => grid(['..Y..', '.YYY.', 'YYYYY', '.YYY.', '.Y.Y.'], { Y: i ? '#d3dcd8' : '#f0a81b' }, 5 + i * 7, 11)), [6, 20, 24, 2, '#9fb3c4'], [6, 24, 16, 2, '#9fb3c4']],
+};
+const WALL = { wow: ['#ffd97a', '#f9b85a'], worry: ['#c9dcea', '#a9c4d8'], happy: ['#ffd3c2', '#f6b7a2'], calm: ['#cfe8d8', '#aed3bd'] };
+export function eventSvg(e, label = '') {
+  const [a, b] = WALL[e.mood] || WALL.calm, W = 184, H = 58, o = [[0, 0, W, H, a]];
+  for (let x = 0; x < W; x += 22) o.push([x, 0, 11, H - 10, b]);
+  o.push([0, H - 10, W, 1, INK], [0, H - 9, W, 9, '#e8d6b0'], [0, H - 9, W, 1, '#f6e9cb']);
+  const marks = e.mood === 'wow' ? [[58, 5, 14], [65, 2, 15], [72, 6, 13]].flatMap(([x, y, h]) => [...box(x, y, 3, h - 6, '#e4572e'), ...box(x, y + h - 3, 3, 3, '#e4572e')]) : e.mood === 'worry' ? outline(grid(['..A..', '.AAA.', 'AAAAA', 'AWAAA', '.AAA.'], { A: '#5bb7d6', W: '#ffffff' }, 60, 9)) : e.mood === 'happy' ? outline(grid(['.R.R.', 'RRRRR', 'RRRRR', '.RRR.', '..R..'], { R: '#e4572e' }, 60, 8)) : [];
+  return svg(W, H, `${raw(o)}<g transform="translate(26 0)"><g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>${raw(marks)}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
+}
+export const faceSvg = (code, mood) => svg(16, 15, `<g transform="translate(0 -1)">${raw(person(code, { prop: false, mood }).filter(r => r[1] < 17))}</g>`, '', 'face');
