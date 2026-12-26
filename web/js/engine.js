@@ -1,0 +1,310 @@
+// 순수 계산. 화면도 네트워크도 모른다. 같은 설정·씨앗값·결정이면 결과가 항상 같다.
+import { MARKETS, KINDS, TONES, CHANNELS, SHIPS } from './markets.js';
+import { sourceFit, assumedSignals } from './genrank.js';
+import { EVENTS } from './events.js';
+
+export const MONTHS = 24;
+export const TRACKS = ['product', 'content', 'sales', 'support'];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const copy = o => JSON.parse(JSON.stringify(o));
+
+function rnd(s) { // mulberry32, 상태는 s.rng 에 저장
+  s.rng = (s.rng + 0x6D2B79F5) | 0;
+  let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const gauss = s => Math.sqrt(-2 * Math.log(rnd(s) || 1e-9)) * Math.cos(6.283185 * rnd(s));
+function count(s, x) { // 평균 x인 정수
+  if (x <= 0) return 0;
+  if (x > 40) return Math.max(0, Math.round(x + gauss(s) * Math.sqrt(x)));
+  let n = 0, p = Math.exp(-x), acc = p; const u = rnd(s);
+  while (u > acc && n < 200) { n++; p *= x / n; acc += p; }
+  return n;
+}
+
+export function defaultPlan(cfg) {
+  const goods = cfg.product.kind === 'goods';
+  return {
+    time: { product: 25, content: 35, sales: 15, support: 25 },
+    ads: Object.fromEntries(Object.keys(MARKETS).map(id => [id, id === cfg.home ? 300000 : 0])),
+    priceMul: 1, focus: ['media', 'community'],
+    outsource: { cs: false, content: false, local: false },
+    autoOrder: goods, order: 0, open: [], rest: false,
+  };
+}
+
+export function newGame(cfg, signals, seed = 1, markets = MARKETS) {
+  cfg = copy(cfg);
+  const s = {
+    v: 1, cfg, seed, rng: seed | 0, month: 0, cash: cfg.founder.capital, energy: 90,
+    quality: clamp(cfg.product.quality, 5, 100), stock: 0, incoming: [], later: [], mods: [], flags: {},
+    params: copy(markets), signals: {}, markets: {}, ledger: [], news: [], pending: null, over: null, extra: 0,
+  };
+  for (const id of Object.keys(markets)) {
+    s.signals[id] = signals?.[id] || assumedSignals();
+    s.markets[id] = { open: false, openedAt: 0, loc: 0, trust: 0.12, ai: 0, stockOfContent: 0, network: 0, customers: 0, fx: 1 };
+  }
+  openMarket(s, cfg.home);
+  if (cfg.product.kind === 'goods') {
+    s.stock = Math.max(0, Math.round(cfg.product.firstBatch || 0));
+    s.cash -= s.stock * cfg.product.cost;
+  }
+  if (s.cash < 0) s.over = { kind: 'bankrupt', month: 0 };
+  return s;
+}
+
+// 시장 반응: 팔아 보기 전에는 아무도 모르는 운. 시장마다 한 번 정해진다.
+const luck = s => clamp(Math.exp(gauss(s) * 0.32), 0.45, 2);
+
+function openMarket(s, id) {
+  const m = s.markets[id];
+  if (!m || m.open) return 0;
+  const home = id === s.cfg.home;
+  const latin = /[a-z]/i.test(s.cfg.brand.name);
+  Object.assign(m, { open: true, openedAt: s.month + 1, loc: home ? 1 : clamp(0.42 + (latin ? 0.08 : 0), 0, 1), trust: home ? 0.14 : 0.08, luck: luck(s) });
+  const cost = home ? 0 : s.params[id].entry;
+  s.cash -= cost;
+  return cost;
+}
+
+const mod = (s, k) => s.mods.filter(m => m.k === k).reduce((a, m) => a * m.v, 1);
+
+export function unitEconomics(cfg, id, params = MARKETS, priceMul = 1) {
+  const P = params[id], p = cfg.product, home = id === cfg.home, goods = p.kind === 'goods';
+  const price = p.price * priceMul, ship = goods ? (home ? 3500 : P.ship) * SHIPS[cfg.ship].cost : 0;
+  const tax = price * P.tax / (1 + P.tax), fee = price * CHANNELS[cfg.channel].fee, back = price * KINDS[p.kind].returns;
+  const cost = p.cost + KINDS[p.kind].perUser;
+  return { price, tax, fee, back, cost, ship, margin: price - tax - fee - back - cost - ship };
+}
+
+export function fixedCosts(cfg, plan) {
+  const o = plan.outsource;
+  return {
+    도구: cfg.product.kind === 'saas' ? 220000 : 120000,
+    물류: cfg.product.kind === 'goods' ? SHIPS[cfg.ship].fixed : 0,
+    외주: (o.cs ? 700000 : 0) + (o.content ? 600000 : 0) + (o.local ? 500000 : 0),
+    생활비: Math.max(0, cfg.founder.living - cfg.founder.salary),
+  };
+}
+
+export function priceFit(cfg, id, params, priceMul) {
+  const ref = Math.max(1, cfg.product.refPrice) * params[id].priceLevel;
+  return clamp(Math.exp(-TONES[cfg.brand.tone].elastic * (cfg.product.price * priceMul / ref - 1)), 0.08, 2);
+}
+
+export const topRate = G => G.comp.length ? Math.max(0.01, ...G.comp.map(c => c.rate)) : 0.4;
+
+function advance(s, plan) {
+  if (s.over || s.pending) return s;
+  const { cfg } = s;
+  if (plan.ship && SHIPS[plan.ship]) cfg.ship = plan.ship;
+  const p = cfg.product, K = KINDS[p.kind], C = CHANNELS[cfg.channel], S = SHIPS[cfg.ship], goods = p.kind === 'goods';
+  s.month++; s.news = []; s.extra = 0;
+  const row = { month: s.month, revenue: 0, orders: 0, visits: 0, cost: {}, markets: {}, entry: 0, settled: 0 };
+  for (const x of s.later.filter(x => x.at === s.month)) { s.cash += x.cash; row.settled += x.cash; s.news.push(`${x.why} 입금`); }
+  s.later = s.later.filter(x => x.at > s.month);
+  const arrived = s.incoming.filter(x => x.at === s.month).reduce((a, x) => a + x.n, 0);
+  s.stock += arrived; s.incoming = s.incoming.filter(x => x.at > s.month);
+  for (const id of plan.open || []) { const c = openMarket(s, id); if (c) { row.entry += c; s.news.push(`${s.params[id].name} 진출`); } }
+
+  const ids = Object.keys(s.markets).filter(id => s.markets[id].open);
+  const forced = s.energy < 12, rest = plan.rest || forced;
+  if (forced) s.news.push('기력이 바닥나 이번 달은 강제로 쉬었습니다');
+  // 시간: 진출한 달에는 준비에 시간을 뺏긴다
+  const week = cfg.founder.hours * (rest ? 0.35 : 1);
+  let hours = Math.max(0, week * 4.3 * (0.45 + 0.55 * clamp(s.energy, 0, 100) / 100) * mod(s, 'hours') - (row.entry ? 25 : 0) - (cfg.channel === 'both' ? 6 : 0));
+  const sum = TRACKS.reduce((a, t) => a + Math.max(0, plan.time[t] || 0), 0) || 1;
+  const h = {};
+  for (const t of TRACKS) h[t] = hours * Math.max(0, plan.time[t] || 0) / sum * (cfg.founder.strength === t ? 1.3 : 1);
+  if (plan.outsource.content) h.content += 28;
+  if (plan.outsource.cs) h.support += 70;
+
+  s.quality = clamp(s.quality + h.product * 0.11 * (1 - s.quality / 108) - 0.5, 5, 100);
+  const q = s.quality / 100;
+  const demandAll = ids.reduce((a, id) => a + s.params[id].demand, 0);
+  const price = p.price * plan.priceMul * mod(s, 'price');
+
+  // 1) 시장별 수요
+  const want = {};
+  for (const id of ids) {
+    const m = s.markets[id], P = s.params[id], G = s.signals[id], home = id === cfg.home;
+    const share = 0.5 / ids.length + 0.5 * P.demand / demandAll;
+    const ch = h.content * share, sh = h.sales * share;
+    m.fx = clamp(m.fx * (1 + (home ? 0 : gauss(s) * P.fxVol)) * (home ? 1 : 1 - (m.fx - 1) * 0.08), 0.7, 1.4);
+    if (!home) m.loc = clamp(m.loc + (plan.outsource.local ? 0.1 : 0) + ch * 0.0016, 0, 1);
+    const fit = sourceFit(G, plan.focus), fitMul = 0.3 + 0.7 * fit;
+    // AI 추천은 그 시장 1위 브랜드의 언급률을 기준으로 잰다. 혼자 하는 새 브랜드는 1위의 60%를 넘지 못한다
+    const top = topRate(G), aiMax = top * 0.6 * (1 - 0.5 * G.difficulty);
+    const named = cfg.brand.collision ? 0.7 : 1;
+    const gain = top * 0.09 * (1 - Math.exp(-ch / 22)) * fitMul * (0.35 + 0.65 * q) * (0.45 + 0.55 * m.loc) * (0.6 + 0.8 * m.trust) * (1 - 0.7 * G.difficulty) * named;
+    m.ai = clamp(m.ai * 0.95 + gain * (1 - m.ai / aiMax), 0, aiMax);
+    m.stockOfContent = m.stockOfContent * 0.93 + ch * (0.45 + 0.55 * m.loc);
+    m.network = m.network * 0.9 + sh * 0.9;
+    const size = P.demand * G.demandMult;
+    const cpc = K.cpc * P.cpc * (1 + 0.5 * G.difficulty), cap = 9000 * size, ad = Math.max(0, plan.ads[id] || 0);
+    const vis = {
+      ads: cap * (1 - Math.exp(-ad / cpc / cap)),
+      ai: m.ai / top * 4800 * size,
+      content: m.stockOfContent * 5.5 * Math.sqrt(size),
+      partner: m.network * 4 * Math.sqrt(size),
+      word: m.customers * (cfg.brand.tone === 'ethical' ? 0.7 : 0.45) * m.trust,
+    };
+    const boost = C.reach * mod(s, 'visits') * (home ? 1 : mod(s, 'abroad')) * (1 + gauss(s) * 0.06);
+    for (const k in vis) vis[k] = Math.max(0, vis[k] * boost);
+    const visits = Object.values(vis).reduce((a, b) => a + b, 0);
+    const f = {
+      price: priceFit(cfg, id, s.params, plan.priceMul * mod(s, 'price')),
+      quality: 0.4 + 0.85 * q * (cfg.brand.tone === 'premium' && q < 0.6 ? 0.75 : 1),
+      trust: (cfg.brand.tone === 'expert' ? 0.3 : 0.45) + (cfg.brand.tone === 'expert' ? 1.3 : 0.95) * clamp(m.trust + C.trust, 0, 1),
+      local: 0.35 + 0.65 * m.loc,
+      ship: goods && !home ? (cfg.ship === 'local' ? 1 : 0.8) : 1,
+      luck: m.luck,
+      event: mod(s, 'conv'),
+    };
+    const conv = clamp(K.conv * Object.values(f).reduce((a, b) => a * b, 1), 0, 0.25);
+    const fresh = count(s, visits * conv);
+    const back = K.repeat ? count(s, m.customers * K.repeat * (0.5 + m.trust)) : 0;
+    want[id] = { vis, visits, f, conv, fresh, back, fit, ad, cpc };
+  }
+
+  // 2) 처리 능력: 시간과 재고
+  const need = ids.reduce((a, id) => a + want[id].fresh + want[id].back, 0);
+  const perOrder = K.hours * (goods ? S.hours : 1);
+  const base = ids.reduce((a, id) => a + s.markets[id].customers, 0) * (p.kind === 'saas' ? 0.03 : 0.004);
+  const canDo = perOrder > 0 ? Math.max(0, h.support - base) / perOrder : Infinity;
+  const canShip = goods ? s.stock : Infinity;
+  const can = Math.min(canDo, canShip), rate = need > 0 ? Math.min(1, can / need) : 1;
+  row.lost = 0; row.limit = rate < 0.995 ? (canShip < canDo ? 'stock' : 'time') : null;
+  let left = Math.floor(Math.min(can, need));
+
+  // 3) 돈
+  const cost = { 원가: 0, 배송: 0, 수수료: 0, 세금: 0, 환불: 0, 광고: 0, ...fixedCosts(cfg, plan) };
+  for (const id of ids) {
+    const m = s.markets[id], P = s.params[id], w = want[id], home = id === cfg.home;
+    const total = w.fresh + w.back, done = Math.min(left, Math.round(total * rate)); left -= done;
+    const fresh = Math.min(done, Math.round(w.fresh * rate));
+    row.lost += total - done;
+    const kept = m.customers * (1 - K.fade * (1.5 - m.trust));
+    m.customers = Math.max(0, kept + fresh);
+    const units = p.kind === 'saas' ? Math.round(m.customers) : done;
+    const rev = units * price * m.fx;
+    const ship = goods ? done * (home ? 3500 : P.ship) * S.cost : 0;
+    const c = { 원가: goods ? 0 : units * (p.cost + K.perUser), 배송: ship, 수수료: rev * C.fee, 세금: rev * P.tax / (1 + P.tax), 환불: rev * K.returns * (1.6 - q), 광고: w.ad };
+    for (const k in c) cost[k] += c[k];
+    if (goods) s.stock -= done;
+    row.revenue += rev; row.orders += done; row.visits += w.visits;
+    const target = clamp(0.15 + 0.75 * q * rate + (m.customers > 50 ? 0.08 : 0), 0, 1);
+    m.trust = clamp(m.trust + (target - m.trust) * (0.03 + Math.min(0.12, done * 0.004)) - (rate < 0.9 ? 0.05 * (1 - rate) : 0), 0.02, 1);
+    row.markets[id] = {
+      revenue: rev, orders: done, visits: w.visits, vis: w.vis, f: w.f, conv: w.conv, fit: w.fit, ai: m.ai, trust: m.trust, loc: m.loc,
+      customers: m.customers, fx: m.fx, profit: rev - c.원가 - (goods ? done * p.cost : 0) - c.배송 - c.수수료 - c.세금 - c.환불 - c.광고,
+    };
+  }
+  // 발주: 이번 달에 돈을 내고 다음 달에 들어온다
+  if (goods) {
+    const onWay = s.incoming.reduce((a, x) => a + x.n, 0);
+    const goal = Math.ceil(need * 2.2 + 5);
+    let n = plan.autoOrder ? Math.max(0, goal - s.stock - onWay) : Math.max(0, Math.round(plan.order || 0));
+    if (plan.autoOrder) n = Math.min(n, Math.max(0, Math.floor((s.cash + row.revenue) * 0.5 / Math.max(1, p.cost))));
+    if (n) { s.incoming.push({ at: s.month + 1, n }); cost.원가 += n * p.cost; }
+    row.ordered = n;
+  }
+  const out = Object.values(cost).reduce((a, b) => a + b, 0);
+  s.cash += row.revenue - out;
+  row.cost = cost; row.profit = row.revenue + row.settled - out - row.entry; row.price = price;
+
+  // 4) 사람
+  const wk = week;
+  s.energy = clamp(s.energy + (rest ? 26 : 9 - Math.max(0, wk - 30) * 0.42 - (row.limit === 'time' ? 6 : 0) - (ids.length - 1) * 1.2 - (row.entry ? 5 : 0)), 0, 100);
+  s.mods.forEach(m => m.left--); s.mods = s.mods.filter(m => m.left > 0);
+
+  Object.assign(row, { cash: s.cash, energy: s.energy, quality: s.quality, stock: s.stock, hours, h, customers: ids.reduce((a, id) => a + s.markets[id].customers, 0) });
+  s.ledger.push(row);
+  if (s.cash < 0) s.over = { kind: 'bankrupt', month: s.month };
+  else if (s.month >= MONTHS) s.over = { kind: 'done', month: s.month };
+  else if (s.month > 1 && rnd(s) < 0.36) draw(s);
+  return s;
+}
+
+function draw(s) {
+  const recent = s.recent || [];
+  const pool = EVENTS.map(e => [e, recent.includes(e.id) ? 0 : Math.max(0, e.when(s) || 0)]);
+  let x = rnd(s) * pool.reduce((a, [, w]) => a + w, 0);
+  for (const [e, w] of pool) { if ((x -= w) < 0) { s.pending = e.id; s.recent = [e.id, ...recent].slice(0, 5); return; } }
+}
+
+function choose(s, i) {
+  const e = EVENTS.find(e => e.id === s.pending);
+  if (!e) return s;
+  const c = e.choices[i] || e.choices[e.def], row = s.ledger[s.ledger.length - 1];
+  s.extra = 0;
+  const result = c.fx(s, () => rnd(s));
+  s.energy = clamp(s.energy, 0, 100); s.pending = null;
+  row.event = { id: e.id, title: e.title, choice: c.label, result, cash: s.extra };
+  row.cash = s.cash; row.energy = s.energy; row.profit += s.extra;
+  if (s.cash < 0) s.over = { kind: 'bankrupt', month: s.month };
+  return s;
+}
+
+export const step = (s, plan) => advance(copy(s), plan);
+export const applyEvent = (s, i) => choose(copy(s), i);
+export const eventOf = s => EVENTS.find(e => e.id === s.pending) || null;
+
+// 전략 = { plan, openAt: {US: 7}, reinvest: 0.2 } — 정해 둔 규칙대로 끝까지 돌린다
+export function planFor(s, st) {
+  const plan = copy(st.plan);
+  plan.open = Object.entries(st.openAt || {}).filter(([id, at]) => at === s.month + 1 && !s.markets[id]?.open && s.cash > s.params[id].entry * 1.5).map(([id]) => id);
+  const row = s.ledger[s.ledger.length - 1];
+  const ids = Object.keys(s.markets).filter(id => s.markets[id].open || plan.open.includes(id));
+  if (st.reinvest && row) for (const id of ids) plan.ads[id] = Math.max(plan.ads[id] || 0, (row.markets[id]?.revenue || 0) * st.reinvest);
+  // 석 달 치 고정비가 안 남으면 광고를 반으로 줄인다
+  const fixed = Object.values(fixedCosts(s.cfg, plan)).reduce((a, b) => a + b, 0);
+  if (s.cash < fixed * 3) for (const id of ids) plan.ads[id] *= 0.4;
+  if (row?.limit === 'time' && s.cash > 4e6) plan.outsource.cs = true;
+  if (s.energy < 30) plan.rest = true;
+  return plan;
+}
+
+export function autoRun(start, st, seed) {
+  const s = copy(start);
+  if (seed != null) {
+    s.rng = seed | 0;
+    if (s.month === 0) s.markets[s.cfg.home].luck = luck(s);
+  }
+  while (!s.over) {
+    if (s.pending) choose(s, EVENTS.find(e => e.id === s.pending).def);
+    else advance(s, planFor(s, st));
+  }
+  return s;
+}
+
+export function monteCarlo(start, st, n = 200, seed0 = 1000) {
+  const runs = [];
+  for (let i = 0; i < n; i++) runs.push(autoRun(start, st, seed0 + i * 7919));
+  const at = (r, m) => r.ledger.find(x => x.month === m)?.cash ?? (r.over.kind === 'bankrupt' && m >= r.over.month ? 0 : r.cash);
+  const pick = (a, p) => { a = [...a].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
+  const band = [];
+  for (let m = start.month + 1; m <= MONTHS; m++) { const v = runs.map(r => at(r, m)); band.push({ month: m, lo: pick(v, 0.1), mid: pick(v, 0.5), hi: pick(v, 0.9) }); }
+  const alive = runs.filter(r => r.over.kind === 'done');
+  const last3 = r => r.ledger.slice(-3).reduce((a, x) => a + x.profit, 0) / Math.min(3, r.ledger.length);
+  return {
+    n, survive: alive.length / n, band,
+    profitable: runs.filter(r => r.over.kind === 'done' && last3(r) > 0).length / n,
+    cash: pick(runs.map(r => Math.max(0, r.cash)), 0.5),
+    revenue: pick(runs.map(r => r.ledger.reduce((a, x) => a + x.revenue, 0)), 0.5),
+    monthly: pick(runs.map(r => r.over.kind === 'done' ? last3(r) : Math.min(0, last3(r))), 0.5),
+  };
+}
+
+export function strategies(cfg) {
+  const base = defaultPlan(cfg), others = cfg.targets.filter(t => t !== cfg.home), p = (o) => ({ ...copy(base), ...o });
+  const adsAt = (home, abroad) => Object.fromEntries(Object.keys(base.ads).map(id => [id, id === cfg.home ? home : others.includes(id) ? abroad : 0]));
+  const list = [
+    { id: 'focus', name: '한 시장에 집중', note: '해외 진출 없이 국내에서 제품을 다듬습니다.', plan: p({ time: { product: 35, content: 30, sales: 10, support: 25 }, ads: adsAt(400000, 0) }), openAt: {}, reinvest: 0.12 },
+    { id: 'ai', name: 'AI 추천 먼저', note: '광고를 줄이고 AI가 인용하는 곳에 글을 쌓습니다.', plan: p({ time: { product: 25, content: 50, sales: 5, support: 20 }, ads: adsAt(100000, 100000) }), openAt: Object.fromEntries(others.map((t, i) => [t, 7 + i * 4])), reinvest: 0.05 },
+    { id: 'ads', name: '광고로 빠르게', note: '첫 달부터 광고비를 크게 씁니다.', plan: p({ time: { product: 25, content: 20, sales: 20, support: 35 }, ads: adsAt(900000, 500000) }), openAt: Object.fromEntries(others.map((t, i) => [t, 5 + i * 3])), reinvest: 0.25 },
+    { id: 'world', name: '동시에 진출', note: '고른 시장을 석 달 안에 모두 엽니다.', plan: p({ ads: adsAt(250000, 200000), outsource: { cs: false, content: false, local: true } }), openAt: Object.fromEntries(others.map((t, i) => [t, 2 + i])), reinvest: 0.1 },
+  ];
+  return others.length ? list : list.filter(x => x.id !== 'world');
+}

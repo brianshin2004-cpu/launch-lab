@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: launch-lab
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: python3 --version
+    startCommand: python3 server/server.py
+    healthCheckPath: /api/status
+    envVars:
+      - key: PUBLIC
+        value: "1"
+      - key: DAILY_LIMIT
+        value: "90"
+      - key: VISITOR_LIMIT
+        value: "30"
+      - key: GENRANK_API_KEY
+        sync: false
