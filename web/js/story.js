@@ -8,13 +8,17 @@ import { feedOf, voiceOf, TONES, fits, imageText } from './sns.js';
 import { odds, notes } from './partner.js';
 import { grades, styleOf, mirror, swingText } from './report.js';
 import { josa } from './fmt.js';
+import { rankOf } from './awards.js';
 
 const pic = s => raw(s), sign = (k, v) => `${v >= 0 ? '+' : '-'}${METERS[k].fmt(Math.abs(v))}`, good = (k, v) => (v > 0) !== !!METERS[k].flip;
 const goods = g => g.cfg.product.kind === 'goods', homeOf = g => g.markets[g.cfg.home], last = g => g.ledger.at(-1);
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 
 // 핵심 지표. say: 지금 숫자가 무슨 뜻인지 한 줄, what/up/down/moves: 눌렀을 때 나오는 설명
+const spot = (g, x) => { const r = rankOf(g.signals[g.cfg.home], x?.markets[g.cfg.home]?.ai || 0); return r && !r.out ? r.rank : null; };
 const DIAL = {
+  fans: { name: '팔로워', icon: 'reels', v: g => `${int(last(g)?.fans || 0)}명`, say: g => g.month ? '새 소식을 볼 사람들' : '아직 아무도 모름', what: '우리 가게 소식을 받아 보는 사람입니다. 모두가 손님은 아니지만, 다음 홍보가 여기서부터 퍼집니다.', up: '릴스, 협업, 재치 있는 답글', down: '조용한 달, 나쁜 소문', moves: '홍보 조회수, 라이브 시청자, 방문', s: x => x.fans || 0, f: x => `${int(x)}명` },
+  rank: { name: 'AI 추천 순위', icon: 'cup', v: g => { const r = spot(g, last(g)); return r ? `${r}위` : '순위 밖'; }, say: g => `100번 중 ${(homeOf(g).ai * 100).toFixed(1)}번 불림`, what: 'AI에게 이 분야의 추천을 100번 물었을 때 우리 이름이 나오는 횟수로 매긴 순위입니다. 경쟁 브랜드의 횟수는 시장 탭에서 볼 수 있습니다.', up: 'AI가 자주 인용하는 곳에 쓴 글, 신뢰', down: '글을 쉬는 달, AI의 기준 변화', moves: '광고 없이 찾아오는 손님', s: (x, g) => (x.markets[g.cfg.home]?.ai || 0) * 100, f: x => `${x.toFixed(1)}번` },
   cash: { name: '통장 잔고', icon: 'cash', v: g => won(g.cash), bad: g => g.cash < 0, say: g => { const a = mean(g.ledger.slice(-3).map(x => x.profit + Math.min(0, x.funds || 0))); return !g.month ? '시작 전' : a >= 0 ? '벌면서 쌓이는 중' : `이대로면 약 ${Math.max(0, Math.floor(g.cash / -a))}달 버팀`; }, what: '지금 쓸 수 있는 돈입니다. 0원이 되면 가게 문을 닫습니다. 장사가 잘돼도 물건값을 먼저 내면 통장은 빌 수 있습니다.', up: '이익, 예약 판매, 투자와 대출', down: '물건값, 광고, 외주, 진출 비용, 생활비', moves: '광고와 생산에 쓸 수 있는 돈의 크기', s: x => x.cash, f: won },
   revenue: { name: '이번 달 매출', icon: 'goods', v: g => won(last(g)?.revenue || 0), say: g => { const x = last(g); return x ? x.profit >= 0 ? `이것저것 빼고 ${won(x.profit)} 남음` : `쓴 돈이 ${won(-x.profit)} 더 많음` : '시작 전'; }, warn: g => last(g)?.profit < 0, what: '손님이 낸 돈의 합입니다. 여기서 물건값, 배송비, 수수료, 세금, 광고비를 빼야 이익입니다. 매출이 커도 이익은 마이너스일 수 있습니다.', up: '방문자 수, 구매율, 가격', down: '품절, 놓친 주문, 비싼 가격', moves: '가게 단계(노점에서 글로벌 본사까지)', s: x => x.revenue, f: won },
   joy: { name: '고객 만족도', icon: 'heart', v: g => Math.round(joyOf(g)), bar: g => joyOf(g), warn: g => joyOf(g) < 60, say: g => { const j = joyOf(g); return j >= 80 ? '또 사러 올 마음' : j >= 70 ? '대체로 만족' : j >= 60 ? '아쉬움이 섞임' : '떠날 이유가 생김'; }, what: '이미 산 손님이 얼마나 기뻐하는지입니다. 72점이면 보통이고, 그보다 높으면 다시 사는 손님과 입소문이 늘어납니다.', up: '좋은 완성도, 빠짐없는 배송, 다정한 답글', down: '품절, 약속 어기기, 불량, 갑자기 오른 가격', moves: '재구매, 입소문, 떠나는 손님, 환불', s: x => x.joy ?? 70, f: x => `${Math.round(x)}점` },
@@ -25,10 +29,16 @@ const DIAL = {
   quality: { name: '제품 완성도', icon: 'gem', v: g => Math.round(g.quality), bar: g => g.quality, warn: g => g.quality < 45, say: g => g.quality >= 75 ? '자신 있게 보여 줄 만함' : g.quality >= 55 ? '쓸 만하지만 다듬을 곳이 있음' : '아쉽다는 말을 들을 수 있음', what: '제품이 얼마나 잘 만들어졌는지입니다. 가만히 두면 달마다 조금씩 뒤처집니다.', up: '제품 만들기 시간, 고객 인터뷰', down: '시간이 지남, 싼 재료, 급한 생산', moves: '구매율, 만족도, 협업의 성공', s: x => x.quality, f: x => `${Math.round(x)}점` },
   energy: { name: '내 기력', icon: 'bolt', v: g => Math.round(g.energy), bar: g => g.energy, warn: g => g.energy < 40, say: g => g.energy < 30 ? '쉬어야 함' : g.energy < 55 ? '지쳐 가는 중' : '괜찮음', what: '사장님의 체력입니다. 낮을수록 같은 시간에 할 수 있는 일이 줄고, 바닥나면 한 달을 강제로 쉽니다.', up: '쉬엄쉬엄 하기, 일 맡기기', down: '긴 근무 시간, 밀린 주문, 밤샘', moves: '한 달에 쓸 수 있는 시간', s: x => x.energy, f: x => String(Math.round(x)) },
 };
-export function dials(g) {
-  const L = g.ledger, a = L.at(-1), b = L.at(-2);
-  return h`<div class="stats">${Object.entries(DIAL).filter(([, d]) => !d.on || d.on(g)).map(([id, d]) => { const w = d.warn?.(g), up = a && b && ['joy', 'trust', 'quality', 'energy'].includes(id) ? Math.round(d.s(a, g) - d.s(b, g)) : 0;
-    return h`<button data-act="why" data-id="${id}" class="${w ? 'warnd' : ''}" aria-label="${d.name} ${d.v(g)}, ${d.say(g)}. 자세히 보기"><span class="k">${pic(iconSvg(d.icon))}${d.name}</span><span class="v ${d.bad?.(g) ? 'neg' : ''}">${d.v(g)}${up ? h`<small class="${up > 0 ? 'up' : 'dn'}">${up > 0 ? '+' : ''}${up}</small>` : ''}</span>${d.bar ? h`<i class="meter"><i style="width:${Math.max(2, Math.min(100, d.bar(g))).toFixed(0)}%"></i></i>` : ''}<span class="d">${d.say(g)}</span></button>`; })}</div>`;
+const CORE = ['cash', 'revenue', 'fans', 'rank'];
+const shift = (g, id, d) => { // 지난달과 견준 변화
+  const a = g.ledger.at(-1), b = g.ledger.at(-2); if (!a || !b) return ''; const t = v => v > 0 ? 'up' : 'dn', sign = v => v > 0 ? '+' : '-';
+  if (id === 'rank') { const x = spot(g, a), y = spot(g, b); return x && y && x !== y ? h`<small class="${t(y - x)}">${x < y ? '▲' : '▼'}${Math.abs(y - x)}</small>` : x && !y ? h`<small class="up">진입</small>` : ''; }
+  const v = Math.round((d.s(a, g) || 0) - (d.s(b, g) || 0)); return v ? h`<small class="${t(v)}">${sign(v)}${id === 'cash' || id === 'revenue' ? won(Math.abs(v)) : int(Math.abs(v))}</small>` : '';
+};
+export function dials(g) { // 큰 숫자 넷은 늘 보이고, 나머지는 작게. 누르면 뜻이 나온다
+  const list = Object.entries(DIAL).filter(([, d]) => !d.on || d.on(g)), say = d => `${d.name} ${d.v(g)}, ${d.say(g)}. 자세히 보기`;
+  return h`<div class="core">${CORE.map(id => { const d = DIAL[id]; return h`<button data-act="why" data-id="${id}" class="${d.warn?.(g) ? 'warnd' : ''}" aria-label="${say(d)}"><span class="k">${pic(iconSvg(d.icon))}${d.name}</span><span class="v ${d.bad?.(g) ? 'neg' : ''}">${d.v(g)}</span><span class="d">${shift(g, id, d) || d.say(g)}</span></button>`; })}</div>
+  <div class="subs">${list.filter(([id]) => !CORE.includes(id)).map(([id, d]) => { const w = d.warn?.(g); return h`<button data-act="why" data-id="${id}" class="${w ? 'warnd' : ''}" aria-label="${say(d)}">${pic(iconSvg(d.icon))}<span>${d.name.replace('제품 ', '').replace('고객 만족도', '만족도').replace('내 기력', '기력')}</span><b>${d.v(g)}</b>${d.bar ? h`<i class="meter"><i style="width:${Math.max(2, Math.min(100, d.bar(g))).toFixed(0)}%"></i></i>` : ''}</button>`; })}</div>`;
 }
 export function whyBox(st, id) {
   const g = st.game, d = DIAL[id], L = g.ledger;
@@ -43,7 +53,7 @@ export const veil = t => t.replace(/한 사람에 [\d,]+원\. /g, '한 사람마
 const chipOf = (k, lo, hi, sure) => sure ? h`<i class="${good(k, lo + hi) ? 'up' : 'dn'}">${METERS[k].name} ${sign(k, (lo + hi) / 2)}</i>` : h`<i class="${lo >= 0 ? (good(k, 1) ? 'up' : 'dn') : hi <= 0 ? (good(k, -1) ? 'up' : 'dn') : 'may'}">${METERS[k].name} ${sign(k, lo)} ~ ${sign(k, hi)}</i>`;
 export function eventBox(st, e) {
   const g = st.game, w = st.weigh?.at === g.month ? st.weigh : null, best = f => w && Math.max(...w.rows.map(f));
-  return h`<div class="ev">${pic(eventSvg(!goods(g) && ['pile', 'box', 'cargo'].includes(e.art) ? { ...e, art: 'phone' } : e))}<div class="evb"><p class="row between"><span class="sub tiny">${g.month}개월차</span>${who(e.who, g)}</p><h2>${titleOf(e, g)}</h2><p>${e.text(g)}</p>
+  return h`<div class="ev">${pic(eventSvg(!goods(g) && ['pile', 'box', 'cargo'].includes(e.art) ? { ...e, art: 'phone' } : e))}<div class="evb"><p class="row between"><span class="sub tiny">${g.month}개월차</span>${who(e.who, g)}</p><h2>${titleOf(e, g)}</h2><p class="spk">${e.text(g)}</p>
   <h3>어떻게 할까요?</h3>${e.choices.map((c, i) => { const o = odds(g, i), r = w?.rows[i]; return h`<button class="choice" data-act="choose" data-id="${i}"><b>${c.label}</b><span>${w || e.money ? c.hint : veil(c.hint)}</span><span class="fx">${o.rows.map(x => w ? chipOf(x.k, x.lo, x.hi, x.sure) : x.lo < 0 && x.hi > 0 ? h`<i class="may">${METERS[x.k].name} ▲▼</i>` : way(METERS[x.k].name, x.lo + x.hi, good(x.k, x.lo + x.hi)))}${o.mods.map(m => w ? h`<i class="${badMod(m) ? 'dn' : 'up'}">${modText(m)}</i>` : way(modName(m), m.v - 1, !badMod(m)))}${o.maybe ? h`<i class="may">운에 따라 달라짐</i>` : ''}${o.rows.length || o.mods.length || o.maybe ? '' : h`<i class="${e.id === 'rescue' ? 'dn' : ''}">${e.id === 'rescue' ? '이 판이 끝남' : '바로 바뀌는 것 없음'}</i>`}</span>${r ? h`<span class="peek">${w.months}달 뒤 통장 <b>${won(r.cash)}</b>${r.cash === best(x => x.cash) ? ' (가장 많음)' : ''}, 운이 나쁘면 ${won(r.low)}, 만족도 <b>${Math.round(r.joy)}</b>${r.broke > 0.02 ? h`, <b class="neg">문 닫을 확률 ${pct(r.broke)}</b>` : ''}</span>` : ''}</button>`; })}
   <div class="mori">${pic(faceSvg('mori'))}<div>${w ? h`<p>${w.ask}</p><p class="tiny sub">같은 계획으로 ${w.months}달을 40번씩 돌린 평균입니다. ${tag('calc')}</p>` : h`<p>지금은 오르고 내리는 방향만 보입니다. 정확한 금액과 석 달 뒤의 위험을 계산해 드릴까요? 답은 정해 드리지 않습니다.</p><button class="btn small" data-act="weigh">모리에게 상담하기</button>`}</div></div><p class="tiny sub">사건의 금액과 확률은 통계가 아닙니다. ${tag('guess')}</p></div></div>`;
 }
@@ -63,7 +73,11 @@ export function snsCard(st) {
   ${done ? h`<p class="after">${done.result}</p>${diffs(done.diff)}` : lock ? '' : h`<div class="rep"><p class="tiny sub">${f.ask.by} 님에게 한 번 답할 수 있습니다. 어떤 말투로 할까요?</p>${Object.entries(TONES).map(([k, [t, d]]) => h`<button data-act="reply" data-id="${k}"><b>${t}</b><small>${d}${fits(g, k) ? ', 우리 가게 분위기와 잘 맞음' : ''}</small><span>"${f.ask.a[k]}"</span></button>`)}</div>`}</section>`;
 }
 
-// 경영 파트너
+// 경영 파트너. 할 일 옆에는 급할 때만 한마디 하고, 전체 이야기는 장부 탭에 둔다
+export function nudge(st) {
+  const g = st.game; if (g.over) return ''; if (!g.month) return h`<div class="nudge">${pic(faceSvg('mori'))}<p>홍보 하나, 과제 하나만 고르고 <b>1개월차 실행</b>을 누르세요. 나머지는 제가 채워 뒀습니다.</p></div>`;
+  const n = notes(g, st.plan)[0]; return n?.w >= 6 ? h`<div class="nudge">${pic(faceSvg('mori', 'worry'))}<p>${n.t} <b>${n.q}</b></p></div>` : '';
+}
 export function partnerCard(st) {
   const g = st.game; if (g.over) return '';
   return h`<section class="mori card"><div>${pic(faceSvg('mori'))}</div><div><p class="row"><b>모리</b><span class="tiny sub">경영 파트너. 사실과 질문만 드리고 결정은 사장님이 합니다</span></p>${notes(g, st.plan).map(n => h`<div class="nt"><p>${n.t}</p><p><b>${n.q}</b></p></div>`)}</div></section>`;

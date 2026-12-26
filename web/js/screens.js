@@ -4,12 +4,15 @@ import { MARKETS, MARKET_FIELDS, KINDS } from './markets.js';
 import { MONTHS, unitEconomics } from './engine.js';
 import { FACTORS, VIS } from './labels.js';
 import { marketPanel } from './market.js';
-import { planPanel } from './plan.js';
+import { planPanel, actBar } from './plan.js';
 export { setup, econ, rangeNote } from './setup.js';
 export { research } from './research.js';
 export { planOut, timeBox } from './plan.js';
 import { scene, news, rankCard, badges, versus, finale, shareCards } from './fun.js';
-export { home, quiz, me, shopnew, preview, bigNews, shareBox } from './fun.js';
+import { newsOf } from './game.js';
+export { monthBox, before } from './month.js';
+const newsCount = g => newsOf(g).length > 0;
+export { home, quiz, me, shopnew, preview, shareBox } from './fun.js';
 import { josa } from './fmt.js';
 import { ownCash, funds, entryCost } from './state.js';
 import { dials, snsCard, partnerCard, reportCard, decisions, friends } from './story.js';
@@ -18,7 +21,7 @@ export { whyBox, eventBox, outcome, swingCard } from './story.js';
 const S1 = '#257de0', S2 = '#f47230';
 export function top(st) {
   const g = st.game, tabs = [...(st.me ? [['me', '내 유형', true]] : []), ['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]].filter(([id, , on]) => on || !['home', 'quiz', 'me', 'shopnew'].includes(st.screen));
-  return h`<div class="bar"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${t}</button>`)}</nav><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? '젠랭크 연결됨' : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
+  return h`<div class="bar"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${t}</button>`)}</nav><button class="mute" data-act="mute" aria-pressed="${!!st.mute}" aria-label="효과음 끄기" title="${st.mute ? '효과음 꺼짐' : '효과음 켜짐'}"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2v3H1zM3 3h2v5H3zM5 1h2v9H5z" fill="currentColor"/>${st.mute ? h`<path d="M9 4h1v1H9zM12 4h1v1h-1zM10 5h2v1h-2zM9 6h1v1H9zM12 6h1v1h-1z" fill="#ff9d80"/>` : h`<path d="M8 4h1v3H8zM10 2h1v7h-1zM12 1h1v9h-1z" fill="currentColor"/>`}</svg></button><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? '젠랭크 연결됨' : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
 }
 export function foot(st) {
   const week = st.signals && Object.values(st.signals).find(s => s.source === 'genrank')?.week;
@@ -28,25 +31,28 @@ export function foot(st) {
 export const loading = (msg, v) => h`<div class="load"><h2>시장을 조사하고 있습니다</h2><progress max="1" value="${v || 0}"></progress><p class="sub" aria-live="polite">${msg}</p></div>`;
 export const failed = (msg, code, editable) => h`<div class="load"><h2>실제 데이터를 받지 못했습니다</h2><p>${msg}</p><div class="row" style="justify-content:center"><button class="btn go" data-act="research">다시 시도</button>${['NO_KEY', 'UNAUTHORIZED'].includes(code) && editable ? h`<button class="btn" data-act="settings">키 연결</button>` : ''}<button class="btn" data-act="usesample">예시 데이터로 계속</button></div></div>`;
 
+export const VIEWS = { todo: '할 일', news: '소식', market: '시장', books: '장부' };
+export const wide = () => innerWidth > 980;
+export const viewOf = st => { const v = VIEWS[st.view] ? st.view : 'todo'; return wide() && v === 'todo' ? 'news' : v; }; // 넓은 화면에서는 할 일이 늘 오른쪽에 있다
 export function play(st) {
-  const g = st.game, L = g.ledger, r = L[L.length - 1], openIds = Object.keys(g.markets).filter(id => g.markets[id].open), sel = st.sel && g.markets[st.sel] ? st.sel : g.cfg.home;
+  const g = st.game, L = g.ledger, r = L[L.length - 1], openIds = Object.keys(g.markets).filter(id => g.markets[id].open), sel = st.sel && g.markets[st.sel] ? st.sel : g.cfg.home, big = wide(), view = viewOf(st);
   const rev = Object.fromEntries(openIds.map(id => [id, r?.markets[id]?.revenue || 0]));
   const list = [...new Set([g.cfg.home, ...openIds, ...g.cfg.targets, ...Object.keys(MARKETS)])];
   const world = h`<div class="wmap">${worldMap(g.cfg.home, openIds, rev)}</div>`;
-  return h`<div class="play"><div class="stack">
-  <section class="dash" aria-label="현황">${scene(st)}${dials(g)}
-  <div class="ticks" role="img" aria-label="${MONTHS}개월 중 ${g.month}개월 지남">${Array.from({ length: MONTHS }, (_, i) => h`<i class="${i < L.length ? (L[i].profit >= 0 ? 'up' : 'down') : i === L.length ? 'now' : ''}" title="${i + 1}개월${L[i] ? ` ${won(L[i].profit)}` : ''}"></i>`)}</div>${g.cfg.quick ? '' : world}</section>
-  ${news(st)}
-  ${partnerCard(st)}
-  ${snsCard(st)}
-  ${g.month > 1 ? friends(g) : ''}
-  ${rankCard(st, sel)}
+  const dot = { news: r && newsCount(g) && !g.over };
+  const body = {
+    todo: () => h`<section class="card" id="plan">${planPanel(st)}</section>`,
+    news: () => h`${news(st)}${snsCard(st)}${g.month > 1 ? friends(g) : ''}`,
+    market: () => h`${rankCard(st, sel)}${marketPanel(st, sel)}
   ${g.cfg.quick ? h`<details class="sea" data-keep="sea" ${st.sea ? 'open' : ''}><summary><b>해외로 나가기</b><span class="sub">${openIds.length > 1 ? `${openIds.length}개 나라에서 판매 중` : '나라별 진출 비용과 전망'}</span></summary><div class="dash">${world}</div></details>` : ''}
-  <div class="mk ${g.cfg.quick ? 'after' : ''}">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(entryCost(g, id))}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>
-  ${marketPanel(st, sel)}
-  <details class="card bd"><summary>업적과 보상</summary>${badges(g)}</details>
-  ${L.length ? h`<section class="card"><h2>통장 잔고 ${tag('calc')}</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고', height: 200, wide: innerWidth > 1100 ? false : true })}</section>` : ''}
-  </div><aside class="card" id="plan">${planPanel(st)}</aside></div>`;
+  <div class="mk ${g.cfg.quick ? 'after' : ''}">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" data-jump="1" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(entryCost(g, id))}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>`,
+    books: () => h`${partnerCard(st)}${L.length ? h`<section class="card"><h2>통장 잔고 ${tag('calc')}</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고', height: 200, wide: !big })}</section>` : ''}${st.brief ? h`<p class="sub tiny">평범한 달의 결과창을 건너뛰고 있습니다. <button class="link" data-act="unbrief">다시 보기</button></p>` : ''}<section class="card"><h2>업적과 보상</h2>${badges(g)}</section>`,
+  };
+  return h`<div class="play ${big ? 'big' : ''}"><div class="stack">
+  <section class="dash" aria-label="현황">${scene(st)}${dials(g)}
+  <div class="ticks" role="img" aria-label="${MONTHS}개월 중 ${g.month}개월 지남">${Array.from({ length: MONTHS }, (_, i) => h`<i class="${i < L.length ? (L[i].profit >= 0 ? 'up' : 'down') : i === L.length ? 'now' : ''}" title="${i + 1}개월${L[i] ? ` ${won(L[i].profit)}` : ''}"></i>`)}</div>${g.cfg.quick || view !== 'market' ? '' : world}</section>
+  <div class="tabs" role="group" aria-label="자세히 볼 것">${Object.entries(VIEWS).filter(([k]) => !(big && k === 'todo')).map(([k, t]) => h`<button data-act="view" data-id="${k}" id="v-${k}" aria-pressed="${k === view}">${t}${dot[k] && k !== view ? h`<i><span class="vh">새 소식 있음</span></i>` : ''}</button>`)}</div>
+  ${body[view]()}</div>${big ? h`<aside class="card" id="plan">${planPanel(st)}${actBar(st)}</aside>` : actBar(st)}</div>`;
 }
 
 export function diagnose(g) { // 결과 이유를 숫자에서 뽑는다

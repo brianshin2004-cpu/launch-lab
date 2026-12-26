@@ -19,7 +19,7 @@ async function saveAs(c, name) {
 }
 export async function saveCard(kind, st) {
   await ready(); const c = document.createElement('canvas'); DRAW[kind](c, st); const b = (st.game?.cfg.brand.name || '').replace(/[\\/:*?"<>|]/g, '');
-  return saveAs(c, `${{ ceo: 'CEO카드', news: 'CEO뉴스', battle: 'CEO대결' }[kind]}${b ? `-${b}` : ''}.png`);
+  return saveAs(c, `${{ ceo: '사장님도감', news: '창업결과', battle: '창업대결' }[kind]}${b ? `-${b}` : ''}.png`);
 }
 
 export async function drawReport(st) { // 창업 성적표 1080 x 1350

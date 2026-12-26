@@ -127,12 +127,15 @@ export function townSvg(w = 300, walkers = ['TGW', 'PCF', 'TGF']) { // 노점에
   return svg(w, H, raw(o) + raw([...tree(52, 69), ...tree(109, 69), ...tree(168, 69), ...tree(230, 69)]) + shops + people, '노점이 작은 가게, 인기 매장, 본사, 글로벌 본사로 커지는 동네', 'town', 'preserveAspectRatio="xMidYMax slice"');
 }
 
-export function sceneSvg(level, look, name, code, crowd = 0, label = '') { // 내 가게 앞: 주인과 손님
+const SIGN = { happy: [['.R.R.', 'RRRRR', '.RRR.', '..R..'], { R: '#e4572e' }], wow: [['Y.Y.Y', '.YYY.', 'YYYYY', '.YYY.', 'Y.Y.Y'], { Y: '#f0c04a' }], worry: [['..A..', '.AAA.', 'AAAAA', '.AAA.'], { A: '#5bb7d6' }], tired: [['ZZZZ.', '..Z..', '.Z...', 'ZZZZ.'], { Z: '#8f7bb5' }] };
+export function sceneSvg(level, look, name, code, crowd = 0, label = '', mood = null) { // 내 가게 앞: 주인과 손님, 지나가는 사람
   const W = 190, s = shop(level, look), far = [[0, 24], [22, 34], [44, 20], [118, 30], [140, 22], [162, 38], [180, 26]], o = [...cloud(12, 12), ...cloud(96, 9), ...cloud(158, 20)];
   for (const [x, k] of far) o.push([x, 69 - k, 21, k, '#a9dcea']);
   o.push([0, 66, W, 3, '#79b85c'], [0, 69, W, 1, INK], [0, 70, W, 14, '#d9c7a0'], [0, 70, W, 1, '#efe2c2'], ...tree(8, 69), ...tree(150, 69), ...tree(172, 69)); for (let x = 4; x < W; x += 16) o.push([x, 80, 8, 1, '#b9a57c']);
   const who = Object.keys(WHO).filter(c => c !== code), people = Array.from({ length: crowd }, (_, i) => `<g class="walk w${i % 3}"><g transform="translate(${102 + i * 14} ${i % 2 ? 53 : 56})">${raw(person(who[(i * 3 + level) % 7], { prop: false }))}</g></g>`).join('');
-  return svg(W, 84, `${raw([[0, 0, W, 84, '#cfeaf3']])}${raw(o)}<g transform="translate(26 9)">${raw(s.rects)}${signText(s.sign, name, LOOKS[look % LOOKS.length])}</g>${people}${animalIn(code, 88, 80, 27)}`, label, 'scn', 'preserveAspectRatio="xMidYMax slice"');
+  const at = ANIMALS[code]?.head || [186, 60], sign = SIGN[mood] ? `<g class="sgn" transform="translate(${(88 + (at[0] - 186) * 27 / 320 + 4).toFixed(1)} ${(80 - (318 - at[1]) * 27 / 320 - 5).toFixed(1)})">${raw(outline(grid(SIGN[mood][0], SIGN[mood][1], 0, 0)))}</g>` : '';
+  const pass = crowd ? [0, 1].map(i => `<g class="pass p${i}"><g class="walk w${i}"><g transform="translate(0 59)">${raw(person(who[(level + i * 4 + 2) % 7], { prop: false }))}</g></g></g>`).join('') : '';
+  return svg(W, 84, `${raw([[0, 0, W, 84, '#cfeaf3']])}${raw(o)}<g transform="translate(26 9)">${raw(s.rects)}${signText(s.sign, name, LOOKS[look % LOOKS.length])}</g>${people}<g class="own"><g>${animalIn(code, 88, 80, 27)}</g>${sign}</g>${pass}`, label, 'scn', 'preserveAspectRatio="xMidYMax slice"');
 }
 
 export function paint(ctx, rects, x, y, k) { for (const [a, b, w, h, c] of rects) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * k), Math.round(y + b * k), Math.ceil(w * k), Math.ceil(h * k)); } }

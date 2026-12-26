@@ -13,12 +13,16 @@ import { paintCards, keep, grown, standing } from './cards.js';
 import { weigh } from './partner.js';
 import { ownCash, mend } from './state.js';
 import { snap, swings } from './report.js';
+import { sound, mute } from './sound.js';
+import { say, act, floats, wake, countUp } from './life.js';
+import { VOICE } from './quips.js';
+import { buzzOf, canBuzz } from './buzz.js';
 
 const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(o)), SAVE = 'launchlab.v1';
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief })); } catch { /* 저장 공간이 없어도 계속 */ } }
 function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; mend(st.game); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; } catch { localStorage.removeItem(SAVE); } }
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
 
@@ -38,12 +42,12 @@ function readLink() { // 친구가 보낸 링크
 }
 function draw(keep) {
   if (!keep) trail();
-  const y = scrollY, f = document.activeElement?.id;
+  const y = scrollY, f = document.activeElement?.id; document.documentElement.style.setProperty('--now', `-${(performance.now() / 1000 % 3600).toFixed(2)}s`); // 새로 그려도 걷던 사람이 처음 자리로 튀지 않게
   $('#top').innerHTML = V.top(st); $('#foot').innerHTML = V.foot(st);
   if (st.screen === 'play') tips();
   $('#app').innerHTML = V[st.screen](st);
   if (st.screen === 'setup') outs();
-  paintCards(st);
+  paintCards(st); wake(st);
   if (keep) { scrollTo(0, y); if (f) document.getElementById(f)?.focus({ preventScroll: true }); } else { scrollTo(0, 0); $('#app').focus({ preventScroll: true }); }
 }
 // 운영 화면의 추천 계산. 같은 달에는 다시 계산하지 않는다
@@ -91,7 +95,7 @@ function begin(strategy, quick) {
   st.cfg.quick = !!quick;
   // 다른 나라도 나중에 열 수 있게, 읽지 않은 시장은 엔진이 가정값으로 채운다
   st.game = E.newGame(st.cfg, st.signals, (Date.now() ^ (Math.random() * 1e9)) | 0, st.params);
-  st.plan = strategy ? copy(strategy.plan) : E.defaultPlan(st.cfg); st.plan.open = []; st.plan.prices ||= {}; st.plan.project = null; st.plan.buzz = null; st.buzzTab = null; st.tips = null; st.told = 0; st.log = []; st.snaps = []; st.swing = null; st.weigh = null;
+  st.plan = strategy ? copy(strategy.plan) : E.defaultPlan(st.cfg); st.plan.open = []; st.plan.prices ||= {}; st.plan.project = null; st.plan.buzz = null; st.buzzTab = null; st.tips = null; st.view = 'todo'; st.log = []; st.snaps = []; st.swing = null; st.weigh = null;
   st.road = st.advFor === advKey() && st.adv ? st.adv.order : [];
   st.sel = st.cfg.home; st.screen = 'play'; st.strats = null; save(); draw();
 }
@@ -111,13 +115,23 @@ function runCompare() {
   }, 30);
 }
 function next() { (st.log ||= []).push({ plan: copy(st.plan) }); st.swing = null; st.game = E.step(st.game, st.plan); if (st.game.pending) (st.snaps ||= []).push(snap(st.game)); st.plan.open = []; st.plan.rest = false; st.plan.order = 0; st.plan.project = null; st.plan.buzz = null; }
-function after() {
-  save(); st.tips = null; draw(true);
-  const e = E.eventOf(st.game); if (e) return open(V.eventBox(st, e));
-  const big = st.told !== st.game.month && V.bigNews(st); st.told = st.game.month;
-  if (st.game.over) { st.album = keep(st.album, st); save(); st.screen = 'result'; draw(); review(); return; }
-  const top = $('.dash').getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 70, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); // 한 달이 지나면 가게와 소식이 보이게
-  if (big) return open(big);
+const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function after(was) { // 한 달을 보낸 뒤: 결과창 -> 사건 -> 가게로
+  save(); st.tips = null; draw(true); const box = V.monthBox(st, was), m = box.m; st.was = was; st.last = m;
+  sound(m.k === 'level' || m.k === 'done' ? 'level' : m.bad ? 'down' : m.special ? 'up' : 'coin');
+  if (st.brief && !m.special) return settle();
+  st.then = settle; open(box.html); countUp(dlg); dlg.querySelector('.pbtn').focus({ preventScroll: true });
+}
+function settle() {
+  const g = st.game, e = E.eventOf(g); if (e) { sound('door'); st.then = null; return open(V.eventBox(st, e)); }
+  if (g.over) { st.album = keep(st.album, st); save(); st.screen = 'result'; draw(); review(); return; }
+  const top = $('.dash')?.getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 70, behavior: still() ? 'auto' : 'smooth' }); // 한 달이 지나면 가게가 보이게
+  react();
+}
+function react() { // 결과창을 닫으면 가게 앞에서 숫자가 떠오르고 주인이 한마디 한다
+  const g = st.game, x = g.ledger.at(-1), w = st.was, m = st.last; st.was = null; st.last = null; if (!w || !m || st.screen !== 'play') return; const f = (x.fans || 0) - w.fans, c = x.cash - w.cash, v = VOICE[st.me?.code] || VOICE.TGW;
+  floats([x.revenue >= 1 && [`매출 +${won(x.revenue)}`, true], Math.round(f) && [`팔로워 ${f > 0 ? '+' : '-'}${Math.round(Math.abs(f)).toLocaleString('ko-KR')}`, f > 0], Math.round(c) && [`현금 ${c > 0 ? '+' : '-'}${won(Math.abs(c))}`, c > 0]]);
+  act(m.bad ? 'nap' : m.special ? 'dance' : 'jump'); if (m.special) setTimeout(() => st.screen === 'play' && !dlg.open && say(m.k === 'viral' ? v.viral : m.bad ? v.down : v.up), still() ? 0 : 1900);
 }
 // 성적표의 "그때 다르게 골랐다면". 화면을 막지 않게 결정 하나씩 나눠 계산한다
 function review() {
@@ -183,7 +197,7 @@ const ACT = {
   usetime: () => { st.plan.time = { ...st.tips.time.time }; st.tips.time = A.timeAdvice(st.game, st.plan); save(); draw(true); toast('추천 배분을 적용했습니다'); },
   useprice: d => { st.plan.prices[d.id] = +d.v; save(); draw(true); },
   fix: d => { const [i, j] = d.id.split('.'), t = st.tips.fix[i].tips[j]; Object.assign(st.plan, copy(t.act)); if (t.act.time) st.tips.time = A.timeAdvice(st.game, st.plan); save(); draw(true); toast(`${t.b}: 이번 달 계획에 넣었습니다`); },
-  sel: d => { st.sel = d.id; draw(true); if (d.jump) $('#market').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  sel: d => { st.sel = d.id; if (d.jump) st.view = 'market'; draw(true); if (d.jump) $('#market').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
   open: d => { const o = st.plan.open, i = o.indexOf(d.id); i < 0 ? o.push(d.id) : o.splice(i, 1); if (i < 0 && !st.plan.ads[d.id]) st.plan.ads[d.id] = 200000; if (i < 0) st.plan.prices[d.id] ??= E.bestPrice(st.game.cfg, d.id, st.game.params); save(); draw(true); },
   survey: async d => { // 설정 때 고르지 않은 나라의 자료를 뒤늦게 읽는다
     const g = st.game; st.surveying = d.id; draw(true);
@@ -191,14 +205,17 @@ const ACT = {
     st.surveying = null; save(); draw(true);
   },
   focus: d => { const f = st.plan.focus, i = f.indexOf(d.id); if (i >= 0) f.splice(i, 1); else { f.push(d.id); if (f.length > 2) f.shift(); } save(); draw(true); },
-  step: () => { next(); after(); },
-  step3: () => { for (let i = 0; i < 3 && !st.game.over && !st.game.pending; i++) next(); after(); },
+  step: () => { const w = V.before(st.game); next(); after(w); },
+  step3: () => { const w = V.before(st.game); for (let i = 0; i < 3 && !st.game.over && !st.game.pending; i++) next(); after(w); },
+  view: d => { st.view = d.id; draw(true); const t = $('.tabs').getBoundingClientRect().top; if (t < 0) scrollBy({ top: t - 8 }); }, brag: () => { ACT.card({ id: 'news' }); }, mute: () => { st.mute = !st.mute; mute(st.mute); save(); $('#top').innerHTML = V.top(st); sound('pick'); toast(st.mute ? '효과음을 껐습니다' : '효과음을 켰습니다'); },
+  same: () => { const p = st.log?.at(-1)?.plan; if (p?.buzz && canBuzz(st.game, { ...buzzOf(p.buzz), at: p.buzz.at })) st.plan.buzz = { ...p.buzz }; save(); draw(true); },
+  brief: () => { st.brief = true; save(); toast('이제 특별한 달에만 결과창이 나옵니다'); dlg.close(); }, unbrief: () => { st.brief = false; save(); draw(true); toast('달마다 결과창을 보여 드립니다'); },
   event: () => open(V.eventBox(st, E.eventOf(st.game))),
   why: d => open(V.whyBox(st, d.id)),
   weigh: () => { st.weigh = { at: st.game.month, ...weigh(st.game, st.plan) }; const l = st.log?.at(-1); if (l) l.asked = true; save(); const y = dlg.scrollTop; open(V.eventBox(st, E.eventOf(st.game))); dlg.scrollTop = y; },
-  reply: d => { st.game = E.applyReply(st.game, d.id); save(); if (st.game.over) return after(); draw(true); },
+  reply: d => { st.game = E.applyReply(st.game, d.id); save(); if (st.game.over) return settle(); draw(true); sound('coin'); },
   cardimg: async () => { try { if (await drawReport(st) === 'saved') toast('성적표를 이미지로 저장했습니다'); } catch { toast('이미지를 만들지 못했습니다'); } },
-  choose: d => { st.game = E.applyEvent(st.game, +d.id); st.weigh = null; save(); st.tips = null; draw(true); st.then = after; open(V.outcome(st)); dlg.scrollTop = 0; },
+  choose: d => { st.game = E.applyEvent(st.game, +d.id); st.weigh = null; save(); st.tips = null; draw(true); st.then = settle; const x = st.game.ledger.at(-1), bad = Object.entries(x[x.now].diff || {}).some(([k, v]) => ['joy', 'trust', 'energy'].includes(k) && v < -8); sound(bad ? 'down' : 'up'); open(V.outcome(st)); dlg.scrollTop = 0; },
   again: () => { const q = st.game.cfg.quick; st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); begin(q ? { plan: Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code) } : null, q); },
   adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); } begin(s); toast(`"${s.name}" 계획으로 시작합니다`); },
   delkey: async () => { try { await Api.saveKey(''); await refresh(); dlg.close(); draw(true); toast('저장된 키를 지웠습니다'); } catch (e) { toast(e.message); } },
@@ -221,8 +238,10 @@ const ACT = {
   },
 };
 
+const QUIET = new Set(['step', 'step3', 'choose', 'reply', 'mute']); // 결과에 따라 따로 소리가 난다
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act],[data-go]'); if (!b || b.disabled) return;
+  if (!QUIET.has(b.dataset.act)) sound({ project: 'pick', buzz: 'pick', answer: 'pick', like: 'pick', card: 'snap', brag: 'snap', cardimg: 'snap' }[b.dataset.act] || 'tap');
   if (b.dataset.go) return go(b.dataset.go);
   if (b.closest('form')) e.preventDefault();
   ACT[b.dataset.act]?.(b.dataset);
@@ -278,5 +297,6 @@ document.addEventListener('submit', async e => {
   } catch (err) { m.className = 'err'; m.textContent = err.message; b.disabled = false; }
 });
 
-restore(); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); draw();
+matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
+restore(); mute(st.mute); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); draw();
 addEventListener('hashchange', () => { if (readLink()) draw(); });

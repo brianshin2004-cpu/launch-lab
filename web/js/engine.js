@@ -277,17 +277,18 @@ function advance(s, plan) {
 // 통장이 바닥난 날. 한 판에 한 번은 살릴 기회가 온다. 마지막 달이거나 두 번째면 문을 닫는다
 function broke(s) {
   if (s.flags.rescue || s.month >= MONTHS) { s.over = { kind: 'bankrupt', month: s.month }; return; }
-  s.flags.rescue = s.month; s.pending = 'rescue'; s.ctx = null; s.seen.rescue = s.month;
+  s.flags.rescue = s.month; s.pending = 'rescue'; s.ctx = null; s.seen.rescue = s.month; s.quiet = 0;
 }
 
-// 사건 고르기: 이어지는 이야기 -> 이번 달에 꼭 정할 일 -> 우연. 조용한 달이 이어질수록 우연이 잘 생긴다
+// 사건 고르기: 이어지는 이야기 -> 이번 달에 꼭 정할 일 -> 우연. 사건 다음 달은 늘 쉬고, 우연은 두 달 넘게 조용해야 온다
 function draw(s) {
   s.story ||= []; s.seen ||= {}; s.ctx = null;
   const set = (e, ctx) => { s.pending = e.id; s.ctx = ctx || null; s.seen[e.id] = s.month; s.quiet = 0; s.recent = [e.id, ...(s.recent || [])].slice(0, 8); };
+  if (s.recent?.length && !s.quiet) { s.quiet = 1; return; } // 밀린 이야기는 다음 달에 이어진다
   const due = s.story.find(x => x.at <= s.month);
   if (due) { s.story = s.story.filter(x => x !== due); const e = EVENTS.find(e => e.id === due.id); if (e) return set(e, { n: due.n }); }
   const must = EVENTS.find(e => e.must?.(s) && s.month - (s.seen[e.id] ?? -9) >= (typeof e.every === 'function' ? e.every(s.ledger[s.ledger.length - 1]) : e.every || 4)); if (must) return set(must);
-  if (s.month < 2 || rnd(s) >= 0.24 + 0.16 * Math.min(3, s.quiet || 0)) { s.quiet = (s.quiet || 0) + 1; return; }
+  if (s.month < 2 || (s.recent?.length && s.quiet < 2) || rnd(s) >= 0.2 + 0.14 * Math.min(4, s.quiet || 0)) { s.quiet = (s.quiet || 0) + 1; return; }
   const recent = s.recent || [];
   const pool = EVENTS.map(e => [e, recent.includes(e.id) ? 0 : Math.max(0, e.when?.(s) || 0)]);
   let x = rnd(s) * pool.reduce((a, [, w]) => a + w, 0);

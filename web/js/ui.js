@@ -5,7 +5,7 @@ class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 export const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const put = v => v == null || v === false ? '' : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(put).join('') : esc(v);
 export const raw = s => new Raw(s); // 이 코드가 만든 그림에만 쓴다
-export const h = (a, ...v) => new Raw(a.reduce((o, s, i) => o + s + (i < v.length ? put(v[i]) : ''), ''));
+export const h = (a, ...v) => new Raw(a.reduce((o, s, i) => o + s + (i < v.length ? v[i] === false && s.endsWith('aria-pressed="') ? 'false' : put(v[i]) : ''), '')); // 눌리지 않은 단추도 상태를 읽어 주게 false를 적는다
 
 export const tag = k => h`<span class="tag ${{ real: 'real', calc: 'calc', guess: 'guess', demo: 'demo' }[k]}">${{ real: '젠랭크', calc: '계산', guess: '가정', demo: '예시' }[k]}</span>`;
 
