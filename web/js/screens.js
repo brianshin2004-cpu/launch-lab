@@ -8,22 +8,17 @@ import { planPanel } from './plan.js';
 export { setup, econ, rangeNote } from './setup.js';
 export { research } from './research.js';
 export { planOut, timeBox } from './plan.js';
-import { PRESETS } from './sample.js';
+import { scene, news, rankCard, badges, versus, finale } from './fun.js';
+export { home, quiz, me, shopnew, preview, bigNews, shareBox } from './fun.js';
 
 const S1 = '#257de0', S2 = '#f47230';
 export function top(st) {
-  const g = st.game, tabs = [['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]];
+  const g = st.game, tabs = [...(st.me ? [['me', '내 유형', true]] : []), ['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]].filter(([id, , on]) => on || !['home', 'quiz', 'me', 'shopnew'].includes(st.screen));
   return h`<div class="bar"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${t}</button>`)}</nav><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? '젠랭크 연결됨' : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
 }
 export function foot(st) {
   const week = st.signals && Object.values(st.signals).find(s => s.source === 'genrank')?.week;
   return h`<div class="row between"><span>데이터 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>${week ? ` (측정 주 ${week})` : ''}. 난이도와 매출은 Launch Lab이 계산한 값이며 GenRank.com의 견해가 아닙니다.</span><button class="link" data-act="assume">가정값 보기</button></div>`;
-}
-
-export function home(st) {
-  return h`<div class="stack"><section class="hero">${worldMap('KR', ['KR', 'US', 'JP', 'GB', 'SG'], { KR: 5, US: 4, JP: 3, GB: 2, SG: 2 })}<div><h1>혼자서 세계에 팔아 보는 24개월</h1><p>브랜드, 가격, 시장, 전략을 직접 정하세요. AI가 실제로 추천하는 경쟁 브랜드가 난이도를 정하고, 매달의 결정이 통장에 남습니다.</p><div class="row"><button class="btn go" data-act="new">새 사업 시작하기</button>${st.game ? h`<button class="btn" data-go="${st.game.over ? 'result' : 'play'}">이어서 하기: ${st.game.cfg.brand.name} ${st.game.month}개월차</button>` : ''}</div></div></section>
-  ${st.key ? '' : st.editable ? h`<div class="warn row between"><span>지금은 지어낸 예시 데이터로 돌아갑니다. 젠랭크 키를 넣으면 실제 경쟁 브랜드로 바뀝니다.</span><button class="btn small" data-act="settings">키 연결</button></div>` : h`<p class="warn">${tag('demo')} 이 주소는 체험판입니다. 경쟁 브랜드와 숫자는 지어낸 예시입니다.</p>`}
-  <section class="stack"><h2>예시 사업으로 바로 시작</h2><div class="presets">${PRESETS.map(p => h`<button class="preset" data-act="preset" data-id="${p.id}"><b>${p.title}</b><span class="sub">${p.sub}</span><span class="tiny">자본금 ${won(p.cfg.founder.capital)}, 주 ${p.cfg.founder.hours}시간</span></button>`)}</div></section></div>`;
 }
 
 export const loading = (msg, v) => h`<div class="load"><h2>시장을 조사하고 있습니다</h2><progress max="1" value="${v || 0}"></progress><p class="sub" aria-live="polite">${msg}</p></div>`;
@@ -34,11 +29,16 @@ export function play(st) {
   const g = st.game, L = g.ledger, r = L[L.length - 1], q = L[L.length - 2], openIds = Object.keys(g.markets).filter(id => g.markets[id].open), sel = st.sel && g.markets[st.sel] ? st.sel : g.cfg.home;
   const rev = Object.fromEntries(openIds.map(id => [id, r?.markets[id]?.revenue || 0]));
   const list = [...new Set([g.cfg.home, ...openIds, ...g.cfg.targets, ...Object.keys(MARKETS)])];
+  const world = h`<div class="wmap">${worldMap(g.cfg.home, openIds, rev)}</div>`;
   return h`<div class="play"><div class="stack">
-  <section class="dash" aria-label="현황"><div class="stats"><div><div class="k">통장 잔고</div><div class="v ${g.cash < 0 ? 'neg' : ''}">${won(g.cash)}</div><div class="d">${r ? `이번 달 ${r.profit >= 0 ? '+' : ''}${won(r.profit)}` : '시작 전'}</div></div><div><div class="k">월 매출</div><div class="v">${won(r?.revenue || 0)}</div><div class="d">${r && q ? delta(r.revenue, q.revenue, won) : '\u00a0'}</div></div><div><div class="k">${g.cfg.product.kind === 'saas' ? '구독자' : '고객'}</div><div class="v">${int(r?.customers || 0)}명</div><div class="d">주문 ${int(r?.orders || 0)}건</div></div><div><div class="k">기력</div><div class="v">${Math.round(g.energy)}</div><div class="d">${g.energy < 30 ? '쉬어야 합니다' : g.energy < 55 ? '지쳐 갑니다' : '괜찮습니다'}</div></div><div><div class="k">제품 완성도</div><div class="v">${Math.round(g.quality)}</div><div class="d">${g.cfg.product.kind === 'goods' ? `재고 ${int(g.stock)}개` : '\u00a0'}</div></div></div>
-  <div class="ticks" role="img" aria-label="${MONTHS}개월 중 ${g.month}개월 지남">${Array.from({ length: MONTHS }, (_, i) => h`<i class="${i < L.length ? (L[i].profit >= 0 ? 'up' : 'down') : i === L.length ? 'now' : ''}" title="${i + 1}개월${L[i] ? ` ${won(L[i].profit)}` : ''}"></i>`)}</div>${worldMap(g.cfg.home, openIds, rev)}</section>
-  <div class="mk">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(g.params[id].entry)}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>
+  <section class="dash" aria-label="현황">${scene(st)}<div class="stats"><div><div class="k">통장 잔고</div><div class="v ${g.cash < 0 ? 'neg' : ''}">${won(g.cash)}</div><div class="d">${r ? `이번 달 ${r.profit >= 0 ? '+' : ''}${won(r.profit)}` : '시작 전'}</div></div><div><div class="k">월 매출</div><div class="v">${won(r?.revenue || 0)}</div><div class="d">${r && q ? delta(r.revenue, q.revenue, won) : '\u00a0'}</div></div><div><div class="k">${g.cfg.product.kind === 'saas' ? '구독자' : '고객'}</div><div class="v">${int(r?.customers || 0)}명</div><div class="d">주문 ${int(r?.orders || 0)}건</div></div><div><div class="k">기력</div><div class="v">${Math.round(g.energy)}</div><div class="d">${g.energy < 30 ? '쉬어야 합니다' : g.energy < 55 ? '지쳐 갑니다' : '괜찮습니다'}</div></div><div><div class="k">제품 완성도</div><div class="v">${Math.round(g.quality)}</div><div class="d">${g.cfg.product.kind === 'goods' ? `재고 ${int(g.stock)}개` : '\u00a0'}</div></div></div>
+  <div class="ticks" role="img" aria-label="${MONTHS}개월 중 ${g.month}개월 지남">${Array.from({ length: MONTHS }, (_, i) => h`<i class="${i < L.length ? (L[i].profit >= 0 ? 'up' : 'down') : i === L.length ? 'now' : ''}" title="${i + 1}개월${L[i] ? ` ${won(L[i].profit)}` : ''}"></i>`)}</div>${g.cfg.quick ? '' : world}</section>
+  ${news(st)}
+  ${rankCard(st, sel)}
+  ${g.cfg.quick ? h`<details class="sea" data-keep="sea" ${st.sea ? 'open' : ''}><summary><b>해외로 나가기</b><span class="sub">${openIds.length > 1 ? `${openIds.length}개 나라에서 판매 중` : '나라별 진출 비용과 전망'}</span></summary><div class="dash">${world}</div></details>` : ''}
+  <div class="mk ${g.cfg.quick ? 'after' : ''}">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(g.params[id].entry)}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>
   ${marketPanel(st, sel)}
+  <details class="card bd"><summary>배지 모으기</summary>${badges(g)}</details>
   ${L.length ? h`<section class="card"><h2>통장 잔고 ${tag('calc')}</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고', height: 200, wide: innerWidth > 1100 ? false : true })}</section>` : ''}
   </div><aside class="card" id="plan">${planPanel(st)}</aside></div>`;
 }
@@ -67,6 +67,7 @@ export function result(st) {
   const title = !over ? `${g.month}개월차 중간 결과` : dead ? `${over.month}개월 만에 돈이 떨어졌습니다` : last3 > 0 && g.cash > start ? '살아남았고, 돈을 벌고 있습니다' : last3 > 0 ? '흑자로 돌아섰지만 아직 원금은 못 찾았습니다' : '버텼지만 아직 적자입니다';
   const evs = L.filter(x => x.event), openIds = Object.keys(g.markets).filter(id => g.markets[id].open);
   return h`<div class="stack"><section class="verdict"><h1>${title}</h1><p>${g.cfg.brand.name}${g.cfg.brand.line ? `, ${g.cfg.brand.line}` : ''}. ${won(start)}으로 시작해 ${openIds.length}개 시장에서 ${won(rev)}어치를 팔았고, 통장에는 ${won(Math.max(0, g.cash))}이 남았습니다.</p><div class="row" style="margin-top:8px"><button class="btn go" data-go="compare">다른 전략이었다면?</button><button class="btn" data-act="again">같은 설정으로 다시</button><button class="btn" data-act="copy">결과 복사</button></div></section>
+  ${versus(st)}${L.length ? finale(st) : ''}
   <div class="facts"><div><div class="k">누적 매출</div><div class="v">${won(rev)}</div></div><div><div class="k">최근 석 달 평균 이익</div><div class="v ${last3 < 0 ? 'neg' : ''}">${won(last3)}</div></div><div><div class="k">남은 고객</div><div class="v">${int(L[L.length - 1].customers)}명</div></div><div><div class="k">${MARKETS[g.cfg.home].name} AI 추천</div><div class="v">100번 중 ${(g.markets[g.cfg.home].ai * 100).toFixed(0)}번</div></div></div>
   <section class="card"><h2 style="margin-bottom:10px">왜 이렇게 됐나 ${tag('calc')}</h2><ul class="why">${diagnose(g).map(([t, b]) => h`<li class="${b ? 'bad' : ''}">${t}</li>`)}</ul></section>
   <div class="grid2"><section class="card"><h2>통장 잔고</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고' })}</section><section class="card"><h2>매출과 이익</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '매출', color: S1, v: L.map(x => x.revenue) }, { name: '이익', color: S2, v: L.map(x => x.profit) }], label: '월별 매출과 이익' })}</section></div>

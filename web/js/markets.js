@@ -23,7 +23,7 @@ export const KINDS = {
   goods:   { name: '실물 상품',     conv: 0.019, cpc: 420, hours: 0.16, repeat: 0.09, fade: 0.05, perUser: 0,    returns: 0.05, ref: 33000 },
   digital: { name: '디지털 상품',   conv: 0.0065, cpc: 420, hours: 0.03, repeat: 0.035, fade: 0.05, perUser: 0,    returns: 0.03, ref: 42000 },
   saas:    { name: '구독 소프트웨어', conv: 0.0038, cpc: 650, hours: 0.1, repeat: 0,    fade: 0.065, perUser: 700, returns: 0.01, ref: 22000 },
-  service: { name: '온라인 서비스', conv: 0.005, cpc: 700, hours: 3.0,  repeat: 0.12, fade: 0.05, perUser: 0,    returns: 0.02, ref: 100000 },
+  service: { name: '온라인 서비스', conv: 0.007, cpc: 700, hours: 3.0,  repeat: 0.12, fade: 0.05, perUser: 0,    returns: 0.02, ref: 100000 },
 };
 
 export const TONES = {

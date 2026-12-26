@@ -2,15 +2,15 @@
 export const TYPES = {
   goods: {
     scent: { name: '향·화장품', price: [15000, 36000, 80000], cost: [4000, 9000, 20000], batch: 150, eg: '고체 향 20g' },
-    food: { name: '식품·간식', price: [8000, 18000, 35000], cost: [3000, 7000, 14000], batch: 300, eg: '쌀 과자 선물 상자' },
+    food: { name: '식품·간식', price: [9000, 22000, 45000], cost: [3000, 6000, 14000], batch: 300, eg: '쌀 과자 선물 상자' },
     fashion: { name: '패션·잡화', price: [20000, 45000, 120000], cost: [8000, 16000, 45000], batch: 100, eg: '캔버스 가방' },
-    home: { name: '생활용품', price: [10000, 25000, 60000], cost: [4000, 9000, 22000], batch: 200, eg: '접이식 독서대' },
-    hobby: { name: '문구·취미', price: [5000, 15000, 40000], cost: [1500, 5000, 14000], batch: 300, eg: '스티커와 메모지 묶음' },
+    home: { name: '생활용품', price: [12000, 27000, 60000], cost: [4000, 9000, 22000], batch: 200, eg: '접이식 독서대' },
+    hobby: { name: '문구·취미', price: [7000, 18000, 40000], cost: [1500, 4000, 12000], batch: 300, eg: '스티커와 메모지 묶음' },
   },
   digital: {
     template: { name: '템플릿·서식', price: [9000, 29000, 79000], cost: [0, 0, 1000], eg: '영상 편집 템플릿' },
     course: { name: '전자책·강의', price: [29000, 89000, 250000], cost: [0, 2000, 10000], eg: '퇴근 후 사진 강의' },
-    app: { name: '유료 앱·게임', price: [2900, 6900, 19000], cost: [0, 300, 1000], eg: '집중 타이머 앱' },
+    app: { name: '유료 앱·게임', price: [3900, 9900, 29000], cost: [0, 300, 1000], eg: '집중 타이머 앱' },
     asset: { name: '음원·그래픽 소재', price: [12000, 35000, 90000], cost: [0, 0, 2000], eg: '배경 음악 묶음' },
   },
   saas: {
@@ -21,7 +21,7 @@ export const TYPES = {
   service: {
     coach: { name: '1:1 상담·코칭', price: [50000, 120000, 300000], cost: [0, 3000, 15000], eg: '이력서 상담 1회' },
     make: { name: '디자인·제작 대행', price: [150000, 400000, 1500000], cost: [5000, 20000, 100000], eg: '로고 디자인' },
-    write: { name: '번역·글쓰기', price: [30000, 90000, 300000], cost: [0, 3000, 20000], eg: '상품 설명 번역' },
+    write: { name: '번역·글쓰기', price: [40000, 120000, 300000], cost: [0, 3000, 20000], eg: '상품 설명 번역' },
   },
 };
 
@@ -47,7 +47,7 @@ export const channelName = cfg => (CHANNEL_TEXT[cfg.product.kind][cfg.channel] |
 
 // 돈과 시간의 추천 범위 [낮음, 보통, 높음]
 export const MONEY = {
-  'founder.capital': { goods: [8e6, 2e7, 5e7], digital: [2e6, 8e6, 2e7], saas: [5e6, 15e6, 4e7], service: [1e6, 5e6, 15e6] },
+  'founder.capital': { goods: [8e6, 2e7, 5e7], digital: [2e6, 8e6, 2e7], saas: [5e6, 15e6, 4e7], service: [3e6, 8e6, 2e7] },
   'founder.living': [1e6, 1.6e6, 3e6],
 };
 

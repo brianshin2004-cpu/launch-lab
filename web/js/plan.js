@@ -4,6 +4,8 @@ import { MARKETS, SHIPS, STRENGTHS, SOURCE_TYPES } from './markets.js';
 import { fixedCosts, eventOf, mulOf, bestPrice } from './engine.js';
 import { PROJECTS } from './projects.js';
 import { sourceFit } from './genrank.js';
+import { buzzPick } from './fun.js';
+import { buzzOf } from './buzz.js';
 
 const signed = v => `${v >= 0 ? '+' : '-'}${won(Math.abs(v))}`;
 const sl = (path, label, v, min, max, step, out) => h`<div class="sl"><label for="p-${path}">${label}</label><input type="range" id="p-${path}" data-plan="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><output data-pout="${path}">${out}</output></div>`;
@@ -19,7 +21,7 @@ export function planOut(st) { // 화면 곳곳의 숫자
   o['s.time'] = `${STRENGTHS[top]} 중심`; o['s.ads'] = won(ads);
   o['s.price'] = ids.map(id => `${MARKETS[id].name} ${o[`prices.${id}`]}`).join(', ');
   const f = fixedCosts({ ...g.cfg, ship: p.ship || g.cfg.ship }, p);
-  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + (pr?.cost || 0) + p.open.reduce((a, id) => a + g.params[id].entry, 0));
+  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + (pr?.cost || 0) + (buzzOf(p.buzz)?.cost || 0) + p.open.reduce((a, id) => a + g.params[id].entry, 0));
   return o;
 }
 
@@ -47,6 +49,7 @@ export function planPanel(st) {
   const fits = ids.map(id => [id, sourceFit(g.signals[id], p.focus)]), outs = Object.values(p.outsource).filter(Boolean).length;
   return h`<div class="dl"><section><h2>${g.month + 1}개월차에 할 일</h2></section>
   ${due ? h`<section class="due"><b>${MARKETS[due.id].name} 진출을 검토할 때입니다</b><p class="tiny">시장 조사에서 ${due.month}개월차를 추천했습니다. 지금 형편으로 다시 계산해 보세요.</p><button class="btn small" data-act="sel" data-id="${due.id}" data-jump="market">${MARKETS[due.id].name} 검토하기</button></section>` : ''}
+  ${buzzPick(st, st.sel && g.markets[st.sel]?.open ? st.sel : g.cfg.home)}
   ${projects(st)}
   <section><div id="timebox">${timeBox(st)}</div><h3 style="margin:12px 0 2px">세부 조정</h3><p class="sub tiny">지난달 계획이 그대로 이어집니다. 바꾸고 싶은 것만 여세요.</p>
   ${fold(st, 'time', `내 시간 (주 ${g.cfg.founder.hours}시간)`, { key: 's.time', text: o['s.time'] }, h`${Object.entries(STRENGTHS).map(([k, v]) => sl(`time.${k}`, v, p.time[k], 0, 100, 5, o[`time.${k}`]))}`)}

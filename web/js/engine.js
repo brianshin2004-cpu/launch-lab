@@ -3,6 +3,7 @@ import { MARKETS, KINDS, TONES, CHANNELS, SHIPS } from './markets.js';
 import { sourceFit, assumedSignals } from './genrank.js';
 import { EVENTS } from './events.js';
 import { PROJECTS, available, suggest } from './projects.js';
+import { runBuzz, fansOf, BUZZ, canBuzz, buzzOf } from './buzz.js';
 
 export const MONTHS = 24;
 export const TRACKS = ['product', 'content', 'sales', 'support'];
@@ -29,7 +30,7 @@ export function defaultPlan(cfg) {
   return {
     time: { product: 25, content: 35, sales: 15, support: 25 },
     ads: Object.fromEntries(Object.keys(MARKETS).map(id => [id, id === cfg.home ? 300000 : 0])),
-    prices: {}, focus: ['media', 'community'], project: null,
+    prices: {}, focus: ['media', 'community'], project: null, buzz: null,
     outsource: { cs: false, content: false, local: false },
     autoOrder: goods, order: 0, open: [], rest: false,
   };
@@ -129,12 +130,15 @@ function advance(s, plan) {
     pr.run(s, plan.project.at); row.project = { id: pr.id, name: pr.name, at: plan.project.at };
   }
 
+  const bz = plan.buzz ? runBuzz(s, plan.buzz, () => rnd(s), () => gauss(s)) : null;
+  if (bz) row.buzz = bz;
+
   const ids = Object.keys(s.markets).filter(id => s.markets[id].open);
   const forced = s.energy < 12, rest = plan.rest || forced;
   if (forced) s.news.push('기력이 바닥나 이번 달은 강제로 쉬었습니다');
   // 시간: 진출한 달에는 준비에 시간을 뺏긴다
   const week = cfg.founder.hours * (rest ? 0.35 : 1);
-  let hours = Math.max(0, week * 4.3 * (0.45 + 0.55 * clamp(s.energy, 0, 100) / 100) * mod(s, 'hours') - (row.entry ? 25 : 0) - projectHours - (cfg.channel === 'both' ? 6 : 0));
+  let hours = Math.max(0, week * 4.3 * (0.45 + 0.55 * clamp(s.energy, 0, 100) / 100) * mod(s, 'hours') - (row.entry ? 25 : 0) - projectHours - (bz?.hours || 0) - (cfg.channel === 'both' ? 6 : 0));
   const sum = TRACKS.reduce((a, t) => a + Math.max(0, plan.time[t] || 0), 0) || 1;
   const h = {};
   for (const t of TRACKS) h[t] = hours * Math.max(0, plan.time[t] || 0) / sum * (cfg.founder.strength === t ? 1.3 : 1);
@@ -171,8 +175,10 @@ function advance(s, plan) {
       ai: m.ai / top * 4800 * size,
       content: m.stockOfContent * 5.5 * Math.sqrt(size),
       partner: m.network * 4 * Math.sqrt(size),
+      buzz: ((m.buzz || 0) + (m.fans || 0) * 0.05) / C.reach,
       word: m.customers * (cfg.brand.tone === 'ethical' ? 0.7 : 0.45) * m.trust,
     };
+    m.buzz = (m.buzz || 0) * 0.25; m.fans = (m.fans || 0) * 0.985;
     const boost = C.reach * mod(s, 'visits') * (home ? 1 : mod(s, 'abroad')) * (1 + gauss(s) * 0.06);
     for (const k in vis) vis[k] = Math.max(0, vis[k] * boost);
     const visits = Object.values(vis).reduce((a, b) => a + b, 0);
@@ -202,7 +208,7 @@ function advance(s, plan) {
   let left = Math.floor(Math.min(can, need));
 
   // 3) 돈
-  const cost = { 원가: 0, 배송: 0, 수수료: 0, 세금: 0, 환불: 0, 광고: 0, 과제: project, ...fixedCosts(cfg, plan) };
+  const cost = { 원가: 0, 배송: 0, 수수료: 0, 세금: 0, 환불: 0, 광고: 0, 홍보: bz?.cost || 0, 과제: project, ...fixedCosts(cfg, plan) };
   for (const id of ids) {
     const m = s.markets[id], P = s.params[id], w = want[id], home = id === cfg.home;
     const total = w.fresh + w.back, done = Math.min(left, Math.round(total * rate)); left -= done;
@@ -242,7 +248,7 @@ function advance(s, plan) {
   s.energy = clamp(s.energy + (rest ? 26 : 9 - Math.max(0, wk - 30) * 0.42 - (row.limit === 'time' ? 6 : 0) - (ids.length - 1) * 1.2 - (row.entry ? 5 : 0)), 0, 100);
   s.mods.forEach(m => m.left--); s.mods = s.mods.filter(m => m.left > 0);
 
-  Object.assign(row, { cash: s.cash, energy: s.energy, quality: s.quality, stock: s.stock, hours, h, customers: ids.reduce((a, id) => a + s.markets[id].customers, 0) });
+  Object.assign(row, { cash: s.cash, energy: s.energy, quality: s.quality, stock: s.stock, hours, h, fans: fansOf(s), customers: ids.reduce((a, id) => a + s.markets[id].customers, 0) });
   s.ledger.push(row);
   if (s.cash < 0) s.over = { kind: 'bankrupt', month: s.month };
   else if (s.month >= MONTHS) s.over = { kind: 'done', month: s.month };
@@ -287,7 +293,9 @@ export function planFor(s, st) {
   const fixed = Object.values(fixedCosts(s.cfg, plan)).reduce((a, b) => a + b, 0);
   if (s.cash < fixed * 3) for (const id of ids) plan.ads[id] *= 0.4;
   if (row?.limit === 'time' && s.cash > 4e6) plan.outsource.cs = true;
-  plan.project = null;
+  plan.project = null; plan.buzz = null;
+  // 홍보: 달마다 돌아가며, 형편이 되는 것으로
+  if (st.buzz) { const list = BUZZ.flatMap(b => b.opts.map(o => ({ id: b.id, opt: o.id, at: s.cfg.home }))).filter(p => ['reels', 'collab', 'live'].includes(p.id) && canBuzz(s, buzzOf(p)) && s.cash > buzzOf(p).cost * 9 && !(p.id === 'live' && fansOf(s) < 400) && p.opt !== 'star'); if (list.length) plan.buzz = list[s.month % list.length]; }
   if (st.projects && row) { const [x] = suggest(s, 1); if (x && s.cash > x.p.cost * 8) plan.project = { id: x.p.id, at: x.at }; }
   if (s.energy < 30) plan.rest = true;
   return plan;
@@ -314,7 +322,7 @@ export function look(start, plan, months, n = 200, seed0 = 500) {
     for (let k = 0; k < months && !s.over; k++) {
       if (s.pending) choose(s, EVENTS.find(e => e.id === s.pending).def);
       if (s.over) break;
-      advance(s, k ? { ...plan, project: null, open: [], rest: false } : plan);
+      advance(s, k ? { ...plan, project: null, buzz: null, open: [], rest: false } : plan);
     }
     out.push(s);
   }
@@ -345,6 +353,7 @@ export function strategies(cfg) {
   const list = [
     { id: 'focus', name: '한 시장에 집중', note: '해외 진출 없이 국내에서 제품을 다듬습니다.', plan: p({ time: { product: 35, content: 30, sales: 10, support: 25 }, ads: adsAt(400000, 0) }), openAt: {}, reinvest: 0.12 },
     { id: 'ai', name: 'AI 추천 먼저', note: '광고를 줄이고 AI가 인용하는 곳에 글을 쌓습니다.', plan: p({ time: { product: 25, content: 50, sales: 5, support: 20 }, ads: adsAt(100000, 100000) }), openAt: Object.fromEntries(others.map((t, i) => [t, 7 + i * 4])), reinvest: 0.05 },
+    { id: 'buzz', name: '릴스와 협업으로', note: '광고 대신 릴스, 인플루언서 협업, 라이브를 달마다 돌립니다.', plan: p({ time: { product: 25, content: 40, sales: 10, support: 25 }, ads: adsAt(100000, 0) }), openAt: {}, reinvest: 0.03, buzz: true },
     { id: 'ads', name: '광고로 빠르게', note: '첫 달부터 광고비를 크게 씁니다.', plan: p({ time: { product: 25, content: 20, sales: 20, support: 35 }, ads: adsAt(900000, 500000) }), openAt: Object.fromEntries(others.map((t, i) => [t, 5 + i * 3])), reinvest: 0.25 },
     { id: 'world', name: '동시에 진출', note: '고른 시장을 석 달 안에 모두 엽니다.', plan: p({ ads: adsAt(250000, 200000), outsource: { cs: false, content: false, local: true } }), openAt: Object.fromEntries(others.map((t, i) => [t, 2 + i])), reinvest: 0.1 },
   ];
