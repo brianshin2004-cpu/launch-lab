@@ -2,7 +2,7 @@
 import { CEO } from './quiz.js';
 import { person, shop, paint, mark, LOOKS, INK } from './pixel.js';
 import { ANIMALS, BOX, drawAnimal, ready } from './animals.js';
-import { won, int, josa } from './fmt.js';
+import { won, int, josa, recent } from './fmt.js';
 import { topRate, MONTHS } from './engine.js';
 import { ownCash, joyOf, openIds, cut } from './state.js';
 import { styleOf } from './report.js';
@@ -39,7 +39,7 @@ export function headline(g) {
   else if (dead) add(100, `통장이 먼저 퇴사했다… "${b}" ${g.month}개월 만에 폐업`, `누적 매출 ${won(rev)}. "분명 팔았는데 돈이 없었다"는 대표의 말에 전국의 사장님이 고개를 끄덕였다.`);
   if (saved && !dead) add(90, `망한 줄 알았던 "${b}", "응, 안 망해"`, `${L.find(x => x.rescue).month}개월차에 통장이 바닥났지만 "${saved.choice}" 쪽을 고르고 살아남았다.`);
   if (views >= 2e5 && l3 < 2e5) add(80, `조회수 ${만(views)}만, 알고 보니 ${l3 < 0 ? '통장은 적자' : '남은 돈은 커피값'}`, '화려한 SNS 뒤에 숨은 사장의 현실. 다음 목표는 조회수가 아니라 이익이라고 한다.');
-  else if (views >= 2e5) add(52, `조회수 ${만(views)}만의 주인공 "${b}", 진짜로 돈도 벌었다`, `최근 석 달 한 달 평균 이익은 ${won(l3)}. 알고리즘과 통장이 함께 웃는 드문 사례다.`);
+  else if (views >= 2e5) add(52, `조회수 ${만(views)}만의 주인공 "${b}", 진짜로 돈도 벌었다`, `${recent(L.length, 3)} ${L.length > 1 ? '한 달 평균 ' : ''}이익은 ${won(l3)}. 알고리즘과 통장이 함께 웃는 드문 사례다.`);
   if (ev('typo')?.pick === 1) add(66, `"무료배신" 상표 낸 그 가게, 진짜였다`, `"${b}" 대표는 "오타도 자산"이라며 다음 오타를 준비하고 있다.`);
   if (ev('million')) add(58, '조회수 100만, 판매량 3개… 주인공은 고양이', `"${b}" 대표 "다음 영상에는 제품도 나올 예정"`);
   if (ev('buyout')?.pick === 2) add(64, `대기업 제안 거절한 "${b}", "팔 생각 없어요"`, `단골은 박수를 쳤고 통장은 말이 없었다. 지금 잔고는 ${won(Math.max(0, g.cash))}이다.`);

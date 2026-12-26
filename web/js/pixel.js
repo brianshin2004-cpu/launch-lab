@@ -1,5 +1,5 @@
 // 픽셀 그림. 가게, 손님, 등장인물은 이 코드로 그린 원본이고 창업가 유형 여덟은 animals.js의 동물이다. 한 칸 = 사각형 하나, [x, y, 너비, 높이, 색]
-import { ANIMALS, animalImg, animalIn } from './animals.js';
+import { ANIMALS, NPCS, animalImg, animalIn, npcFace, npcIn } from './animals.js';
 export const INK = '#1d2b38';
 export const LOOKS = ['#e4572e', '#2a9d8f', '#3a6ea5', '#e0a11b', '#b0507a']; // 가게 색
 const SKIN = '#f6c9a0', BLUSH = '#ee9a86';
@@ -45,22 +45,17 @@ const WHO = { // 가게 앞 손님들. 동물 그림을 불러오지 못했을 �
   TCF: { hair: '#a4622c', cloth: '#f0b7a4', pants: '#7a4b5b', top: 'bun', wear: 'heart', prop: 'card', r: '#d8405b' },
   TCW: { hair: '#1f2a36', cloth: '#dfe7ea', pants: '#26313d', face: 'glasses', wear: 'tie', prop: 'chart', r: '#3a6ea5' },
 };
-const NPC = { // 이야기에 나오는 사람들
+const NPC = { // 이야기에 나오는 사람들. 모리, 태오, 리나, 유진은 animals.js의 NPCS에 그림이 있다
   maker: { hair: '#8a8f98', cloth: '#5b7f9e', pants: '#39506b', top: 'cap', wear: 'apron', prop: 'hammer', a: '#7a99b3', r: '#e0a11b' },
   fan: { hair: '#7b4a2d', cloth: '#c9a7e0', pants: '#6b5b8a', top: 'bun', wear: 'heart', prop: 'phone', r: '#d8405b' },
-  star: { hair: '#e08aa6', cloth: '#f2c84b', pants: '#4b5a6a', top: 'beret', prop: 'film', r: '#d8405b' },
-  rival: { hair: '#26252b', cloth: '#7d2f3f', pants: '#26313d', wear: 'tie', prop: 'chart', r: '#f0c04a' },
-  yujin: { hair: '#23303a', cloth: '#8d7cc0', pants: '#4a4560', top: 'bun', face: 'glasses', prop: 'lens', r: '#d8405b' },
   post: { hair: '#3b2b23', cloth: '#3a6ea5', pants: '#2c4a6b', top: 'cap', prop: 'parcel', r: '#2a5b8f' },
   senior: { hair: '#5a4638', cloth: '#8a9a6b', pants: '#4a4238', face: 'glasses', wear: 'coat', prop: 'cup', r: '#e4572e' },
 };
-const MORI = [['.....RR.......', '......K.......', '..WWWWWWWWWW..', '.WWWWWWWWWWWW.', '.WDDDDDDDDDDW.', '.WDDADDDDADDW.', '.WDDADDDDADDW.', '.WDDDDAADDDDW.', '.WWWWWWWWWWWW.', '..WWWWWWWWWW..', '.....GGGG.....', '..CCCCCCCCCC..', '.WCCCYYYYCCCW.', '.WCCCYYYYCCCW.', '..CCCCCCCCCC..', '...GG....GG...', '..GGG....GGG..'], { R: '#e4572e', K: INK, W: '#eef4f6', D: '#24404f', A: '#7fe0d0', G: '#8fa3ad', C: '#2a9d8f', Y: '#f0c04a' }];
 const MOOD = { // 얼굴 위에 겹친다 (10 x 6)
   wow: ['..K....K..', '.WW....WW.', '.WE....EW.', '..........', '...KKKK...', '...KRRK...'], worry: ['...K..K...', '..K....K..', '..E....E..', '..E....E..', '..........', '...KKKK...'], happy: ['..........', '..EE..EE..', '.E......E.', '..........', '...LLLL...', '....LL....'],
 };
 export const PERSON = { w: 24, h: 24 };
 export function person(code, { prop = true, mood } = {}) {
-  if (code === 'mori') return outline(grid(MORI[0], MORI[1], 1, 6));
   const p = WHO[code] || NPC[code] || WHO.TGW, map = { H: p.hair, S: SKIN, E: INK, M: BLUSH, L: '#b5533c', C: p.cloth, P: p.pants, B: '#4a3328', R: p.r, W: '#ffffff', K: INK, A: p.a || '#8fd3ee', G: '#5fa845', Y: '#d9a441' };
   let r = grid(BODY, map, 1, 4);
   if (p.wear) r.push(...grid(WEAR[p.wear], map, 3, 14));
@@ -161,6 +156,6 @@ export function eventSvg(e, label = '') {
   const [a, b] = WALL[e.mood] || WALL.calm, W = 184, H = 58, o = [[0, 0, W, H, a]];
   for (let x = 0; x < W; x += 22) o.push([x, 0, 11, H - 10, b]);
   o.push([0, H - 10, W, 1, INK], [0, H - 9, W, 9, '#e8d6b0'], [0, H - 9, W, 1, '#f6e9cb']);
-  return svg(W, H, `${raw(o)}<g transform="translate(26 0)"><g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>${raw(mark(e.mood))}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
+  return svg(W, H, `${raw(o)}<g transform="translate(26 0)">${NPCS[e.who] ? npcIn(e.who, 31, 51, 0.128) : `<g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>`}${raw(mark(e.mood))}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
 }
-export const faceSvg = (code, mood) => svg(16, 15, `<g transform="translate(0 -1)">${raw(person(code, { prop: false, mood }).filter(r => r[1] < 17))}</g>`, '', 'face');
+export const faceSvg = (code, mood) => NPCS[code] ? npcFace(code) : svg(16, 15, `<g transform="translate(0 -1)">${raw(person(code, { prop: false, mood }).filter(r => r[1] < 17))}</g>`, '', 'face');

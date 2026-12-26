@@ -47,12 +47,13 @@ export function feedOf(s) { // 화면에 보일 이번 달 글과 댓글. 같은
   return { month: x.month, kind, text: posts[(x.month + (s.seed & 3)) % posts.length], likes: Math.round((x.buzz?.views || 0) * 0.04 + fans * (0.05 + 0.05 * r(2)) + 3 + r(5) * 9), ask: { ...one, a: goods ? first.a : { ...first.a, ...first.a2 } }, other: two };
 }
 
+const COUPON = 20000; // 화난 손님에게 친근하게 답하면 쿠폰을 보낸다
 export function answer(s, tone, r) { // 답글을 달고 결과를 돌려준다. 가게 분위기와 맞는 말투는 효과가 조금 더 크다
   const f = feedOf(s); if (!f || !TONES[tone]) return null; const { mood, id, a, by } = f.ask, home = s.markets[s.cfg.home], fans = fansNow(s), up = fits(s, tone) ? 1.35 : 1;
   const joy = d => { s.joy = cut(joyOf(s) + (d > 0 ? d * up : d), 0, 100); }, trust = d => { home.trust = cut(home.trust + (d > 0 ? d * up : d) / 100, 0.02, 1); }, add = n => { home.fans = Math.max(0, (home.fans || 0) + (n > 0 ? n * up : n)); };
-  (s.voice ||= {})[tone] = (s.voice[tone] || 0) + 1; if (!perk(s, 'reply')) s.energy -= 1.5; let text;
+  (s.voice ||= {})[tone] = (s.voice[tone] || 0) + 1; if (!perk(s, 'reply')) s.energy -= 1.5; let text, cost = 0;
   if (mood === 'bad') {
-    if (tone === 'warm') { pay(s, 2e4); joy(3); text = `${by} 님이 쿠폰을 받고 기다려 보겠다고 했습니다.`; }
+    if (tone === 'warm') { pay(s, COUPON); cost = COUPON; joy(3); text = `${by} 님이 쿠폰을 받고 기다려 보겠다고 했습니다.`; }
     else if (tone === 'witty') { if (r() < 0.5) { add(12 + fans * 0.03); text = '댓글 창이 웃음바다가 됐습니다.'; } else { joy(-3); text = `${by} 님이 "농담할 때가 아닌데요"라고 답했습니다.`; } }
     else if (tone === 'cool') { if (r() < 0.6) { trust(2); text = '짧은 답이 오히려 자신 있어 보였습니다.'; } else { joy(-3); text = `"차갑네요." ${by} 님이 조용히 나갔습니다.`; } }
     else { trust(1.5); joy(1); text = '숨기지 않는 답글을 보고 다른 손님도 안심했습니다.'; }
@@ -70,5 +71,5 @@ export function answer(s, tone, r) { // 답글을 달고 결과를 돌려준다.
   else if (tone === 'witty') { add(8 + fans * 0.02); text = `답글에 하트가 ${int(6 + fans * 0.01)}개 달렸습니다.`; }
   else if (tone === 'cool') { trust(1); add(4 + fans * 0.01); text = '궁금해하는 사람이 늘었습니다.'; }
   else { trust(1.8); text = '솔직한 답이 여러 곳에 공유됐습니다.'; }
-  return { id, kind: f.ask.kind, tone, mood, by, ask: f.ask.text, said: a[tone], result: text };
+  return { id, kind: f.ask.kind, tone, mood, by, ask: f.ask.text, said: a[tone], result: text, ...(cost ? { cost } : {}) };
 }

@@ -4,7 +4,7 @@ import { EVENTS, LEANS } from './events.js';
 import { rankOf } from './awards.js';
 import { topRate } from './engine.js';
 import { joyOf } from './state.js';
-import { won, int, pct } from './fmt.js';
+import { won, int, pct, recent } from './fmt.js';
 
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), copy = o => JSON.parse(JSON.stringify(o));
 const mark = (v, a, b, c) => v >= a ? 'A' : v >= b ? 'B' : v >= c ? 'C' : 'D';
@@ -48,9 +48,9 @@ export function grades(g, log) {
   const L = g.ledger, dead = g.over?.kind === 'bankrupt', l3 = mean(L.slice(-3).map(x => x.profit)), cap = Math.max(1, g.cfg.founder.capital), low = Math.min(...L.map(x => x.cash)) / cap, joys = L.slice(-6).map(x => x.joy ?? 70), joy = mean(joys), lost = L.reduce((a, x) => a + (x.lost || 0), 0), ask = L.reduce((a, x) => a + (x.need || x.orders), 0) || 1;
   const s = g.signals[g.cfg.home], ai = g.markets[g.cfg.home].ai, top = topRate(s) * 0.6 * (1 - 0.5 * s.difficulty), r = rankOf(s, ai), fans = L.at(-1).fans || 0, tr = troubles(g, log);
   const out = [
-    { k: '돈 버는 힘', g: dead ? 'D' : mark(l3, 2.5e6, 5e5, -2e5), t: `최근 석 달은 한 달 평균 ${won(l3)}${l3 >= 0 ? ' 남았습니다' : '입니다'}.` },
+    { k: '돈 버는 힘', g: dead ? 'D' : mark(l3, 2.5e6, 5e5, -2e5), t: `${recent(L.length, 3)}은 ${L.length > 1 ? '한 달 평균 ' : ''}${won(l3)}${l3 >= 0 ? ' 남았습니다' : '입니다'}.` },
     { k: '버티는 힘', g: dead ? 'D' : mark(low, 0.6, 0.3, 0.1), t: dead ? '통장이 비어 끝났습니다.' : `통장이 가장 얇았을 때도 자본금의 ${pct(Math.max(0, low))}가 있었습니다.` },
-    { k: '손님 마음', g: mark(joy - lost / ask * 30, 80, 71, 60), t: `마지막 여섯 달 만족도는 평균 ${Math.round(joy)}점, 놓친 주문은 ${pct(lost / ask)}입니다.` },
+    { k: '손님 마음', g: mark(joy - lost / ask * 30, 80, 71, 60), t: `${recent(L.length, 6)} ${L.length > 1 ? '평균 ' : ''}만족도는 ${Math.round(joy)}점, 놓친 주문은 ${pct(lost / ask)}입니다.` },
     { k: '브랜드', g: mark(ai / top + Math.min(0.25, fans / 12000), 0.8, 0.5, 0.25), t: `AI 추천은 ${r ? r.out ? '순위 밖' : `${r.rank}위` : `100번 중 ${(ai * 100).toFixed(0)}번`}, 팔로워는 ${int(fans)}명입니다.` },
   ];
   if (tr) { // 한 번 스친 문제는 세지 않는다

@@ -13,7 +13,7 @@ import { newsOf } from './game.js';
 export { monthBox, before } from './month.js';
 const newsCount = g => newsOf(g).length > 0;
 export { home, quiz, me, shopnew, preview, shareBox } from './fun.js';
-import { josa } from './fmt.js';
+import { josa, recent } from './fmt.js';
 import { ownCash, funds, entryCost } from './state.js';
 import { dials, snsCard, partnerCard, reportCard, decisions, friends } from './story.js';
 export { whyBox, eventBox, outcome, swingCard } from './story.js';
@@ -68,7 +68,7 @@ export function diagnose(g) { // 결과 이유를 숫자에서 뽑는다
   if (lost > 5) out.push([`처리하지 못해 놓친 주문이 ${int(lost)}건입니다. ${t >= k ? `${t}달은 응대·발송 시간이 모자랐습니다.` : `${k}달은 재고가 모자랐습니다.`}`, true]);
   const last = L[L.length - 1], h0 = last.markets[g.cfg.home]; if (h0) { const [fk, fv] = Object.entries(h0.f).filter(([k]) => k !== 'luck').sort((a, b) => a[1] - b[1])[0]; if (h0.f.luck < 0.8 || h0.f.luck > 1.25) out.push([`${MARKETS[g.cfg.home].name} 시장 반응은 ${h0.f.luck < 1 ? '운이 나쁜' : '운이 좋은'} 편(×${h0.f.luck.toFixed(2)})이었습니다. 미리 알 수 없는 값입니다.`, h0.f.luck < 1]); if (fv < 0.85) out.push([`마지막 달 ${MARKETS[g.cfg.home].name} 구매율을 가장 깎은 것은 ${FACTORS[fk]}(×${fv.toFixed(2)})입니다.`, true]); }
   const tired = L.filter(x => x.energy < 30).length; if (tired > 1) out.push([`기력이 30 아래였던 달이 ${tired}달입니다. 그만큼 일한 시간이 줄었습니다.`, true]);
-  if (rev) { const big = Object.entries(L.reduce((a, x) => { for (const c in x.cost) a[c] = (a[c] || 0) + x.cost[c]; return a; }, {})).sort((a, b) => b[1] - a[1])[0]; out.push([`가장 큰 지출은 ${big[0]}로, 매출의 ${pct(big[1] / rev)}였습니다.`]); }
+  if (rev) { const big = Object.entries(L.reduce((a, x) => { for (const c in x.cost) a[c] = (a[c] || 0) + x.cost[c]; return a; }, {})).sort((a, b) => b[1] - a[1])[0]; out.push([`가장 큰 지출은 ${josa(big[0], '으로', '로')}, 매출의 ${pct(big[1] / rev)}였습니다.`]); }
   return out;
 }
 
@@ -80,7 +80,7 @@ export function result(st) {
   ${versus(st)}${L.length ? shareCards(st) : ''}${L.length ? finale(st) : ''}
   <div class="mine-h"><h2>나만 보는 창업 분석</h2><p class="sub">왜 이런 결과가 나왔는지 돌아보는 곳입니다. 공유 카드에는 들어가지 않습니다.</p></div>
   ${reportCard(st)}
-  <div class="facts"><div><div class="k">누적 매출</div><div class="v">${won(rev)}</div></div><div><div class="k">최근 석 달 평균 이익</div><div class="v ${last3 < 0 ? 'neg' : ''}">${won(last3)}</div></div><div><div class="k">남은 고객</div><div class="v">${int(L[L.length - 1].customers)}명</div></div><div><div class="k">${MARKETS[g.cfg.home].name} AI 추천</div><div class="v">100번 중 ${(g.markets[g.cfg.home].ai * 100).toFixed(0)}번</div></div></div>
+  <div class="facts"><div><div class="k">누적 매출</div><div class="v">${won(rev)}</div></div><div><div class="k">${recent(L.length, 3)} ${L.length > 1 ? '평균 ' : ''}이익</div><div class="v ${last3 < 0 ? 'neg' : ''}">${won(last3)}</div></div><div><div class="k">남은 고객</div><div class="v">${int(L[L.length - 1].customers)}명</div></div><div><div class="k">${MARKETS[g.cfg.home].name} AI 추천</div><div class="v">100번 중 ${(g.markets[g.cfg.home].ai * 100).toFixed(0)}번</div></div></div>
   <section class="card"><h2 style="margin-bottom:10px">왜 이렇게 됐나 ${tag('calc')}</h2><ul class="why">${diagnose(g).map(([t, b]) => h`<li class="${b ? 'bad' : ''}">${t}</li>`)}</ul></section>
   <div class="grid2"><section class="card"><h2>통장 잔고</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고' })}</section><section class="card"><h2>매출과 이익</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '매출', color: S1, v: L.map(x => x.revenue) }, { name: '이익', color: S2, v: L.map(x => x.profit) }], label: '월별 매출과 이익' })}</section></div>
   <details class="card"><summary>월별 장부 보기</summary><div class="scroll"><table><thead><tr><th>월</th><th>방문</th><th>주문</th><th>매출</th><th>광고</th><th>이익</th>${L.some(x => x.funds) ? h`<th>투자·대출·밀린 정산</th>` : ''}<th>잔고</th><th>기력</th></tr></thead><tbody>${L.map(x => h`<tr><td>${x.month}</td><td>${int(x.visits)}</td><td>${int(x.orders)}</td><td>${won(x.revenue)}</td><td>${won(x.cost.광고)}</td><td class="${x.profit < 0 ? 'neg' : ''}">${won(x.profit)}</td>${L.some(x => x.funds) ? h`<td>${x.funds ? won(x.funds) : '-'}</td>` : ''}<td>${won(x.cash)}</td><td>${Math.round(x.energy)}</td></tr>`)}</tbody></table></div></details>
@@ -96,7 +96,7 @@ export function compare(st) {
   <section class="card"><h2>통장 잔고의 중간값</h2>${lineChart({ months: a.band.map(x => x.month), series: [{ name: `A ${A.name}`, color: S1, v: a.band.map(x => x.mid) }, { name: `B ${B.name}`, color: S2, v: b.band.map(x => x.mid) }], band: [{ color: S1, lo: a.band.map(x => x.lo), hi: a.band.map(x => x.hi) }, { color: S2, lo: b.band.map(x => x.lo), hi: b.band.map(x => x.hi) }], label: '두 전략의 통장 잔고 비교', height: 300, wide: true })}</section>
   <section class="card"><div class="scroll"><table><thead><tr><th>200번 중</th><th>A ${A.name}</th><th>B ${B.name}</th></tr></thead><tbody>${r('24개월 생존', m => m.survive, x => pct(x))}${r('흑자로 마침', m => m.profitable, x => pct(x))}${r('남은 돈 (중간값)', m => m.cash, won)}${r('총매출 (중간값)', m => m.revenue, won)}${r('막판 월 이익 (중간값)', m => m.monthly, won)}</tbody></table></div></section>
   <section class="card"><h2 style="margin-bottom:8px">모든 전략의 생존율</h2>${hbars([...L].sort((x, y) => y.mc.survive - x.mc.survive).map(x => ({ name: x.name, v: x.mc.survive, me: x.id === 'mine' })), 1)}</section>
-  ${A.id !== 'mine' || B.id !== 'mine' ? h`<div class="row">${[A, B].filter(x => x.id !== 'mine').map(x => h`<button class="btn" data-act="adopt" data-id="${x.id}">"${x.name}"로 새로 시작</button>`)}</div>` : ''}</div>`;
+  ${A.id !== 'mine' || B.id !== 'mine' ? h`<div class="row">${[A, B].filter(x => x.id !== 'mine').map(x => h`<button class="btn" data-act="adopt" data-id="${x.id}">"${josa(x.name, '"으로', '"로')} 새로 시작</button>`)}</div>` : ''}</div>`;
 }
 
 export const settings = st => h`<h2>${st.editable ? '젠랭크 키 연결' : '젠랭크 데이터'}</h2>${st.editable === false ? h`<p style="margin-top:8px">${st.key ? '이 사이트는 운영자의 젠랭크 키로 연결되어 있습니다.' : '이 주소는 체험판이라 젠랭크에 연결되어 있지 않습니다. 모든 경쟁 브랜드와 숫자는 지어낸 예시입니다.'}</p>` : h`<p class="sub" style="margin:8px 0 16px">키는 이 맥의 키체인에 저장되고 화면에 다시 나타나지 않습니다. 키가 없다면 <a href="https://www.genrank.com/api-key" target="_blank" rel="noopener">젠랭크에서 무료로 발급</a>받을 수 있습니다.</p>

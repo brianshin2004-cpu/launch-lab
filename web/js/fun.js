@@ -5,7 +5,7 @@ import { personSvg, shopSvg, iconSvg, townSvg, sceneSvg, faceSvg, LOOKS } from '
 import { ANIMALS } from './animals.js';
 import { TYPES, MONEY } from './guide.js';
 import { TONES, MARKETS, SOURCE_TYPES } from './markets.js';
-import { sourceFit } from './genrank.js';
+import { sourceFit, topCites, citesText } from './genrank.js';
 import { PRESETS } from './sample.js';
 import { LEVELS, levelOf, ladder, rankOf, badgesOf, newsOf } from './game.js';
 import { ceoCard, headline, battle, TIERS, ALL } from './cards.js';
@@ -93,10 +93,10 @@ export function rankCard(st, id) {
   const g = st.game, s = g.signals[id], m = g.markets[id], r = m?.open ? ladder(s, m.ai) : null, name = MARKETS[id].name, src = s.source === 'genrank' ? tag('real') : tag('demo');
   if (!r) return '';
   const max = Math.max(...r.up.map(x => x.rate), ...r.down.map(x => x.rate), m.ai, 0.01), pc = x => (x * 100).toFixed(1), row = (x, mine) => h`<li class="${mine ? 'mine' : ''}"><span class="num">${x.rank}</span><b>${x.name}</b><i class="t"><i style="width:${Math.max(1, x.rate / max * 100).toFixed(1)}%"></i></i><span class="num">${pc(x.rate)}번</span></li>`;
-  const gap = r.rival ? r.rival.rate - m.ai : 0, best = s.types.filter(t => t.share > 0 && t.type !== 'other').slice(0, 2).map(t => t.type), weak = best.length === 2 && !g.over && sourceFit(s, st.plan.focus) < sourceFit(s, best) - 0.05;
+  const gap = r.rival ? r.rival.rate - m.ai : 0, best = topCites(s).map(t => t.type), weak = best.length === 2 && !g.over && sourceFit(s, st.plan.focus) < sourceFit(s, best) - 0.05;
   return h`<section class="card rank" id="rank"><div class="row between"><h2>AI 추천 순위전: ${name}</h2><b class="big">${r.out ? '순위 밖' : `${r.rank}위`}</b></div><p class="sub tiny">AI에게 ${g.cfg.product.category?.name || '이 분야'} 추천을 100번 물었을 때 이름이 나오는 횟수입니다. 경쟁 브랜드의 횟수는 ${src}, 내 가게의 횟수와 내 가게를 끼워 넣은 순위는 ${tag('calc')}입니다.</p>
   <ol>${r.up.map(x => row(x))}${row({ rank: r.out ? '밖' : r.rank, name: g.cfg.brand.name, rate: m.ai }, true)}${r.down.map(x => row(x))}</ol>
-  ${r.rival ? h`<p><b>다음 상대는 ${r.rival.name}</b>입니다. 100번 중 ${pc(gap)}번 더 불리면 제칩니다.</p>` : h`<p><b>1위입니다.</b></p>`}${weak ? h`<div class="note row between"><span>이 분야의 AI 답변은 <b>${best.map(t => SOURCE_TYPES[t]).join(', ')}</b>의 글을 가장 많이 인용합니다 ${src}. 여기에 글을 쓰면 순위가 빨리 오릅니다.</span><button class="btn small" data-act="aim" data-id="${best.join('.')}">글 쓸 곳 바꾸기</button></div>` : ''}<p class="tiny sub">새 브랜드가 이 분야에서 24개월 안에 오를 수 있는 곳은 ${r.best}위까지로 정했습니다. ${tag('guess')}</p></section>`;
+  ${r.rival ? h`<p><b>다음 상대는 ${r.rival.name}</b>입니다. 100번 중 ${pc(gap)}번 더 불리면 제칩니다.</p>` : h`<p><b>1위입니다.</b></p>`}${weak ? h`<div class="note row between"><span>${name}에서 이 분야의 AI 답변은 <b>${best.map(t => SOURCE_TYPES[t]).join(', ')}</b>의 글을 가장 많이 인용합니다 ${src}. 여기에 글을 쓰면 순위가 빨리 오릅니다.<small>인용한 답변의 비율: ${citesText(s)}. 나라마다 다릅니다.</small></span><button class="btn small" data-act="aim" data-id="${best.join('.')}">글 쓸 곳 바꾸기</button></div>` : ''}<p class="tiny sub">새 브랜드가 이 분야에서 24개월 안에 오를 수 있는 곳은 ${r.best}위까지로 정했습니다. ${tag('guess')}</p></section>`;
 }
 export function badges(g) { return h`<div class="badges">${badgesOf(g).map(b => { const hide = b.secret && !b.month; return h`<div class="${b.month ? 'got' : ''}">${pic(iconSvg('badge'))}<div><b>${hide ? '숨겨진 업적' : b.name}</b><span>${b.month ? `${b.month}개월차에 달성: ${b.how}` : hide ? '플레이하다 보면 알게 됩니다' : b.how}</span>${hide ? '' : h`<span class="gv">보상: ${b.gives}</span>`}</div></div>`; })}</div>`; }
 
@@ -114,7 +114,7 @@ export function shareCards(st) { // SNS 공유용 세 장. 개인 분석과 나�
   return h`<section class="card fun brag"><h2>SNS에 자랑하기</h2><p class="sub">보이는 그대로 이미지가 됩니다. 휴대폰에서는 바로 보낼 수 있습니다.</p><div class="cards3">
   <div>${cv('news', `뉴스: ${n.title}`)}<button class="pbtn go" data-act="card" data-id="news">결과 짤 저장</button></div>
   <div>${cv('ceo', `캐릭터 카드: ${c.name}, ${TIERS[c.tier][0]} 등급`)}<button class="pbtn go" data-act="card" data-id="ceo">도감 카드 저장</button></div>
-  <div>${b ? h`${cv('battle', `${b.b.name}와 대결: ${b.score[0]} 대 ${b.score[1]}`)}<button class="pbtn go" data-act="card" data-id="battle">대결 결과 저장</button>` : h`<div class="nob">${pic(personSvg('TGF'))}<b>아직 겨룬 친구가 없습니다</b><p>도전장을 보내면 친구가 내 기록에 도전합니다. 친구가 보낸 링크를 열면 여기에 대결 결과가 나옵니다.</p></div><button class="pbtn" data-act="share" data-id="vs">친구에게 도전장 보내기</button>`}</div></div></section>`;
+  <div>${b ? h`${cv('battle', `${josa(b.b.name, '과', '와')} 대결: ${b.score[0]} 대 ${b.score[1]}`)}<button class="pbtn go" data-act="card" data-id="battle">대결 결과 저장</button>` : h`<div class="nob">${pic(personSvg('TGF'))}<b>아직 겨룬 친구가 없습니다</b><p>도전장을 보내면 친구가 내 기록에 도전합니다. 친구가 보낸 링크를 열면 여기에 대결 결과가 나옵니다.</p></div><button class="pbtn" data-act="share" data-id="vs">친구에게 도전장 보내기</button>`}</div></div></section>`;
 }
 export function versus(st) {
   const g = st.game, r = st.rival, d = battle(st); if (!d) return '';

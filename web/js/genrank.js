@@ -69,6 +69,10 @@ export function assumedSignals() {
   };
 }
 
+// AI가 가장 많이 인용한 곳 두 가지. 어느 화면이든 이 기준 하나로 말한다: 그 나라의 이 분야 AI 답변 가운데 그 종류의 사이트를 인용한 비율
+export const topCites = sig => [...sig.types].filter(t => t.share > 0).sort((a, b) => b.share - a.share).slice(0, 2);
+export const citesText = sig => topCites(sig).map(t => `${SOURCE_TYPES[t.type]} ${Math.round(t.share * 100)}%`).join(', ');
+
 // 고른 출처 유형이 그 시장에서 얼마나 인용되는가 (0~1, 계산값)
 export function sourceFit(sig, focus) {
   const s = [...sig.types].sort((a, b) => b.share - a.share);

@@ -5,7 +5,7 @@ import { CAST, FRIENDS, roleOf } from './cast.js';
 import { titleOf, LEANS } from './events.js';
 import { METERS, modText, modName, badMod, joyOf, owedOf, openIds, unitCost } from './state.js';
 import { feedOf, voiceOf, TONES, fits, imageText } from './sns.js';
-import { odds, notes } from './partner.js';
+import { odds, notes, replyOdds } from './partner.js';
 import { grades, styleOf, mirror, swingText } from './report.js';
 import { josa } from './fmt.js';
 import { rankOf } from './awards.js';
@@ -61,8 +61,11 @@ export function eventBox(st, e) {
 const diffs = (d, mods) => { const list = Object.entries(d || {}); return h`<div class="fx big">${list.map(([k, v]) => h`<i class="${good(k, v) ? 'up' : 'dn'}">${METERS[k].name} ${sign(k, v)}</i>`)}${(mods || []).map(m => h`<i class="${badMod(m) ? 'dn' : 'up'}">${modText(m)}</i>`)}${list.length || mods?.length ? '' : h`<i>눈에 띄게 바뀐 것은 없습니다</i>`}</div>`; };
 export function outcome(st) {
   const l = last(st.game), x = l[l.now || 'event'], bad = (x.diff.joy || 0) + (x.diff.trust || 0) < -5;
-  return h`<div class="fun pop oc"><div class="pf">${pic(faceSvg(x.who, bad ? 'worry' : 'happy'))}</div><p class="sub">${x.choice}</p><h2>${x.result}</h2>${st.game.over ? h`<p class="tiny sub">이 판은 여기서 끝납니다. 업적과 카드는 기록실에 남습니다.</p>` : diffs(x.diff, x.mods)}${x.tie ? h`<p class="tiny">${CAST[x.who].name}와의 사이가 ${x.tie > 0 ? '가까워졌습니다' : '멀어졌습니다'}. 지금은 <b>${roleOf(x.who, st.game)}</b>입니다.</p>` : ''}<button class="pbtn go" data-act="close">계속하기</button></div>`;
+  return h`<div class="fun pop oc"><div class="pf">${pic(faceSvg(x.who, bad ? 'worry' : 'happy'))}</div><p class="sub">${x.choice}</p><h2>${x.result}</h2>${st.game.over ? h`<p class="tiny sub">이 판은 여기서 끝납니다. 업적과 카드는 기록실에 남습니다.</p>` : diffs(x.diff, x.mods)}${x.tie ? h`<p class="tiny">${josa(CAST[x.who].name, '과', '와')}의 사이가 ${x.tie > 0 ? '가까워졌습니다' : '멀어졌습니다'}. 지금은 <b>${roleOf(x.who, st.game)}</b>입니다.</p>` : ''}<button class="pbtn go" data-act="close">계속하기</button></div>`;
 }
+
+// 답하기 전에 무엇이 오르고 내리는지. 정해진 비용은 금액까지 적는다
+const costs = o => h`<span class="fx">${o.cost ? h`<i class="dn">쿠폰 비용 ${won(o.cost)}</i>` : ''}${o.rows.map(x => way(METERS[x.k].name, x.v, good(x.k, x.v)))}${o.maybe ? h`<i class="may">운에 따라 달라짐</i>` : ''}</span>`;
 
 // 브랜드 SNS
 export function snsCard(st) {
@@ -70,7 +73,7 @@ export function snsCard(st) {
   const v = voiceOf(g), done = x.sns, handle = g.cfg.brand.name.replace(/\s/g, ''), lock = g.pending || g.over, fans = x.fans || 0, was = g.ledger.at(-2)?.fans || 0, icon = f.kind === 'none' ? g.cfg.product.kind : f.kind;
   return h`<section class="sns fun" id="sns"><div class="prof"><span class="ava" style="background:${LOOKS[(g.cfg.look || 0) % LOOKS.length]}">${[...handle][0] || '가'}</span><div><h2>@${handle}</h2><p class="tiny">팔로워 <b class="num">${int(fans)}</b>명${Math.round(fans - was) ? ` (이번 달 ${fans >= was ? '+' : '-'}${int(Math.abs(fans - was))})` : ''}</p></div><p class="tiny voice">${v.steady ? h`<b>${TONES[v.k][0]}</b><br>${imageText(g)}` : v.n ? h`<b>브랜드 이미지를 만드는 중</b><br>같은 말투로 네 번 넘게 답하면 굳어짐` : h`<b>아직 이미지가 없음</b><br>답글로 만들어 가세요`}</p></div>
   <div class="post"><div class="shot">${pic(iconSvg(icon))}</div><div><p><b>${f.text}</b></p><p class="tiny sub">${f.kind === 'none' ? '짧은 일상 글' : x.buzz.title}, 좋아요 ${int(f.likes)}개</p><ul><li><b>${f.other.by}</b> ${f.other.text}</li><li class="ask ${f.ask.mood}"><b>${f.ask.by}</b> ${f.ask.text} <span class="nk">${f.ask.kind}</span></li>${done ? h`<li class="me"><b>${handle}</b> ${done.said}</li>` : ''}</ul></div></div>
-  ${done ? h`<p class="after">${done.result}</p>${diffs(done.diff)}` : lock ? '' : h`<div class="rep"><p class="tiny sub">${f.ask.by} 님에게 한 번 답할 수 있습니다. 어떤 말투로 할까요?</p>${Object.entries(TONES).map(([k, [t, d]]) => h`<button data-act="reply" data-id="${k}"><b>${t}</b><small>${d}${fits(g, k) ? ', 우리 가게 분위기와 잘 맞음' : ''}</small><span>"${f.ask.a[k]}"</span></button>`)}</div>`}</section>`;
+  ${done ? h`<p class="after">${done.result}</p>${diffs(done.diff)}` : lock ? '' : h`<div class="rep"><p class="tiny sub">${f.ask.by} 님에게 한 번 답할 수 있습니다. 어떤 말투로 할까요?</p>${Object.entries(TONES).map(([k, [t, d]]) => h`<button data-act="reply" data-id="${k}"><b>${t}</b><small>${d}${fits(g, k) ? ', 우리 가게 분위기와 잘 맞음' : ''}</small><span>"${f.ask.a[k]}"</span>${costs(replyOdds(g, k))}</button>`)}</div>`}</section>`;
 }
 
 // 경영 파트너. 할 일 옆에는 급할 때만 한마디 하고, 전체 이야기는 장부 탭에 둔다

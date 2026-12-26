@@ -2,13 +2,13 @@
 import * as E from './engine.js';
 import { MARKETS, CHANNELS, SHIPS, SOURCE_TYPES, STRENGTHS } from './markets.js';
 import { CHANNEL_TEXT, rangeOf } from './guide.js';
-import { sourceFit } from './genrank.js';
+import { sourceFit, topCites, citesText } from './genrank.js';
 import { PROJECTS, available, suggest } from './projects.js';
 import { won, pct } from './fmt.js';
 
 const mid = a => { a = [...a].sort((x, y) => x - y); return a[Math.floor(a.length / 2)] || 0; };
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-const topTypes = g => g.types.slice(0, 2).map(t => t.type);
+const topTypes = g => topCites(g).map(t => t.type);
 // 생존을 먼저, 그다음 남는 돈을 본다
 const score = m => m.cash + m.survive * 2e7;
 
@@ -146,7 +146,7 @@ export function improve(g, plan, id) {
   const mul = E.mulOf(plan, id), best = E.bestPrice(g.cfg, id, g.params);
   if (Math.abs(best - mul) > 0.12) out.push({ k: '가격', now: won(g.cfg.product.price * mul), goal: won(g.cfg.product.price * best), tips: [{ t: `이 나라의 보통 가격은 ${won(g.cfg.product.refPrice * g.params[id].priceLevel)}입니다. 남는 돈과 구매율을 함께 보면 ${won(g.cfg.product.price * best)}이 낫습니다.`, b: '추천 가격 적용', act: { prices: { ...plan.prices, [id]: best } } }] });
   const fit = sourceFit(g.signals[id], plan.focus);
-  if (fit < 0.75) out.push({ k: '글 쓰는 곳', now: `적합도 ${pct(fit)}`, goal: '75%', tips: [{ t: `${MARKETS[id].name}에서 AI가 가장 많이 인용하는 곳은 ${topTypes(g.signals[id]).map(t => SOURCE_TYPES[t]).join(', ')}입니다.`, b: '글 쓸 곳 바꾸기', act: { focus: topTypes(g.signals[id]) } }] });
+  if (fit < 0.75) out.push({ k: '글 쓰는 곳', now: `적합도 ${pct(fit)}`, goal: '75%', tips: [{ t: `${MARKETS[id].name}에서 AI 답변이 가장 많이 인용하는 곳은 ${topTypes(g.signals[id]).map(t => SOURCE_TYPES[t]).join(', ')}입니다 (인용한 답변의 비율: ${citesText(g.signals[id])}).`, b: '글 쓸 곳 바꾸기', act: { focus: topTypes(g.signals[id]) } }] });
   if (g.quality < 60) out.push({ k: '완성도', now: `${Math.round(g.quality)}점`, goal: '60점', tips: [{ t: '제품 만들기 시간을 늘리면 달마다 오릅니다.', b: '제품 시간 +10', act: more('product', 10) }] });
   return out;
 }
