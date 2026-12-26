@@ -15,7 +15,8 @@ UPSTREAM = os.environ.get("GENRANK_BASE", "https://www.genrank.com/api/v2")
 PUBLIC = os.environ.get("PUBLIC") == "1"
 PORT = int(os.environ.get("PORT", "4747"))
 CACHE = Path(os.environ.get("CACHE_DIR", Path.home() / "Library/Caches/LaunchLab" if sys.platform == "darwin" else ROOT / ".cache"))
-TTL = 24 * 3600
+TTL = float(os.environ.get("CACHE_HOURS", "24")) * 3600  # 젠랭크는 주 단위로 측정한다
+PROXY_HOPS = max(1, int(os.environ.get("PROXY_HOPS", "1")))  # 방문자 주소가 뒤에서 몇 번째에 적히는지
 ROUTES = [(re.compile(r["path"]), set(r["query"])) for r in json.loads((ROOT / "shared/routes.json").read_text("utf8"))["allow"]]
 LANGS = {"ko", "en", "ja"}
 SERVICE = "LaunchLab.GenRank"
@@ -169,9 +170,9 @@ class Handler(BaseHTTPRequestHandler):
                 and self.headers.get("Origin") == f"http://{host}")
 
     def visitor(self):
-        """프록시 뒤에서는 프록시가 마지막에 붙인 주소만 믿는다 (앞쪽은 방문자가 꾸밀 수 있다)."""
-        hops = self.headers.get("X-Forwarded-For", "") if PUBLIC else ""
-        return hops.split(",")[-1].strip() or self.client_address[0]
+        """프록시가 뒤에 붙인 주소만 믿는다 (앞쪽은 방문자가 꾸밀 수 있다)."""
+        hops = [x.strip() for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()] if PUBLIC else []
+        return hops[-min(PROXY_HOPS, len(hops))] if hops else self.client_address[0]
 
     def do_HEAD(self):
         self.do_GET()
@@ -180,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         if u.path == "/api/status":
             return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "quota": {} if PUBLIC else QUOTA})
+        if u.path == "/api/me" and PUBLIC:  # 서버가 나를 어떤 주소로 세는지 (배포 확인용, 본인 것만 보임)
+            return self.send(200, {"you": self.visitor(), "hops": len([x for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()])})
         if u.path.startswith("/api/gr/"):
             q = {k: v[-1] for k, v in urllib.parse.parse_qs(u.query).items()}
             path = u.path[len("/api/gr"):]

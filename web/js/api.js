@@ -32,11 +32,12 @@ export const categories = async () => (await gr('/categories', 'ko')).data.categ
 export const findBrand = async (name, language) => (await gr('/entities/search', language, { q: name, limit: 5 })).data.entities || [];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function patient(fn, say) { // 1분 제한은 기다렸다가 한 번 더
-  try { return await fn(); } catch (e) {
-    if (e.code !== 'RATE_LIMITED' || !(e.wait <= 65)) throw e;
-    for (let s = Math.ceil(e.wait) + 1; s > 0; s--) { say(`젠랭크의 1분 제한 때문에 ${s}초 기다립니다`); await sleep(1000); }
-    return fn();
+async function patient(fn, say) { // 1분 제한은 기다렸다가 다시. 여러 사람이 함께 쓰면 몇 번 걸릴 수 있다
+  for (let n = 0; ; n++) {
+    try { return await fn(); } catch (e) {
+      if (e.code !== 'RATE_LIMITED' || !(e.wait <= 65) || n >= 4) throw e;
+      for (let s = Math.ceil(e.wait) + 1; s > 0; s--) { say(`젠랭크의 1분 제한 때문에 ${s}초 기다립니다`); await sleep(1000); }
+    }
   }
 }
 

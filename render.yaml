@@ -11,8 +11,10 @@ services:
       - key: PUBLIC
         value: "1"
       - key: DAILY_LIMIT
-        value: "90"
+        value: "60"
       - key: VISITOR_LIMIT
         value: "30"
+      - key: CACHE_HOURS
+        value: "72"
       - key: GENRANK_API_KEY
         sync: false

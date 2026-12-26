@@ -92,6 +92,12 @@ class T(unittest.TestCase):
         self.assertEqual(go("dd", "3"), (429, "BUSY"))
         self.assertEqual(json.loads(self.req("/api/status", p=p)[1])["quota"], {})
 
+    def test_visitor_address(self):
+        for hops, want in (("1", "2.2.2.2"), ("2", "1.1.1.1"), ("5", "1.1.1.1")):
+            p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, PROXY_HOPS=hops)
+            r = urllib.request.Request(f"http://127.0.0.1:{p}/api/me", headers={"X-Forwarded-For": "1.1.1.1, 2.2.2.2"})
+            self.assertEqual(json.loads(urllib.request.urlopen(r).read())["you"], want)
+
     def test_limits_and_stale(self):
         self.req("/api/key", {"key": GOOD}); a = "/api/gr/categories?language=ko"
         self.assertEqual(self.req(a)[0], 200)
