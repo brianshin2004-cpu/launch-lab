@@ -8,11 +8,11 @@ import { planPanel } from './plan.js';
 export { setup, econ, rangeNote } from './setup.js';
 export { research } from './research.js';
 export { planOut, timeBox } from './plan.js';
-import { scene, news, rankCard, badges, versus, finale } from './fun.js';
+import { scene, news, rankCard, badges, versus, finale, shareCards } from './fun.js';
 export { home, quiz, me, shopnew, preview, bigNews, shareBox } from './fun.js';
 import { josa } from './fmt.js';
-import { ownCash, funds } from './state.js';
-import { dials, snsCard, partnerCard, reportCard, decisions } from './story.js';
+import { ownCash, funds, entryCost } from './state.js';
+import { dials, snsCard, partnerCard, reportCard, decisions, friends } from './story.js';
 export { whyBox, eventBox, outcome, swingCard } from './story.js';
 
 const S1 = '#257de0', S2 = '#f47230';
@@ -39,9 +39,10 @@ export function play(st) {
   ${news(st)}
   ${partnerCard(st)}
   ${snsCard(st)}
+  ${g.month > 1 ? friends(g) : ''}
   ${rankCard(st, sel)}
   ${g.cfg.quick ? h`<details class="sea" data-keep="sea" ${st.sea ? 'open' : ''}><summary><b>해외로 나가기</b><span class="sub">${openIds.length > 1 ? `${openIds.length}개 나라에서 판매 중` : '나라별 진출 비용과 전망'}</span></summary><div class="dash">${world}</div></details>` : ''}
-  <div class="mk ${g.cfg.quick ? 'after' : ''}">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(g.params[id].entry)}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>
+  <div class="mk ${g.cfg.quick ? 'after' : ''}">${list.map(id => { const m = g.markets[id], x = r?.markets[id]; return h`<button class="m" data-act="sel" data-id="${id}" aria-pressed="${id === sel}"><b>${MARKETS[id].name}</b>${m.open ? h`<div class="v num">${won(x?.revenue || 0)}</div><span class="sub tiny">신뢰 ${pct(m.trust)}${id === g.cfg.home ? '' : `, 현지화 ${pct(m.loc)}`}</span>` : st.plan.open.includes(id) ? h`<div class="pos"><b>다음 달 진출</b></div>` : h`<div class="sub tiny">진출 비용 ${won(entryCost(g, id))}${(st.road || []).some(r => r.id === id) ? h`<br><b class="pos">${st.road.find(r => r.id === id).month}개월차 추천</b>` : ''}</div>`}</button>`; })}</div>
   ${marketPanel(st, sel)}
   <details class="card bd"><summary>업적과 보상</summary>${badges(g)}</details>
   ${L.length ? h`<section class="card"><h2>통장 잔고 ${tag('calc')}</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고', height: 200, wide: innerWidth > 1100 ? false : true })}</section>` : ''}
@@ -67,10 +68,11 @@ export function diagnose(g) { // 결과 이유를 숫자에서 뽑는다
 
 export function result(st) {
   const g = st.game, L = g.ledger, over = g.over, dead = over?.kind === 'bankrupt', last3 = L.slice(-3).reduce((a, x) => a + x.profit, 0) / Math.min(3, L.length), rev = L.reduce((a, x) => a + x.revenue, 0), start = g.cfg.founder.capital;
-  const title = !over ? `${g.month}개월차 중간 결과` : dead ? `${over.month}개월 만에 돈이 떨어졌습니다` : last3 > 0 && ownCash(g) > start ? '살아남았고, 돈을 벌고 있습니다' : last3 > 0 ? '흑자로 돌아섰지만 아직 원금은 못 찾았습니다' : '버텼지만 아직 적자입니다';
+  const title = !over ? `${g.month}개월차 중간 결과` : dead ? `${over.month}개월 만에 문을 닫았습니다` : last3 > 0 && ownCash(g) > start ? '살아남았고, 돈을 벌고 있습니다' : last3 > 0 ? '흑자로 돌아섰지만 아직 원금은 못 찾았습니다' : '버텼지만 아직 적자입니다';
   const openIds = Object.keys(g.markets).filter(id => g.markets[id].open);
-  return h`<div class="stack"><section class="verdict"><h1>${title}</h1><p>${g.cfg.brand.name}${g.cfg.brand.line ? `, ${g.cfg.brand.line}` : ''}. ${won(start)}으로 시작해 ${openIds.length}개 시장에서 ${won(rev)}어치를 팔았고, 통장에는 ${josa(won(Math.max(0, g.cash)), '이', '가')} 남았습니다.${funds(g) ? ` 이 가운데 ${josa(won(funds(g)), '은', '는')} 투자와 대출로 들어온 돈입니다.` : ''}</p><div class="row" style="margin-top:8px"><button class="btn go" data-go="compare">다른 전략이었다면?</button><button class="btn" data-act="again">같은 설정으로 다시</button><button class="btn" data-act="copy">결과 복사</button></div></section>
-  ${versus(st)}${L.length ? finale(st) : ''}
+  return h`<div class="stack"><section class="verdict"><h1>${title}</h1><p>${g.cfg.brand.name}${g.cfg.brand.line ? `, ${g.cfg.brand.line}` : ''}. ${won(start)}으로 시작해 ${openIds.length}개 시장에서 ${won(rev)}어치를 팔았고, 통장에는 ${josa(won(Math.max(0, g.cash)), '이', '가')} 남았습니다.${funds(g) ? ` 이 가운데 ${josa(won(funds(g)), '은', '는')} 투자와 대출로 들어온 돈입니다.` : ''}${dead ? ' 얻은 업적과 카드는 기록실에 남았습니다.' : ''}</p><div class="row" style="margin-top:8px"><button class="btn go" data-go="compare">다른 전략이었다면?</button><button class="btn" data-act="again">같은 설정으로 다시</button><button class="btn" data-act="copy">결과 복사</button></div></section>
+  ${versus(st)}${L.length ? shareCards(st) : ''}${L.length ? finale(st) : ''}
+  <div class="mine-h"><h2>나만 보는 창업 분석</h2><p class="sub">왜 이런 결과가 나왔는지 돌아보는 곳입니다. 공유 카드에는 들어가지 않습니다.</p></div>
   ${reportCard(st)}
   <div class="facts"><div><div class="k">누적 매출</div><div class="v">${won(rev)}</div></div><div><div class="k">최근 석 달 평균 이익</div><div class="v ${last3 < 0 ? 'neg' : ''}">${won(last3)}</div></div><div><div class="k">남은 고객</div><div class="v">${int(L[L.length - 1].customers)}명</div></div><div><div class="k">${MARKETS[g.cfg.home].name} AI 추천</div><div class="v">100번 중 ${(g.markets[g.cfg.home].ai * 100).toFixed(0)}번</div></div></div>
   <section class="card"><h2 style="margin-bottom:10px">왜 이렇게 됐나 ${tag('calc')}</h2><ul class="why">${diagnose(g).map(([t, b]) => h`<li class="${b ? 'bad' : ''}">${t}</li>`)}</ul></section>

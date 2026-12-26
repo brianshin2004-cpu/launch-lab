@@ -43,7 +43,7 @@ for (const sd of [1, 2, 3, 4, 5]) { const c = cfg(), r = E.autoRun(E.newGame(c, 
 { const c = cfg(); c.founder.capital = 2000000; const r = E.autoRun(E.newGame(c, G, 1), ST(c).find(x => x.id === 'ads'), 1); ok('돈이 떨어지면 끝남', r.over.kind === 'bankrupt' && r.cash < 0 && E.step(r, E.defaultPlan(c)).month === r.month); const m = E.monteCarlo(E.newGame(c, G, 1), ST(c)[2], 50); ok('파산이 생존율에 반영됨', m.survive < 0.5 && !finite(m), m.survive); }
 for (const e of EVENTS) for (let i = 0; i < e.choices.length; i++) for (const p of PRESETS) {
   let s = E.newGame(p.cfg, G, 5); const pl = E.defaultPlan(p.cfg); pl.open = ['US']; s.cash = 5e7; s = E.step(s, pl); s.pending = e.id;
-  const r = E.applyEvent(s, i); ok('사건 ' + e.id + i, !r.pending && !finite(r) && r.ledger.at(-1).event.result.length > 3 && r.energy >= 0 && r.energy <= 100);
+  const r = E.applyEvent(s, i); ok('사건 ' + e.id + i, !r.pending && !finite(r) && r.ledger.at(-1)[r.ledger.at(-1).now].result.length > 3 && r.energy >= 0 && r.energy <= 100);
   ok('사건 중에는 다음 달로 못 감', E.step(s, pl).month === s.month);
 }
 { const z = signals({}, {}, {}); ok('빈 응답', z.comp.length === 0 && z.difficulty === 0.4 && z.demandMult === 1 && sourceFit(z, ['media']) === 0.5);

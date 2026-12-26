@@ -7,11 +7,12 @@ import { won, int, pct, josa } from './fmt.js';
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const light = (g, seed) => ({ ...g, ledger: g.ledger.slice(-3), rng: seed | 0 });
 
+const of = r => { const x = r.ledger.at(-1); return x[x.now || 'event']; };
 // 고르는 순간 바뀌는 것. 운이 끼어들면 lo와 hi가 벌어진다
 export function odds(g, i, n = 24) {
   const a = measure(g), runs = Array.from({ length: n }, (_, k) => E.applyEvent(light(g, 4001 + k * 7919), i)), out = [];
-  for (const k in METERS) { const v = runs.map(r => (r.ledger.at(-1).event.diff[k] || 0)), lo = Math.min(...v), hi = Math.max(...v); if (lo || hi) out.push({ k, lo, hi, mid: mean(v), sure: hi - lo < Math.max(METERS[k].eps * 2, Math.abs(hi) * 0.02) }); }
-  const mods = runs.map(r => r.ledger.at(-1).event.mods), same = mods.every(m => JSON.stringify(m) === JSON.stringify(mods[0]));
+  for (const k in METERS) { const v = runs.map(r => (of(r).diff[k] || 0)), lo = Math.min(...v), hi = Math.max(...v); if (lo || hi) out.push({ k, lo, hi, mid: mean(v), sure: hi - lo < Math.max(METERS[k].eps * 2, Math.abs(hi) * 0.02) }); }
+  const mods = runs.map(r => of(r).mods), same = mods.every(m => JSON.stringify(m) === JSON.stringify(mods[0]));
   return { rows: out, mods: same ? mods[0] : [], maybe: !same, now: a };
 }
 
@@ -19,7 +20,7 @@ export function odds(g, i, n = 24) {
 export function weigh(g, plan, n = 40) {
   const e = E.eventOf(g), months = Math.min(3, E.MONTHS - g.month), p = { ...plan, project: null, buzz: null, open: [], rest: false }; if (!e) return null;
   const rows = e.choices.map((c, i) => {
-    const r = Array.from({ length: n }, (_, k) => { const seed = 9001 + k * 7919, s = E.applyEvent(light(g, seed), i); return s.over || !months ? s : E.look(s, p, months, 1, seed)[0]; }), cash = r.map(s => Math.max(0, s.cash)).sort((a, b) => a - b);
+    const r = Array.from({ length: n }, (_, k) => { const seed = 9001 + k * 7919, s = E.applyEvent(light(g, seed), i); return s.over || !months ? s : s.pending === 'rescue' ? E.applyEvent(s, 2) : E.look(s, p, months, 1, seed)[0]; }), cash = r.map(s => Math.max(0, s.cash)).sort((a, b) => a - b);
     return { label: c.label, lean: c.lean, cash: mean(cash), low: cash[Math.floor(n * 0.1)], joy: mean(r.map(joyOf)), energy: mean(r.map(s => s.energy)), broke: r.filter(s => s.over?.kind === 'bankrupt').length / n };
   });
   return { months, rows, ask: e.ask || question(g, rows) };

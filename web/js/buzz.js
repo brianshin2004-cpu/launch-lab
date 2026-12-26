@@ -1,6 +1,6 @@
 // 이달의 홍보: 릴스, 인플루언서 협업, 라이브, 팝업. 한 달에 하나. 조회수와 전환은 모두 가정값이며 실제 통계가 아니다.
 import { perk } from './state.js';
-import { steady } from './sns.js';
+import { image } from './sns.js';
 // views: 보통 조회수, spread: 들쭉날쭉함, viral: 터질 확률, rate: 조회수 중 가게에 오는 비율, fan: 조회수 중 팔로워가 되는 비율
 export const BUZZ = [
   { id: 'reels', name: '릴스 올리기', hours: 10, note: '돈은 안 들고 운이 큽니다', opts: [
@@ -37,7 +37,7 @@ export function runBuzz(s, plan, rnd, gauss) { // 결과 {views, visits, fans, v
     out.views = Math.round(b.views * luck * boom * tired * loc * (0.7 + 0.6 * q) * Math.sqrt(1 + fans / 3000));
     out.visits = out.views * b.rate * (hit ? 0.8 : 1) * (b.strict && out.flop ? 0.4 : 1); out.fans = out.views * b.fan * (hit ? 0.5 : 1);
   }
-  out.fans *= (perk(s, 'viral') ? 1.15 : 1) * (steady(s) ? 1.15 : 1);
+  out.fans *= (perk(s, 'viral') ? 1.15 : 1) * image(s).fan;
   m.fans = fans + out.fans; if (b.id === 'collab') s.flags.star = s.month; m.buzz = (m.buzz || 0) + out.visits; m.trust = cut(m.trust + (b.strict && out.flop ? -0.05 : b.trust), 0.02, 1);
   // SNS를 많이 인용하는 시장일수록 화제가 AI 추천으로 이어진다 (인용 비율은 젠랭크 자료)
   const social = s.signals[at].types.find(t => t.type === 'social')?.share || 0;

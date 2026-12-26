@@ -6,6 +6,7 @@ import { PROJECTS } from './projects.js';
 import { sourceFit } from './genrank.js';
 import { buzzPick } from './fun.js';
 import { buzzOf, costOf } from './buzz.js';
+import { entryCost } from './state.js';
 
 const signed = v => `${v >= 0 ? '+' : '-'}${won(Math.abs(v))}`;
 const sl = (path, label, v, min, max, step, out) => h`<div class="sl"><label for="p-${path}">${label}</label><input type="range" id="p-${path}" data-plan="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><output data-pout="${path}">${out}</output></div>`;
@@ -21,7 +22,7 @@ export function planOut(st) { // 화면 곳곳의 숫자
   o['s.time'] = `${STRENGTHS[top]} 중심`; o['s.ads'] = won(ads);
   o['s.price'] = ids.map(id => `${MARKETS[id].name} ${o[`prices.${id}`]}`).join(', ');
   const f = fixedCosts({ ...g.cfg, ship: p.ship || g.cfg.ship }, p);
-  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + (pr?.cost || 0) + (p.buzz ? costOf(g, buzzOf(p.buzz)) : 0) + p.open.reduce((a, id) => a + g.params[id].entry, 0));
+  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + (pr?.cost || 0) + (p.buzz ? costOf(g, buzzOf(p.buzz)) : 0) + p.open.reduce((a, id) => a + entryCost(g, id), 0));
   return o;
 }
 
@@ -44,7 +45,7 @@ const fold = (st, id, t, sum, body) => h`<details class="fold" data-fold="${id}"
 
 export function planPanel(st) {
   const g = st.game, p = st.plan, o = planOut(st), ids = active(st), goods = g.cfg.product.kind === 'goods', ev = eventOf(g);
-  if (g.over) return h`<h2>${g.over.kind === 'done' ? '24개월을 마쳤습니다' : '돈이 떨어졌습니다'}</h2><p style="margin:8px 0 16px" class="sub">${g.over.month}개월차에 끝났습니다.</p><button class="btn go" data-go="result" style="width:100%">결과 보기</button>`;
+  if (g.over) return h`<h2>${g.over.kind === 'done' ? '24개월을 마쳤습니다' : '가게 문을 닫았습니다'}</h2><p style="margin:8px 0 16px" class="sub">${g.over.month}개월차에 끝났습니다.</p><button class="btn go" data-go="result" style="width:100%">결과 보기</button>`;
   const due = (st.road || []).find(r => !g.markets[r.id].open && !p.open.includes(r.id) && g.month + 1 >= r.month);
   const fits = ids.map(id => [id, sourceFit(g.signals[id], p.focus)]), outs = Object.values(p.outsource).filter(Boolean).length;
   return h`<div class="dl"><section><h2>${g.month + 1}개월차에 할 일</h2></section>

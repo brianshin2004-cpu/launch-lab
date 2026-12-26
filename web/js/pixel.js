@@ -49,6 +49,7 @@ const NPC = { // 이야기에 나오는 사람들
   fan: { hair: '#7b4a2d', cloth: '#c9a7e0', pants: '#6b5b8a', top: 'bun', wear: 'heart', prop: 'phone', r: '#d8405b' },
   star: { hair: '#e08aa6', cloth: '#f2c84b', pants: '#4b5a6a', top: 'beret', prop: 'film', r: '#d8405b' },
   rival: { hair: '#26252b', cloth: '#7d2f3f', pants: '#26313d', wear: 'tie', prop: 'chart', r: '#f0c04a' },
+  yujin: { hair: '#23303a', cloth: '#8d7cc0', pants: '#4a4560', top: 'bun', face: 'glasses', prop: 'lens', r: '#d8405b' },
   post: { hair: '#3b2b23', cloth: '#3a6ea5', pants: '#2c4a6b', top: 'cap', prop: 'parcel', r: '#2a5b8f' },
   senior: { hair: '#5a4638', cloth: '#8a9a6b', pants: '#4a4238', face: 'glasses', wear: 'coat', prop: 'cup', r: '#e4572e' },
 };

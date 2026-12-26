@@ -6,7 +6,7 @@ let bad = 0, n = 0; const failed = new Set();
 const ok = (name, c, x) => { n++; if (!c) { bad++; if (!failed.has(name)) print('FAIL ' + name + (x !== undefined ? ' ' + JSON.stringify(x) : '')); failed.add(name); } };
 const copy = o => JSON.parse(JSON.stringify(o)), G = { KR: sampleSignals('ko'), US: sampleSignals('en') };
 const look = (name, f) => { let t; try { t = String(f() ?? ''); } catch (e) { return ok(name, false, String(e)); } const m = t.match(/.{40}(undefined|NaN|\[object|Infinity|function ?\(|=&gt;).{30}/s); ok(name, !m, m?.[0]); return t; };
-for (const [item, seed, tone] of [['balm', 1, 'warm'], ['socks', 2, 'witty'], ['shoot', 3, 'pro'], ['balm', 7, null]]) {
+for (const [item, seed, tone] of [['balm', 1, 'warm'], ['socks', 2, 'witty'], ['shoot', 3, 'cool'], ['balm', 7, null]]) {
   const cfg = Q.quickCfg(Q.itemOf(item), { brand: '모루', code: 'TGW' }), st = { screen: 'play', key: false, editable: true, params: copy(MARKETS), cfg, signals: G, game: E.newGame(cfg, G, seed), me: { code: 'TGW', stats: [5, 5, 5, 5, 5], likes: [] }, log: [], snaps: [], sel: 'KR', rival: seed === 2 ? { name: '지민', brand: '느린상점', item: 'balm', cash: 3e7, revenue: 1e8, rank: 6, months: 24, level: 2 } : null };
   st.plan = { ...Q.firstPlan(E.defaultPlan(cfg), 'TGW') }; look('운영 0', () => V.play(st)); let k = seed;
   while (!st.game.over) {

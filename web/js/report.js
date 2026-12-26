@@ -66,7 +66,7 @@ export function swings(g, snaps, log, n = 24) {
   for (const p of snaps) {
     const x = g.ledger[p.month - 1]?.event, e = EVENTS.find(e => e.id === p.pending); if (!x || !e || e.money || x.id !== e.id || p.month >= g.month) continue; // 빌리거나 투자받은 돈은 실력으로 치지 않는다
     const run = i => { const r = []; for (let k = 0; k < n; k++) { let s = wake(g, p); s.rng = (6007 + k * 7919) | 0; s = E.applyEvent(s, i);
-      for (let m = s.month; m < g.month && !s.over; m++) { s.rng = (6007 + k * 7919 + m * 104729) | 0; if (s.pending) s = E.applyEvent(s, EVENTS.find(e => e.id === s.pending).def); if (!s.over) s = E.step(s, log[m]?.plan || log.at(-1).plan); } r.push(s); }
+      for (let m = s.month; m < g.month && !s.over; m++) { s.rng = (6007 + k * 7919 + m * 104729) | 0; if (s.pending) s = E.applyEvent(s, s.pending === 'rescue' ? g.ledger.find(y => y.rescue)?.rescue.pick ?? 2 : EVENTS.find(e => e.id === s.pending).def); if (!s.over) s = E.step(s, log[m]?.plan || log.at(-1).plan); } r.push(s); }
       return { cash: r.map(s => Math.max(0, s.cash)), joy: r.map(joyOf) }; };
     const all = e.choices.map((c, i) => ({ label: c.label, i, ...run(i) })), me = all.find(a => a.i === x.pick); if (!me) continue;
     const diff = (a, b) => { const d = a.map((v, k) => v - b[k]), m = mean(d), se = Math.sqrt(d.reduce((q, v) => q + (v - m) ** 2, 0) / Math.max(1, d.length - 1) / d.length); return [m, Math.abs(m) > 2 * se]; }; // 같은 운끼리 짝지어 뺀다. 흔들림보다 작은 차이는 차이로 치지 않는다

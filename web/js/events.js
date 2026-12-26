@@ -1,17 +1,11 @@
 // 이야기와 사건. when: 우연히 생길 가중치(0이면 안 생김), must: 이번 달에 꼭 정해야 하는 상황, 둘 다 없으면 앞선 선택이 부르는 후속 이야기
 // fx(s, r): 상태를 바꾸고 결과 문장을 돌려준다. r()은 0~1 난수. lean: 이 선택이 무엇을 앞세우는가 (성적표의 의사결정 분석에 쓴다)
 import { won, int, josa } from './fmt.js';
-import { cut, last, pay, sell, unitCost, openIds, modOf, joyOf, fund } from './state.js';
+import { last, pay, sell, unitCost, modOf, fund } from './state.js';
+import { abroad, goods, K, H, all, joy, trust, craft, mod, fans, crowd, later, missed, num, month, once, buys, tie, part } from './kit.js';
+import { TALES } from './tales.js';
 
 export const LEANS = { cash: '곳간 지키기', care: '손님 먼저', grow: '기회 잡기', craft: '제품과 이름 지키기', self: '나를 돌보기' };
-const abroad = s => openIds(s).filter(id => id !== s.cfg.home), goods = s => s.cfg.product.kind === 'goods', K = s => s.cfg.product.kind, H = s => s.markets[s.cfg.home];
-const all = (s, k, f) => openIds(s).forEach(id => { s.markets[id][k] = cut(f(s.markets[id][k]), 0, 1); });
-const joy = (s, d) => { s.joy = cut(joyOf(s) + d, 0, 100); }, trust = (s, d) => all(s, 'trust', x => x + d / 100), craft = (s, d) => { s.quality = cut(s.quality + d, 5, 100); };
-const mod = (s, k, v, left) => s.mods.push({ k, v, left }), fans = (s, add) => { H(s).fans = Math.max(0, (H(s).fans || 0) + add); }, crowd = s => openIds(s).reduce((a, id) => a + (s.markets[id].fans || 0), 0);
-const later = (s, id, wait, n) => (s.story ||= []).push({ at: s.month + wait, id, n });
-const missed = s => Math.max(12, Math.round(last(s)?.lost || 0)), num = (s, d) => Math.max(1, Math.round(s.ctx?.n || d));
-const month = s => Math.max(1, last(s)?.orders || 1), rich = (s, x) => s.cash > x, once = (s, id) => s.seen?.[id] == null;
-const buys = (s, f, lo, hi) => cut(Math.round(month(s) * f / 5) * 5, lo, hi); // 지난달 판매량에 맞춘 수량
 
 export const EVENTS = [
   // 꼭 정해야 하는 상황
@@ -66,8 +60,8 @@ export const EVENTS = [
     ], def: 1 },
   { id: 'scandal', who: 'star', art: 'phone', mood: 'worry', title: '함께 일한 인플루언서가 구설에 올랐습니다', when: s => s.flags.star && s.month - s.flags.star <= 5 ? 4 : 0, text: s => '검색하면 우리 제품 사진이 같이 나옵니다. 사실인지는 아직 모릅니다.',
     choices: [
-      { label: '협업 글을 내리고 알린다', lean: 'craft', hint: '팔로워 일부를 잃고 이름을 지킵니다.', fx: s => { fans(s, -crowd(s) * 0.1); trust(s, 2); return '짧은 안내문을 올렸습니다. 더 묻는 사람은 없었습니다.'; } },
-      { label: '사실이 밝혀질 때까지 기다린다', lean: 'cash', hint: '잘 넘어갈 수도, 함께 비난받을 수도 있습니다.', fx: (s, r) => { if (r() < 0.55) { joy(s, 1); return '오해로 밝혀졌습니다. 성급하지 않길 잘했습니다.'; } trust(s, -9); joy(s, -6); mod(s, 'visits', 0.85, 2); return '사실로 밝혀졌습니다. "왜 가만히 있었냐"는 글이 이어졌습니다.'; } },
+      { label: '협업 글을 내리고 알린다', tie: -1, lean: 'craft', hint: '팔로워 일부를 잃고 이름을 지킵니다.', fx: s => { fans(s, -crowd(s) * 0.1); trust(s, 2); return '짧은 안내문을 올렸습니다. 더 묻는 사람은 없었습니다.'; } },
+      { label: '사실이 밝혀질 때까지 기다린다', tie: 1, lean: 'cash', hint: '잘 넘어갈 수도, 함께 비난받을 수도 있습니다.', fx: (s, r) => { if (r() < 0.55) { joy(s, 1); return '오해로 밝혀졌습니다. 성급하지 않길 잘했습니다.'; } trust(s, -9); joy(s, -6); mod(s, 'visits', 0.85, 2); return '사실로 밝혀졌습니다. "왜 가만히 있었냐"는 글이 이어졌습니다.'; } },
     ], def: 0 },
 
   // 우연히 생기는 일
@@ -89,16 +83,16 @@ export const EVENTS = [
       { label: '포장을 줄여 비용도 아낀다', lean: 'cash', hint: '석 달 동안 만드는 값이 3% 줄지만 깨지는 물건이 생깁니다.', fx: s => { mod(s, 'cost', 0.97, 3); mod(s, 'refund', 1.35, 3); joy(s, 1); return '상자가 가벼워졌습니다. 모서리가 찌그러진 것도 있습니다.'; } },
       { label: '그대로 두고 이유를 설명한다', lean: 'craft', hint: '돈은 안 듭니다. 납득하는 사람도, 아닌 사람도 있습니다.', fx: (s, r) => { if (r() < 0.5) { trust(s, 2); return '깨지지 않게 하려는 이유를 듣고 이해해 줬습니다.'; } joy(s, -4); return '변명이라는 답글이 더 많았습니다.'; } },
     ], def: 0 },
-  { id: 'refund', who: 'mori', art: 'paper', mood: 'worry', title: '다 써 놓고 환불해 달랍니다', when: s => month(s) > 12 ? 3 : 0, text: s => `${goods(s) ? '포장은 뜯겼고 절반은 쓴 흔적이 있습니다.' : '끝까지 다 쓴 기록이 남아 있습니다.'} 후기를 남기겠다는 말도 했습니다.`,
+  { id: 'refund', who: 'yujin', art: 'paper', mood: 'worry', title: '다 써 놓고 환불해 달랍니다', when: s => month(s) > 12 ? 3 : 0, text: s => `${goods(s) ? '포장은 뜯겼고 절반은 쓴 흔적이 있습니다.' : '끝까지 다 쓴 기록이 남아 있습니다.'} 후기를 남기겠다는 말도 했습니다.`,
     choices: [
-      { label: '이번만 환불해 준다', lean: 'care', hint: '돈을 돌려주고 조용히 끝냅니다. 따라 하는 사람이 생길 수 있습니다.', fx: s => { pay(s, s.cfg.product.price * 2); joy(s, 1); mod(s, 'refund', 1.25, 2); return '고맙다는 말은 없었습니다.'; } },
-      { label: '규정대로 거절한다', lean: 'craft', hint: '원칙을 지킵니다. 나쁜 후기가 달릴 수 있습니다.', fx: (s, r) => { s.energy -= 6; if (r() < 0.45) { trust(s, -4); return '별점 1점이 달렸습니다. 다른 손님이 대신 반박해 줬습니다.'; } trust(s, 2); return '규정을 차분히 알리자 더 말하지 않았습니다.'; } },
+      { label: '이번만 환불해 준다', tie: 1, lean: 'care', hint: '돈을 돌려주고 조용히 끝냅니다. 따라 하는 사람이 생길 수 있습니다.', fx: s => { pay(s, s.cfg.product.price * 2); joy(s, 1); mod(s, 'refund', 1.25, 2); return '고맙다는 말은 없었습니다.'; } },
+      { label: '규정대로 거절한다', tie: -1, lean: 'craft', hint: '원칙을 지킵니다. 나쁜 후기가 달릴 수 있습니다.', fx: (s, r) => { s.energy -= 6; if (r() < 0.45) { trust(s, -4); return '별점 1점이 달렸습니다. 다른 손님이 대신 반박해 줬습니다.'; } trust(s, 2); return '규정을 차분히 알리자 더 말하지 않았습니다.'; } },
       { label: '다음에 쓸 쿠폰을 준다', lean: 'cash', hint: '서로 조금씩 물러섭니다.', fx: s => { pay(s, s.cfg.product.price * 0.5); s.energy -= 3; return '쿠폰은 두 달 뒤에 쓰였습니다.'; } },
     ], def: 2 },
   { id: 'invest', money: true, ask: '들어오는 돈은 확실하고, 나눠야 할 돈은 앞으로의 성적에 달렸습니다. 혼자 모든 것을 정하는 값은 얼마쯤일까요?', who: 'senior', art: 'coin', mood: 'happy', title: '오 선배가 투자하겠답니다', when: s => once(s, 'invest') && s.month >= 7 && s.month <= 18 && last(s)?.revenue > 2.5e6 ? 6 : 0, text: s => '"2천만원 넣을게. 대신 앞으로 달마다 남는 돈의 15%는 내 몫이야."',
     choices: [
-      { label: '받는다', lean: 'grow', hint: '2,000만원이 들어오고, 이익이 날 때마다 15%를 나눕니다.', fx: s => { fund(s, 2e7); s.flags.share = 0.15; return '계약서에 도장을 찍었습니다. 이제 혼자만의 가게가 아닙니다.'; } },
-      { label: '절반만 받는다', lean: 'cash', hint: '1,000만원이 들어오고, 이익의 8%를 나눕니다.', fx: s => { fund(s, 1e7); s.flags.share = 0.08; return '선배는 웃으며 그러자고 했습니다.'; } },
+      { label: '받는다', lean: 'grow', hint: '2,000만원이 들어오고, 이익이 날 때마다 15%를 나눕니다.', fx: s => { fund(s, 2e7); part(s, 0.15); return '계약서에 도장을 찍었습니다. 이제 혼자만의 가게가 아닙니다.'; } },
+      { label: '절반만 받는다', lean: 'cash', hint: '1,000만원이 들어오고, 이익의 8%를 나눕니다.', fx: s => { fund(s, 1e7); part(s, 0.08); return '선배는 웃으며 그러자고 했습니다.'; } },
       { label: '혼자 가 보겠다고 한다', lean: 'craft', hint: '돈은 없지만 모든 결정이 내 것입니다.', fx: s => { s.energy += 5; return '"그 말 할 줄 알았다." 선배가 거래처를 하나 소개해 줬습니다.'; } },
     ], def: 2 },
   { id: 'loan', money: true, ask: '빌린 돈은 시간을 사는 돈입니다. 그 시간에 무엇을 바꿀 생각인가요?', who: 'mori', art: 'paper', mood: 'calm', title: '소상공인 대출 공고가 떴습니다', when: s => once(s, 'loan') && s.month > 2 && s.month < 16 && s.cash < s.cfg.founder.capital * 0.45 ? 8 : 0, text: s => `통장에 ${josa(won(Math.max(0, s.cash)), '이', '가')} 남았습니다. 서류를 내면 빌릴 수 있습니다. 이자는 1년에 5%로 잡았습니다.`,
@@ -118,17 +112,17 @@ export const EVENTS = [
       { label: '주말에 집에 다녀온다', lean: 'self', hint: '기력을 되찾습니다. 이번 주 일은 밀립니다.', fx: s => { s.energy += 18; mod(s, 'hours', 0.9, 1); return '하루 종일 잤습니다. 월요일 아침이 달랐습니다.'; } },
       { label: '전화만 드린다', lean: 'cash', hint: '조금 힘이 납니다.', fx: s => { s.energy += 6; return '목소리만 들어도 힘이 났습니다.'; } },
     ], def: 0 },
-  { id: 'team', who: 'rival', art: 'gift', mood: 'calm', title: '강 대표가 함께하자고 합니다', when: s => (s.seen?.discount != null || s.seen?.copycat != null) && once(s, 'team') ? 4 : 0, text: s => '"싸워서 둘 다 손해잖아요. 묶음 상품 하나 같이 내죠."',
+  { id: 'team', who: 'rival', art: 'gift', mood: 'calm', title: '태오가 함께하자고 합니다', when: s => (s.seen?.discount != null || s.seen?.copycat != null) && once(s, 'team') ? 4 + 2 * Math.max(0, tie(s, 'rival')) : 0, text: s => '"싸워서 둘 다 손해잖아요. 묶음 상품 하나 같이 내죠."',
     choices: [
-      { label: '반반씩 내고 함께한다', lean: 'grow', hint: '60만원. 두 달 동안 서로의 손님을 만납니다.', fx: s => { pay(s, 6e5); mod(s, 'visits', 1.3, 2); H(s).network += 20; return '강 대표네 손님이 우리 가게도 찾았습니다.'; } },
-      { label: '우리 쪽에 유리하게 바꾼다', lean: 'cash', hint: '받아들이면 돈이 덜 들지만 거절당할 수 있습니다.', fx: (s, r) => { if (r() < 0.5) { pay(s, 2e5); mod(s, 'visits', 1.22, 2); return '강 대표가 한숨을 쉬더니 악수했습니다.'; } s.energy -= 5; return '"그럼 없던 일로 하죠." 시간만 썼습니다.'; } },
-      { label: '우리 색을 지키겠다고 한다', lean: 'craft', hint: '손님이 우리를 더 또렷하게 기억합니다.', fx: s => { trust(s, 3); return '강 대표는 아쉬워했지만 단골들은 좋아했습니다.'; } },
+      { label: '반반씩 내고 함께한다', tie: 2, lean: 'grow', hint: '60만원. 두 달 동안 서로의 손님을 만납니다.', fx: s => { pay(s, 6e5); mod(s, 'visits', 1.3, 2); H(s).network += 20; return '태오네 손님이 우리 가게도 찾았습니다.'; } },
+      { label: '우리 쪽에 유리하게 바꾼다', lean: 'cash', hint: '받아들이면 돈이 덜 들지만 거절당할 수 있습니다.', fx: (s, r) => { if (r() < 0.5) { pay(s, 2e5); mod(s, 'visits', 1.22, 2); return '태오가 한숨을 쉬더니 악수했습니다.'; } s.energy -= 5; return '"그럼 없던 일로 하죠." 시간만 썼습니다.'; } },
+      { label: '우리 색을 지키겠다고 한다', tie: -1, lean: 'craft', hint: '손님이 우리를 더 또렷하게 기억합니다.', fx: s => { trust(s, 3); return '태오는 아쉬워했지만 단골들은 좋아했습니다.'; } },
     ], def: 0 },
-  { id: 'discount', who: 'rival', art: 'tag', mood: 'worry', title: '강 대표네가 가격을 크게 내렸습니다', when: s => 3,
+  { id: 'discount', who: 'rival', art: 'tag', mood: 'worry', title: '태오네가 가격을 크게 내렸습니다', when: s => 3,
     text: s => '두 달짜리 할인 행사로 보입니다. 손님이 가격을 비교하기 시작했습니다.',
     choices: [
       { label: '가격을 지킨다', lean: 'craft', hint: '두 달 동안 손님을 조금 빼앗깁니다.', fx: s => { mod(s, 'conv', s.cfg.brand.tone === 'premium' ? 0.93 : 0.8, 2); trust(s, 1); return '가격을 지켰습니다. 당분간 덜 팔립니다.'; } },
-      { label: '따라서 할인한다', lean: 'grow', hint: '두 달 동안 15% 싸게 팝니다. 제값 주고 산 손님은 서운합니다.', fx: s => { mod(s, 'price', 0.85, 2); joy(s, -3); return '두 달 동안 15% 할인합니다.'; } },
+      { label: '따라서 할인한다', tie: -1, lean: 'grow', hint: '두 달 동안 15% 싸게 팝니다. 제값 주고 산 손님은 서운합니다.', fx: s => { mod(s, 'price', 0.85, 2); joy(s, -3); return '두 달 동안 15% 할인합니다.'; } },
       { label: '덤을 준다', lean: 'care', hint: '30만원으로 손님을 붙잡습니다.', fx: s => { pay(s, 3e5); mod(s, 'conv', 0.94, 2); joy(s, 3); return '작은 사은품이 손님을 붙잡았습니다.'; } },
     ], def: 2 },
   { id: 'customs', who: 'post', art: 'cargo', mood: 'worry', title: '해외 통관이 막혔습니다', when: s => goods(s) && abroad(s).length ? 3 : 0,
@@ -137,12 +131,12 @@ export const EVENTS = [
       { label: '관세사에게 맡긴다', lean: 'care', hint: '60만원, 빨리 풀립니다.', fx: s => { pay(s, 6e5); return '일주일 만에 통관을 마쳤습니다.'; } },
       { label: '직접 해결한다', lean: 'cash', hint: '돈은 안 들지만 오래 걸립니다.', fx: s => { s.energy -= 14; joy(s, -4); abroad(s).forEach(id => { s.markets[id].trust *= 0.88; }); return '3주가 걸렸습니다. 해외 손님의 신뢰가 떨어졌습니다.'; } },
     ], def: 0 },
-  { id: 'influencer', who: 'star', art: 'phone', mood: 'happy', title: '제이가 제품을 궁금해합니다', when: s => 3,
+  { id: 'influencer', who: 'star', art: 'phone', mood: 'happy', title: '리나가 제품을 궁금해합니다', when: s => 3,
     text: s => `"${s.cfg.brand.name}" 제품을 보내 주면 써 보고 솔직하게 말하겠다고 합니다. 돈은 받지 않습니다.`,
     choices: [
-      { label: '보내 준다', lean: 'grow', hint: `완성도가 높을수록 좋은 말을 들을 가능성이 큽니다.`, fx: (s, r) => { if (s.quality / 100 > 0.25 + r() * 0.5) { mod(s, 'visits', 1.45, 2); trust(s, 8); fans(s, 60 + crowd(s) * 0.05); return '"이건 제 돈 주고 또 살 거예요." 두 달 동안 방문이 늘어납니다.'; } trust(s, -10); joy(s, -3); return '단점이 크게 다뤄졌습니다. 신뢰가 떨어졌습니다.'; } },
-      { label: '고친 다음에 보낸다', lean: 'craft', hint: '이번 기회는 넘기고 제품을 다듬습니다.', fx: s => { s.energy -= 6; craft(s, 4); return '약점부터 손봤습니다. 제이는 기다리겠다고 했습니다.'; } },
-      { label: '정중히 거절한다', lean: 'cash', hint: '아무 일도 없습니다.', fx: () => '다음 기회를 보기로 했습니다.' },
+      { label: '보내 준다', tie: 1, lean: 'grow', hint: `완성도가 높을수록 좋은 말을 들을 가능성이 큽니다.`, fx: (s, r) => { if (s.quality / 100 > 0.25 + r() * 0.5) { mod(s, 'visits', 1.45, 2); trust(s, 8); fans(s, 60 + crowd(s) * 0.05); return '"이건 제 돈 주고 또 살 거예요." 두 달 동안 방문이 늘어납니다.'; } trust(s, -10); joy(s, -3); return '단점이 크게 다뤄졌습니다. 신뢰가 떨어졌습니다.'; } },
+      { label: '고친 다음에 보낸다', tie: 1, lean: 'craft', hint: '이번 기회는 넘기고 제품을 다듬습니다.', fx: s => { s.energy -= 6; craft(s, 4); return '약점부터 손봤습니다. 리나는 기다리겠다고 했습니다.'; } },
+      { label: '정중히 거절한다', tie: -1, lean: 'cash', hint: '아무 일도 없습니다.', fx: () => '다음 기회를 보기로 했습니다.' },
     ], def: 0 },
   { id: 'payhold', who: 'mori', art: 'coin', mood: 'worry', title: '결제 회사가 정산을 멈췄습니다', when: s => last(s)?.revenue > 3e6 ? 2 : 0,
     text: s => '매출이 갑자기 늘어 확인이 필요하다고 합니다. 장사가 잘돼도 통장은 빌 수 있습니다.',
@@ -150,12 +144,12 @@ export const EVENTS = [
       { label: '서류를 바로 낸다', lean: 'cash', hint: '이번 달 매출의 20%가 다음 달로 밀립니다.', fx: s => { const x = last(s).revenue * 0.2; fund(s, -x); s.later.push({ at: s.month + 1, cash: x, fund: true, why: '밀린 정산' }); return `${josa(won(x), '이', '가')} 다음 달에 들어옵니다.`; } },
       { label: '결제 회사를 바꾼다', lean: 'grow', hint: '80만원. 한 달 동안 결제가 불편해집니다.', fx: s => { pay(s, 8e5); mod(s, 'conv', 0.85, 1); return '새 결제 회사로 옮겼습니다.'; } },
     ], def: 0 },
-  { id: 'badreview', who: 'fan', art: 'star', mood: 'worry', title: '별점 1점 리뷰가 퍼지고 있습니다', when: s => s.quality < 65 && last(s)?.orders > 10 ? 4 : 1,
-    text: s => '같은 불만이 여러 번 올라왔습니다. 단골도 걱정하는 눈치입니다.',
+  { id: 'badreview', who: 'yujin', art: 'star', mood: 'worry', title: '별점 1점 리뷰가 퍼지고 있습니다', when: s => (s.quality < 65 && last(s)?.orders > 10 ? 4 : 1) + Math.max(0, -tie(s, 'yujin')),
+    text: s => '유진 님이 남긴 긴 글에 "저도요"가 달리고 있습니다. 단골도 걱정하는 눈치입니다.',
     choices: [
-      { label: '환불하고 고친다', lean: 'care', hint: '50만원. 완성도도 조금 오릅니다.', fx: s => { pay(s, 5e5); craft(s, 4); trust(s, -2); joy(s, 4); return '빠르게 대응해 피해를 줄였습니다.'; } },
-      { label: '제품 설명을 솔직하게 바꾼다', lean: 'craft', hint: '맞지 않는 사람은 사지 않게 합니다. 구매율이 잠시 떨어집니다.', fx: s => { mod(s, 'conv', 0.9, 2); joy(s, 2); trust(s, 2); return '"이런 분께는 맞지 않습니다"라고 적었습니다.'; } },
-      { label: '해명 글을 올린다', lean: 'cash', hint: '돈은 안 듭니다. 관심을 더 끌 수 있습니다.', fx: s => { trust(s, -9); joy(s, -4); return '해명이 오히려 관심을 키웠습니다.'; } },
+      { label: '환불하고 고친다', tie: 1, lean: 'care', hint: '50만원. 완성도도 조금 오릅니다.', fx: s => { pay(s, 5e5); craft(s, 4); trust(s, -2); joy(s, 4); return '빠르게 대응해 피해를 줄였습니다.'; } },
+      { label: '제품 설명을 솔직하게 바꾼다', tie: 1, lean: 'craft', hint: '맞지 않는 사람은 사지 않게 합니다. 구매율이 잠시 떨어집니다.', fx: s => { mod(s, 'conv', 0.9, 2); joy(s, 2); trust(s, 2); return '"이런 분께는 맞지 않습니다"라고 적었습니다.'; } },
+      { label: '해명 글을 올린다', tie: -1, lean: 'cash', hint: '돈은 안 듭니다. 관심을 더 끌 수 있습니다.', fx: s => { trust(s, -9); joy(s, -4); return '해명이 오히려 관심을 키웠습니다.'; } },
     ], def: 0 },
   { id: 'trademark', who: 'senior', art: 'paper', mood: 'worry', title: '비슷한 이름의 회사가 연락해 왔습니다', when: s => (s.cfg.brand.collision ? 6 : 1) * (s.flags.trademark ? 0 : 1),
     text: s => `"${s.cfg.brand.name}"이라는 이름이 자기 상표와 비슷하다고 합니다.`,
@@ -184,12 +178,12 @@ export const EVENTS = [
       { label: '일을 맡기고 쉰다', lean: 'care', hint: '60만원. 손님은 불편을 느끼지 못합니다.', fx: s => { pay(s, 6e5); s.energy += 18; return '아는 동생이 일주일 동안 가게를 봐 줬습니다.'; } },
       { label: '참고 일한다', lean: 'cash', hint: '기력이 더 떨어집니다.', fx: s => { s.energy -= 15; return '일은 했지만 몸이 더 나빠졌습니다.'; } },
     ], def: 0 },
-  { id: 'copycat', who: 'rival', art: 'screen', mood: 'wow', title: '똑같은 제품이 나타났습니다', when: s => s.month > 6 && last(s)?.orders > 25 ? 3 : 0,
-    text: s => '사진까지 베낀 판매자가 더 싸게 팔고 있습니다.',
+  { id: 'copycat', who: 'rival', art: 'screen', mood: 'wow', title: '태오네가 똑같은 제품을 냈습니다', when: s => s.month > 6 && last(s)?.orders > 25 ? 3 + Math.max(0, -tie(s, 'rival')) : 0,
+    text: s => '사진 각도까지 같은데 값은 더 쌉니다. 태오는 "우연"이라고 합니다.',
     choices: [
-      { label: '신고하고 기록을 남긴다', lean: 'cash', hint: '40만원과 기력.', fx: s => { pay(s, 4e5); s.energy -= 6; return '두 주 만에 내려갔습니다.'; } },
+      { label: '신고하고 기록을 남긴다', tie: -1, lean: 'cash', hint: '40만원과 기력.', fx: s => { pay(s, 4e5); s.energy -= 6; return '두 주 만에 내려갔습니다.'; } },
       { label: '제품으로 앞서간다', lean: 'craft', hint: '석 달 동안 손님을 조금 나눠 갖지만 완성도가 오릅니다.', fx: s => { mod(s, 'conv', 0.88, 3); craft(s, 4); return '다음 버전으로 차이를 벌리기로 했습니다.'; } },
-      { label: '"원조"라고 재미있게 알린다', lean: 'grow', hint: '웃음을 살 수도, 옹졸해 보일 수도 있습니다.', fx: (s, r) => { mod(s, 'conv', 0.94, 2); if (r() < 0.6) { fans(s, 80 + crowd(s) * 0.08); return '"베낄 만큼 좋다는 뜻"이라는 글이 널리 퍼졌습니다.'; } trust(s, -3); return '싸움 구경만 시켜 준 셈이 됐습니다.'; } },
+      { label: '"원조"라고 재미있게 알린다', tie: -1, lean: 'grow', hint: '웃음을 살 수도, 옹졸해 보일 수도 있습니다.', fx: (s, r) => { mod(s, 'conv', 0.94, 2); if (r() < 0.6) { fans(s, 80 + crowd(s) * 0.08); return '"베낄 만큼 좋다는 뜻"이라는 글이 널리 퍼졌습니다.'; } trust(s, -3); return '싸움 구경만 시켜 준 셈이 됐습니다.'; } },
     ], def: 0 },
   { id: 'cert', who: 'post', art: 'paper', mood: 'worry', title: '해외 인증 서류를 요구받았습니다', when: s => abroad(s).length && !s.flags.cert ? 2 : 0,
     text: s => '현지 판매를 계속하려면 서류를 내야 합니다.',
@@ -204,5 +198,6 @@ export const EVENTS = [
       { label: '왜 멈췄는지 자세히 쓴다', lean: 'craft', hint: '기력을 씁니다. 믿음이 가는 글이 됩니다.', fx: s => { s.energy -= 9; trust(s, 2); joy(s, -1); return '담담하게 쓴 글을 개발자들이 돌려 봤습니다.'; } },
       { label: '사과만 한다', lean: 'cash', hint: '돈과 시간을 아낍니다. 떠나는 사람이 생깁니다.', fx: s => { trust(s, -7); joy(s, -7); return '몇몇 이용자가 떠났습니다.'; } },
     ], def: 0 },
+  ...TALES,
 ];
 export const titleOf = (e, s) => typeof e.title === 'function' ? e.title(s) : e.title;

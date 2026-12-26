@@ -4,13 +4,14 @@ import { MARKETS } from './markets.js';
 import { unitEconomics, bestPrice, mulOf } from './engine.js';
 import { peerOf } from './genrank.js';
 import { FACTORS, VIS } from './labels.js';
+import { entryCost } from './state.js';
 
 const signed = v => `${v >= 0 ? '+' : '-'}${won(Math.abs(v))}`;
 
 function closed(st, id) {
   const g = st.game, s = g.signals[id], P = g.params[id], name = MARKETS[id].name, planned = st.plan.open.includes(id), mul = st.plan.prices[id] ?? bestPrice(g.cfg, id, g.params), u = unitEconomics(g.cfg, id, g.params, mul), assumed = s.source === 'assume', c = st.tips?.open?.[id];
   const good = c && c.cash > 0 && c.survive >= -0.05;
-  return h`<section class="card stack" id="market"><div class="row between"><h2>${name} 진출 검토</h2><button class="btn ${planned ? '' : 'go'}" data-act="open" data-id="${id}">${planned ? '진출 취소' : `${won(P.entry)} 내고 진출`}</button></div>
+  return h`<section class="card stack" id="market"><div class="row between"><h2>${name} 진출 검토</h2><button class="btn ${planned ? '' : 'go'}" data-act="open" data-id="${id}">${planned ? '진출 취소' : `${won(entryCost(g, id))} 내고 진출`}</button></div>
   ${c ? h`<p class="note"><b>${good ? '지금 진출해도 좋습니다.' : c.cash > 0 ? '돈은 늘지만 위험이 커집니다.' : '지금은 기다리는 편이 낫습니다.'}</b> 이번 달에 나가면 ${c.months}달 뒤 통장이 평균 <b class="${c.cash >= 0 ? 'pos' : 'neg'}">${signed(c.cash)}</b>, 살아남을 확률은 ${Math.abs(c.survive) < 0.01 ? `${pct(c.base)} 그대로입니다` : `${pct(c.base)}에서 ${pct(c.base + c.survive)}로 바뀝니다`}. ${tag('calc')}</p>` : ''}
   <div class="fac"><div><b>${won(u.price)}</b><span>추천 가격</span></div><div><b class="${u.margin > 0 ? '' : 'neg'}">${won(u.margin)}</b><span>하나 팔면 남는 돈</span></div><div><b>${Math.round(s.difficulty * 100)}</b><span>난이도 (100점)</span></div><div><b>${(P.demand * s.demandMult).toFixed(1)}배</b><span>수요 크기</span></div></div>
   ${assumed && MARKETS[id].index && !s.missing ? h`<div class="warn row between"><span>아직 이 시장을 조사하지 않아 가정값을 쓰고 있습니다.</span><button class="btn small" data-act="survey" data-id="${id}" ${st.surveying ? 'disabled' : ''}>${st.surveying === id ? '읽는 중' : '시장 자료 읽기'}</button></div>` : assumed ? h`<p class="sub tiny">${tag('guess')} 이 시장은 실제 경쟁 자료 없이 가정값으로 계산합니다.</p>` : ''}${u.margin <= 0 ? h`<p class="err">추천 가격에도 팔수록 손해입니다.</p>` : ''}</section>`;

@@ -10,7 +10,8 @@ export const JOY0 = 70;
 export const joyOf = s => s.joy ?? JOY0;
 // 산 사람이 만족할수록 다시 사고, 떠나지 않고, 주변에 말한다. 72점이 기준(1배)
 export const joyMul = s => 1 + (joyOf(s) - 72) / 100 * 0.8;
-export const unitCost = s => s.cfg.product.cost * modOf(s, 'cost') * (perk(s, 'black') && s.cfg.product.kind === 'goods' ? 0.97 : 1);
+export const unitCost = s => s.cfg.product.cost * modOf(s, 'cost') * (perk(s, 'black') && s.cfg.product.kind === 'goods' ? 0.97 : 1) * (perk(s, 'stock') ? 0.98 : 1);
+export const entryCost = (s, id) => s.params[id].entry * (perk(s, 'sea') ? 0.85 : 1) * (s.flags.landing || 1); // 다음 나라에 가는 값
 export const openIds = s => Object.keys(s.markets).filter(id => s.markets[id].open);
 export const owedOf = s => (s.owed || []).reduce((a, x) => a + x.n, 0);
 
@@ -45,9 +46,11 @@ export function measure(s) {
 export function gap(a, b) { const o = {}; for (const k in METERS) { const d = b[k] - a[k]; if (Math.abs(d) >= METERS[k].eps) o[k] = d; } return o; }
 const MODS = { conv: '구매율', visits: '방문', price: '파는 가격', hours: '일할 시간', repeat: '재구매', fade: '떠나는 손님', refund: '환불', cpc: '광고 단가', abroad: '해외 방문', cost: '만드는 값' };
 export const modText = m => `${m.left > 1 ? `${m.left}달 동안 ` : '다음 달 '}${MODS[m.k]} ${m.v >= 1 ? '+' : '-'}${Math.round(Math.abs(m.v - 1) * 100)}%`;
+export const modName = m => MODS[m.k];
 export const badMod = m => ['fade', 'refund', 'cpc', 'cost'].includes(m.k) ? m.v > 1 : m.v < 1;
 // 예전 판에서 저장한 가게를 지금 규칙에 맞게 채운다
 export function mend(s) {
-  if (!s) return s; const add = { joy: JOY0, owed: [], story: [], perks: {}, seen: {}, voice: {}, quiet: 0, later: [], mods: [], flags: {}, moved: 0 };
-  for (const k in add) s[k] ??= add[k]; return s;
+  if (!s) return s; const add = { joy: JOY0, owed: [], story: [], perks: {}, seen: {}, voice: {}, quiet: 0, later: [], mods: [], flags: {}, moved: 0, bond: {} };
+  for (const k in add) s[k] ??= add[k];
+  if (s.voice.pro) { s.voice.real = (s.voice.real || 0) + s.voice.pro; delete s.voice.pro; } return s;
 }

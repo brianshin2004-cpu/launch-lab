@@ -158,7 +158,7 @@ export function unpack(hash) {
   try {
     const d = JSON.parse(unb(m[2])), n = text(d.n, 10) || '친구';
     if (m[1] === 'ceo') return CEO[d.t] && Object.hasOwn(CEO, d.t) && Array.isArray(d.s) && d.s.length === 5 && d.s.every(x => int(x, 1, 10) === x) ? { kind: 'ceo', name: n, code: d.t, stats: d.s } : null;
-    const r = { kind: 'vs', name: n, brand: text(d.b, 40) || '이름 없는 가게', item: itemOf(d.i)?.id || null, seed: int(d.e, -2147483648, 2147483647), cash: int(d.c, -1e12, 1e12), revenue: int(d.r, 0, 1e13), rank: d.k == null ? null : int(d.k, 1, 999), months: int(d.m, 1, 24), level: int(d.l, 0, 4) };
+    const r = { kind: 'vs', name: n, brand: text(d.b, 40) || '이름 없는 가게', item: itemOf(d.i)?.id || null, seed: int(d.e, -2147483648, 2147483647), cash: int(d.c, -1e12, 1e12), revenue: int(d.r, 0, 1e13), rank: d.k == null ? null : int(d.k, 1, 999), months: int(d.m, 1, 24), level: int(d.l, 0, 4), code: typeof d.t === 'string' && Object.hasOwn(CEO, d.t) ? d.t : null, fans: d.f == null ? null : int(d.f, 0, 1e9), joy: int(d.j ?? 70, 0, 100), top: d.p == null ? null : int(d.p, 1, 100) };
     return r.cash == null || r.revenue == null || r.months == null ? null : r;
   } catch { return null; }
 }

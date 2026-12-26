@@ -5,8 +5,8 @@ import { EVENTS, titleOf } from './events.js';
 import { PROJECTS, available, suggest } from './projects.js';
 import { runBuzz, fansOf, BUZZ, canBuzz, buzzOf } from './buzz.js';
 import { grant } from './awards.js';
-import { answer } from './sns.js';
-import { modOf as mod, perk, joyOf, joyMul, unitCost, measure, gap, JOY0 } from './state.js';
+import { answer, image } from './sns.js';
+import { modOf as mod, perk, joyOf, joyMul, unitCost, measure, gap, JOY0, entryCost } from './state.js';
 
 export const MONTHS = 24;
 export const TRACKS = ['product', 'content', 'sales', 'support'];
@@ -45,7 +45,7 @@ export function newGame(cfg, signals, seed = 1, markets = MARKETS) {
     v: 1, cfg, seed, rng: seed | 0, month: 0, cash: cfg.founder.capital, energy: 90,
     quality: clamp(cfg.product.quality, 5, 100), stock: 0, incoming: [], later: [], mods: [], flags: {},
     params: copy(markets), signals: {}, markets: {}, ledger: [], news: [], pending: null, over: null, extra: 0,
-    joy: JOY0, owed: [], story: [], perks: {}, seen: {}, voice: {}, quiet: 0,
+    joy: JOY0, owed: [], story: [], perks: {}, seen: {}, voice: {}, quiet: 0, bond: {},
   };
   for (const id of Object.keys(markets)) {
     s.signals[id] = signals?.[id] || assumedSignals();
@@ -69,7 +69,7 @@ function openMarket(s, id) {
   const home = id === s.cfg.home;
   const latin = /[a-z]/i.test(s.cfg.brand.name);
   Object.assign(m, { open: true, openedAt: s.month + 1, loc: home ? 1 : clamp(0.42 + (latin ? 0.08 : 0), 0, 1), trust: home ? 0.14 : 0.08, luck: luck(s) });
-  const cost = home ? 0 : s.params[id].entry * (perk(s, 'sea') ? 0.85 : 1);
+  const cost = home ? 0 : entryCost(s, id); if (!home) delete s.flags.landing;
   s.cash -= cost;
   return cost;
 }
@@ -147,7 +147,7 @@ function advance(s, plan) {
   if (forced) s.news.push('기력이 바닥나 이번 달은 강제로 쉬었습니다');
   // 시간: 진출한 달에는 준비에 시간을 뺏긴다
   const week = cfg.founder.hours * (rest ? 0.35 : 1);
-  let hours = Math.max(0, week * 4.3 * (0.45 + 0.55 * clamp(s.energy, 0, 100) / 100) * mod(s, 'hours') - (row.entry ? 25 : 0) - projectHours - (bz?.hours || 0) - (cfg.channel === 'both' ? 6 : 0));
+  let hours = Math.max(0, week * 4.3 * (0.45 + 0.55 * clamp(s.energy, 0, 100) / 100) * mod(s, 'hours') * (perk(s, 'calm') ? 1.05 : 1) - (row.entry ? 25 : 0) - projectHours - (bz?.hours || 0) - (cfg.channel === 'both' ? 6 : 0));
   const sum = TRACKS.reduce((a, t) => a + Math.max(0, plan.time[t] || 0), 0) || 1;
   const h = {};
   for (const t of TRACKS) h[t] = hours * Math.max(0, plan.time[t] || 0) / sum * (cfg.founder.strength === t ? 1.3 : 1);
@@ -162,7 +162,7 @@ function advance(s, plan) {
   const dear = clamp((K.ref / Math.max(1, p.refPrice)) ** 0.6, 0.25, 2.5);
 
   // 1) 시장별 수요
-  const want = {}, happy = joyMul(s);
+  const want = {}, happy = joyMul(s), img = image(s);
   for (const id of ids) {
     const m = s.markets[id], P = s.params[id], G = s.signals[id], home = id === cfg.home;
     const share = 0.5 / ids.length + 0.5 * P.demand / demandAll;
@@ -188,7 +188,7 @@ function advance(s, plan) {
       word: m.customers * (cfg.brand.tone === 'ethical' ? 0.7 : 0.45) * m.trust * happy,
     };
     m.buzz = (m.buzz || 0) * 0.25; m.fans = (m.fans || 0) * 0.985;
-    const boost = C.reach * mod(s, 'visits') * (home ? 1 : mod(s, 'abroad')) * (1 + gauss(s) * 0.06);
+    const boost = C.reach * mod(s, 'visits') * (perk(s, 'pal') ? 1.03 : 1) * (home ? 1 : mod(s, 'abroad')) * (1 + gauss(s) * 0.06);
     for (const k in vis) vis[k] = Math.max(0, vis[k] * boost);
     const visits = Object.values(vis).reduce((a, b) => a + b, 0);
     const f = {
@@ -198,11 +198,11 @@ function advance(s, plan) {
       local: 0.35 + 0.65 * m.loc,
       ship: goods && !home ? (cfg.ship === 'local' ? 1 : 0.8) : 1,
       luck: m.luck,
-      event: mod(s, 'conv'),
+      event: mod(s, 'conv') * img.conv * (perk(s, 'typo') ? 1.03 : 1),
     };
     const conv = clamp(K.conv * dear * Object.values(f).reduce((a, b) => a * b, 1), 0, 0.25);
     const fresh = count(s, visits * conv);
-    const back = K.repeat ? count(s, m.customers * K.repeat * (0.5 + m.trust) * mod(s, 'repeat') * happy * (perk(s, 'joy') ? 1.1 : 1)) : 0;
+    const back = K.repeat ? count(s, m.customers * K.repeat * (0.5 + m.trust) * mod(s, 'repeat') * img.repeat * happy * (perk(s, 'joy') ? 1.1 : 1)) : 0;
     want[id] = { vis, visits, f, conv, fresh, back, fit, ad, cpc };
   }
 
@@ -218,7 +218,7 @@ function advance(s, plan) {
 
   // 3) 돈
   const made = unitCost(s);
-  const cost = { 원가: 0, 배송: owedShip * 3500 * S.cost, 수수료: 0, 세금: 0, 환불: 0, 광고: 0, 홍보: bz?.cost || 0, 과제: project, ...fixedCosts(cfg, plan) };
+  const cost = { 원가: 0, 배송: owedShip * 3500 * S.cost * (perk(s, 'hundred') ? 0.92 : 1), 수수료: 0, 세금: 0, 환불: 0, 광고: 0, 홍보: bz?.cost || 0, 과제: project, ...fixedCosts(cfg, plan) };
   if (!goods && perk(s, 'black')) cost.도구 *= 0.8;
   for (const id of ids) {
     const m = s.markets[id], P = s.params[id], w = want[id], home = id === cfg.home;
@@ -229,8 +229,8 @@ function advance(s, plan) {
     m.customers = Math.max(0, kept + fresh);
     const units = p.kind === 'saas' ? Math.round(m.customers) : done;
     const price = priceAt(id), rev = units * price * m.fx;
-    const ship = goods ? done * (home ? 3500 : P.ship) * S.cost : 0;
-    const c = { 원가: goods ? 0 : units * (made + K.perUser), 배송: ship, 수수료: rev * C.fee, 세금: rev * P.tax / (1 + P.tax), 환불: rev * K.returns * (1.6 - q) * mod(s, 'refund') / happy, 광고: w.ad };
+    const ship = goods ? done * (home ? 3500 : P.ship) * S.cost * (perk(s, 'hundred') ? 0.92 : 1) : 0;
+    const c = { 원가: goods ? 0 : units * (made + K.perUser), 배송: ship, 수수료: rev * C.fee, 세금: rev * P.tax / (1 + P.tax), 환불: rev * K.returns * (1.6 - q) * mod(s, 'refund') * img.refund * (perk(s, 'craft') ? 0.9 : 1) / happy, 광고: w.ad };
     for (const k in c) cost[k] += c[k];
     if (goods) s.stock -= done;
     row.revenue += rev; row.orders += done; row.visits += w.visits;
@@ -251,7 +251,7 @@ function advance(s, plan) {
     if (n) { s.incoming.push({ at: s.month + 1, n }); cost.원가 += n * made; }
     row.ordered = n;
   }
-  if (s.flags.share) cost['투자자 몫'] = Math.max(0, row.revenue - Object.values(cost).reduce((a, b) => a + b, 0)) * s.flags.share;
+  if (s.flags.share) cost['나누는 몫'] = Math.max(0, row.revenue - Object.values(cost).reduce((a, b) => a + b, 0)) * s.flags.share;
   const out = Object.values(cost).reduce((a, b) => a + b, 0);
   s.cash += row.revenue - out;
   row.cost = cost; row.profit = row.revenue + row.settled - out - row.entry;
@@ -267,11 +267,17 @@ function advance(s, plan) {
 
   Object.assign(row, { cash: s.cash, energy: s.energy, quality: s.quality, joy: s.joy, stock: s.stock, hours, h, fans: fansOf(s), customers: ids.reduce((a, id) => a + s.markets[id].customers, 0) });
   s.ledger.push(row); if (s.cash >= 0) grant(s);
-  if (s.cash < 0) s.over = { kind: 'bankrupt', month: s.month };
+  if (s.cash < 0) broke(s);
   else if (s.month >= MONTHS) s.over = { kind: 'done', month: s.month };
   else draw(s);
   if (s.over?.kind === 'done') grant(s);
   return s;
+}
+
+// 통장이 바닥난 날. 한 판에 한 번은 살릴 기회가 온다. 마지막 달이거나 두 번째면 문을 닫는다
+function broke(s) {
+  if (s.flags.rescue || s.month >= MONTHS) { s.over = { kind: 'bankrupt', month: s.month }; return; }
+  s.flags.rescue = s.month; s.pending = 'rescue'; s.ctx = null; s.seen.rescue = s.month;
 }
 
 // 사건 고르기: 이어지는 이야기 -> 이번 달에 꼭 정할 일 -> 우연. 조용한 달이 이어질수록 우연이 잘 생긴다
@@ -294,14 +300,16 @@ function choose(s, i) {
   const c = e.choices[i] || e.choices[e.def], row = s.ledger[s.ledger.length - 1];
   const before = measure(s), mods = s.mods.length, title = titleOf(e, s); s.extra = 0; s.moved = 0;
   const result = c.fx(s, () => rnd(s));
-  s.pending = null;
-  row.event = { id: e.id, who: e.who, title, choice: c.label, pick: e.choices.indexOf(c), lean: c.lean, result, mods: copy(s.mods.slice(mods)) };
-  return settle(s, row, before, row.event);
+  s.pending = null; if (c.tie) { s.bond ||= {}; s.bond[e.who] = clamp((s.bond[e.who] || 0) + c.tie, -5, 5); }
+  const slot = e.id === 'rescue' ? 'rescue' : 'event'; row.now = slot; row.bond = { ...s.bond };
+  const rec = row[slot] = { id: e.id, who: e.who, title, choice: c.label, pick: e.choices.indexOf(c), lean: c.lean, result, mods: copy(s.mods.slice(mods)) };
+  if (c.tie) rec.tie = c.tie;
+  return settle(s, row, before, rec);
 }
 function settle(s, row, before, rec) { // 선택이 끝난 뒤 장부의 마지막 줄을 맞춘다
   s.energy = clamp(s.energy, 0, 100); rec.diff = gap(before, measure(s));
   Object.assign(row, { cash: s.cash, energy: s.energy, joy: s.joy, stock: s.stock, quality: s.quality, fans: fansOf(s), profit: row.profit + s.extra, funds: (row.funds || 0) + (s.moved || 0), customers: Object.values(s.markets).reduce((a, m) => a + (m.open ? m.customers : 0), 0) }); s.extra = 0; s.moved = 0;
-  if (s.cash < 0) s.over = { kind: 'bankrupt', month: s.month };
+  if (s.cash < 0) broke(s); else if (s.flags.closed) s.over = { kind: 'bankrupt', month: s.month };
   return s;
 }
 // 브랜드 SNS의 댓글에 답한다. 한 달에 한 번
@@ -361,6 +369,7 @@ export function look(start, plan, months, n = 200, seed0 = 500) {
       if (s.over) break;
       advance(s, k ? { ...plan, project: null, buzz: null, open: [], rest: false } : plan);
     }
+    if (s.pending === 'rescue') choose(s, 2); // 앞을 내다볼 때는 바닥난 통장을 폐업으로 센다
     out.push(s);
   }
   return out;
