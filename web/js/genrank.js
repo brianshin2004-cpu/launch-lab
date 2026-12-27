@@ -89,6 +89,5 @@ export function peerOf(sig, rate) {
   return best;
 }
 
-// 일본어판 주소 규칙은 확인하지 못해 링크를 걸지 않는다
-const SITE = { ko: 'ko-kr', en: 'en-us' };
+const SITE = { ko: 'ko-kr', en: 'en-us', ja: 'ja-jp' };
 export const link = (index, kind, slug) => SITE[index] ? `https://www.genrank.com/${SITE[index]}/${kind}/${encodeURIComponent(slug)}` : null;

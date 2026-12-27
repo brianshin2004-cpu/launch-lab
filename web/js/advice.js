@@ -1,6 +1,6 @@
 // 판단을 돕는 계산. 모두 같은 엔진을 여러 번 돌려 나온 차이로 말한다. 화면 글도 여기서 숫자와 함께 만든다.
 import * as E from './engine.js';
-import { MARKETS, CHANNELS, SHIPS, SOURCE_TYPES, STRENGTHS } from './markets.js';
+import { MARKETS, SHIPS, SOURCE_TYPES, STRENGTHS } from './markets.js';
 import { CHANNEL_TEXT, rangeOf } from './guide.js';
 import { sourceFit, topCites, citesText } from './genrank.js';
 import { PROJECTS, available, suggest } from './projects.js';

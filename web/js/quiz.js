@@ -108,6 +108,19 @@ export function quickCfg(item, { brand, tone = 'value', price, color = 0, code }
     channel: CHANNEL_TEXT[item.kind].store ? 'store' : 'both', ship: 'direct', home: 'KR', targets: [], look: color, item: itemOf(item.id) ? item.id : null, quick: true,
   };
 }
+// 시장 탐정의 발견을 첫 달 계획으로 바꾼다. 글은 AI가 이 분야 답에서 가장 많이 인용한 곳에 쓴다
+export const TACTICS = {
+  write: { name: '글로 승부', note: '일하는 시간의 절반을 글에 씁니다. 광고비는 월 10만원만. AI 추천이 먼저 오릅니다.' },
+  ads: { name: '광고로 승부', note: '광고비 월 90만원으로 시작합니다. 손님은 빨리 오지만 통장도 빨리 줄어듭니다.' },
+  own: { name: '내 유형대로', note: '유형 테스트에서 나온 시간과 광고비로 시작합니다.' },
+};
+export function tactic(plan, how, home, cites = []) {
+  if (how === 'write') { plan.time = { product: 25, content: 50, sales: 5, support: 20 }; plan.ads[home] = 100000; if (cites.length) plan.focus = cites; }
+  if (how === 'ads') { plan.time = { product: 25, content: 20, sales: 20, support: 35 }; plan.ads[home] = 900000; }
+  return plan;
+}
+// "암막 커튼 추천해 줘" -> "암막 커튼". 물건 이름으로 떨어지지 않으면 비운다
+export const askName = t => { const m = String(t).match(/^(.{2,30}) 추천해 줘$/); return m && !/(브랜드|거|곳|것|예쁜|좋은)$/.test(m[1]) ? m[1] : ''; };
 export const firstPlan = (plan, code) => { const c = CEO[code]; if (c) { ['product', 'content', 'sales', 'support'].forEach((k, i) => { plan.time[k] = c.time[i]; }); plan.ads.KR = c.ads; } return plan; };
 // 좋아하는 제품을 직접 적었을 때 종류를 짐작한다
 export function guessKind(text) {
@@ -129,7 +142,7 @@ export function pickCats(d, list) {
   const has = list.filter(c => c.brands >= 5 && c.name_ko), by = k => has.find(c => c.key === k), w = String(d.name || '').trim().split(/\s+/).pop(), hit = [];
   if (!d.item && w.length > 1) for (const c of has) { const t = c.name_ko.split(/[\s,·]+|및/).filter(x => x.length > 1), v = t.some(x => x === w) ? 3 : t.some(x => w.endsWith(x)) ? 2 : t.some(x => x.endsWith(w)) ? 1 : 0; if (v) hit.push([v * 10 + (t.length === 1 ? 5 : 0) + c.level, c]); }
   const best = hit.sort((a, b) => b[0] - a[0] || b[1].brands - a[1].brands).slice(0, 2).map(x => x[1]);
-  return [...new Set([...best, ...(itemOf(d.item)?.cats || BY_TYPE[d.type] || []).map(by)])].filter(Boolean).slice(0, 4).map(c => ({ key: c.key, name: c.name_ko, brands: c.brands }));
+  return [...new Set([by(d.category?.key), ...best, ...(itemOf(d.item)?.cats || BY_TYPE[d.type] || []).map(by)])].filter(Boolean).slice(0, 4).map(c => ({ key: c.key, name: c.name_ko, brands: c.brands }));
 }
 export const kindName = (kind, type) => MADE[kind][type].name;
 

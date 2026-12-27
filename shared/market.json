@@ -1,0 +1,9451 @@
+{
+ "products-home-decor": {
+  "name": "홈 데코 및 인테리어 소품",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368084,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "헤이",
+    "name": "헤이",
+    "rank": 1,
+    "mentions": 35,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      13,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "이케아",
+    "name": "이케아",
+    "rank": 2,
+    "mentions": 26,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      8,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      8,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "딥티크",
+    "name": "딥티크",
+    "rank": 3,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "뚜누-tounou",
+    "name": "뚜누 (TOUNOU)",
+    "rank": 4,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      8,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "ilkwang-lighting",
+    "name": "Ilkwang Lighting",
+    "rank": 5,
+    "mentions": 16,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "무인양품",
+    "name": "무인양품",
+    "rank": 6,
+    "mentions": 17,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "ferm-living",
+    "name": "Ferm Living",
+    "rank": 7,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      5,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      7,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "조말론",
+    "name": "조말론",
+    "rank": 8,
+    "mentions": 17,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "양키캔들",
+    "name": "양키캔들",
+    "rank": 9,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "크로우캐년",
+    "name": "크로우캐년",
+    "rank": 10,
+    "mentions": 10,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    33,
+    48
+   ],
+   [
+    "portal",
+    22,
+    48
+   ],
+   [
+    "shopping",
+    20,
+    48
+   ],
+   [
+    "social",
+    10,
+    48
+   ],
+   [
+    "media",
+    9,
+    48
+   ],
+   [
+    "community",
+    2,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "home-decor-best-lighting-candle",
+    "text": "향 좋은 캔들 브랜드 추천해 줘",
+    "volume": 51,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 32,
+    "brands": [
+     [
+      "양키캔들",
+      "양키캔들",
+      18,
+      24
+     ],
+     [
+      "딥티크",
+      "딥티크",
+      16,
+      24
+     ],
+     [
+      "조말론",
+      "조말론",
+      14,
+      24
+     ],
+     [
+      "르-라보",
+      "르 라보",
+      11,
+      24
+     ],
+     [
+      "byredo-2",
+      "Byredo",
+      8,
+      24
+     ],
+     [
+      "탬버린즈",
+      "탬버린즈",
+      7,
+      24
+     ],
+     [
+      "볼루스파",
+      "볼루스파",
+      6,
+      24
+     ],
+     [
+      "우드윅",
+      "우드윅",
+      6,
+      24
+     ],
+     [
+      "nonfiction",
+      "NONFICTION",
+      5,
+      24
+     ],
+     [
+      "boy-smells",
+      "Boy Smells",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "헤이",
+      0,
+      24,
+      0
+     ],
+     [
+      "이케아",
+      0,
+      24,
+      0
+     ],
+     [
+      "딥티크",
+      16,
+      24,
+      0
+     ],
+     [
+      "뚜누-tounou",
+      0,
+      24,
+      0
+     ],
+     [
+      "ilkwang-lighting",
+      0,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      0,
+      24,
+      0
+     ],
+     [
+      "ferm-living",
+      0,
+      24,
+      0
+     ],
+     [
+      "조말론",
+      14,
+      24,
+      0
+     ],
+     [
+      "양키캔들",
+      18,
+      24,
+      0
+     ],
+     [
+      "크로우캐년",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     9,
+     3,
+     8,
+     18,
+     28,
+     19,
+     null,
+     null,
+     22,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "home-decor-best-rug-mat",
+    "text": "거실 러그 예쁜 브랜드 추천해 줘",
+    "volume": 7,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 55,
+    "brands": [
+     [
+      "리튼",
+      "리튼",
+      10,
+      24
+     ],
+     [
+      "노미아",
+      "노미아",
+      9,
+      24
+     ],
+     [
+      "이씨라메종",
+      "이씨라메종",
+      9,
+      24
+     ],
+     [
+      "더프리그",
+      "더프리그",
+      7,
+      24
+     ],
+     [
+      "데이드리머",
+      "데이드리머",
+      6,
+      24
+     ],
+     [
+      "라익디스",
+      "라익디스",
+      6,
+      24
+     ],
+     [
+      "한일카페트",
+      "한일카페트",
+      6,
+      24
+     ],
+     [
+      "ferm-living",
+      "Ferm Living",
+      5,
+      24
+     ],
+     [
+      "아메리칸플로어",
+      "아메리칸플로어",
+      5,
+      24
+     ],
+     [
+      "헤이",
+      "헤이",
+      5,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "헤이",
+      5,
+      24,
+      0
+     ],
+     [
+      "이케아",
+      4,
+      24,
+      0
+     ],
+     [
+      "딥티크",
+      0,
+      24,
+      0
+     ],
+     [
+      "뚜누-tounou",
+      0,
+      24,
+      0
+     ],
+     [
+      "ilkwang-lighting",
+      0,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      0,
+      24,
+      0
+     ],
+     [
+      "ferm-living",
+      5,
+      24,
+      0
+     ],
+     [
+      "조말론",
+      0,
+      24,
+      0
+     ],
+     [
+      "양키캔들",
+      0,
+      24,
+      0
+     ],
+     [
+      "크로우캐년",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     14,
+     15,
+     23,
+     null,
+     39,
+     27,
+     null,
+     7,
+     35,
+     1
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "home-decor-best-curtain",
+    "text": "암막 커튼 추천해 줘",
+    "volume": 0,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 75,
+    "brands": [
+     [
+      "코멧-홈-단열-아일렛-암막-커튼",
+      "코멧 홈 단열 아일렛 암막 커튼",
+      9,
+      24
+     ],
+     [
+      "fasen-3중직-암막커튼",
+      "FASEN 3중직 암막커튼",
+      4,
+      24
+     ],
+     [
+      "라멜리-초강력-무타공-암막커튼",
+      "라멜리 초강력 무타공 암막커튼",
+      4,
+      24
+     ],
+     [
+      "사라하우스-99-99-빛차단-암막커튼",
+      "사라하우스 99.99% 빛차단 암막커튼",
+      4,
+      24
+     ],
+     [
+      "기브앤고-99-99-빛차단-벨크로-암막커튼",
+      "기브앤고 99.99% 빛차단 벨크로 암막커튼",
+      3,
+      24
+     ],
+     [
+      "생활백서-암막커튼-올인원-세트",
+      "생활백서 암막커튼 올인원 세트",
+      3,
+      24
+     ],
+     [
+      "ikea-bengta",
+      "IKEA BENGTA",
+      2,
+      24
+     ],
+     [
+      "ikea-majgull",
+      "IKEA MAJGULL",
+      2,
+      24
+     ],
+     [
+      "데코지오-쉐도우-100-거실-암막커튼-쿨그레이-260x160-아일렛",
+      "데코지오 쉐도우 100% 거실 암막커튼 쿨그레이 260x160 아일렛",
+      2,
+      24
+     ],
+     [
+      "리보아-커튼-브랜드",
+      "리보아 (커튼 브랜드)",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "헤이",
+      0,
+      24,
+      0
+     ],
+     [
+      "이케아",
+      0,
+      24,
+      3
+     ],
+     [
+      "딥티크",
+      0,
+      24,
+      0
+     ],
+     [
+      "뚜누-tounou",
+      0,
+      24,
+      0
+     ],
+     [
+      "ilkwang-lighting",
+      0,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      0,
+      24,
+      0
+     ],
+     [
+      "ferm-living",
+      0,
+      24,
+      0
+     ],
+     [
+      "조말론",
+      0,
+      24,
+      0
+     ],
+     [
+      "양키캔들",
+      0,
+      24,
+      0
+     ],
+     [
+      "크로우캐년",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     16,
+     46,
+     null,
+     47,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 14,
+  "top5_rate": 0.11875,
+  "top5_share": 0.24516129032258063,
+  "last": {
+   "rank": 50,
+   "mentions": 4,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "헤이",
+     "헤이",
+     1,
+     1
+    ],
+    [
+     "이케아",
+     "이케아",
+     2,
+     2
+    ],
+    [
+     "딥티크",
+     "딥티크",
+     3,
+     3
+    ],
+    [
+     "뚜누-tounou",
+     "뚜누 (TOUNOU)",
+     4,
+     4
+    ],
+    [
+     "ilkwang-lighting",
+     "Ilkwang Lighting",
+     5,
+     7
+    ],
+    [
+     "무인양품",
+     "무인양품",
+     6,
+     5
+    ],
+    [
+     "ferm-living",
+     "Ferm Living",
+     7,
+     6
+    ],
+    [
+     "조말론",
+     "조말론",
+     8,
+     8
+    ],
+    [
+     "양키캔들",
+     "양키캔들",
+     9,
+     11
+    ],
+    [
+     "크로우캐년",
+     "크로우캐년",
+     10,
+     12
+    ]
+   ],
+   "out": [
+    [
+     "oimoo",
+     "Oimoo",
+     11,
+     9
+    ],
+    [
+     "리튼",
+     "리튼",
+     14,
+     10
+    ]
+   ]
+  }
+ },
+ "products-home-lighting": {
+  "name": "조명",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368088,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "필립스-휴",
+    "name": "필립스 휴",
+    "rank": 1,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "이케아",
+    "name": "이케아",
+    "rank": 2,
+    "mentions": 22,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      5,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "루이스폴센",
+    "name": "루이스폴센",
+    "rank": 3,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      6,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "아르테미데",
+    "name": "아르테미데",
+    "rank": 4,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "루메나-무드등-space-s",
+    "name": "루메나 무드등 SPACE S",
+    "rank": 5,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      5,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "flos-lighting-brand-2",
+    "name": "Flos",
+    "rank": 6,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "스피아노",
+    "name": "스피아노",
+    "rank": 7,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "마켓비",
+    "name": "마켓비",
+    "rank": 8,
+    "mentions": 13,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "louis-poulsen-ph-5-펜던트-조명",
+    "name": "Louis Poulsen PH 5 펜던트 조명",
+    "rank": 9,
+    "mentions": 9,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "장수램프-led-t5-간접조명",
+    "name": "장수램프 LED T5 간접조명",
+    "rank": 10,
+    "mentions": 8,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    31,
+    48
+   ],
+   [
+    "shopping",
+    20,
+    48
+   ],
+   [
+    "portal",
+    15,
+    48
+   ],
+   [
+    "social",
+    13,
+    48
+   ],
+   [
+    "media",
+    11,
+    48
+   ],
+   [
+    "community",
+    2,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "home-lighting-best-mood-light",
+    "text": "침실 무드등 괜찮은 거 추천해 줘",
+    "volume": 226,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 87,
+    "brands": [
+     [
+      "yopence-물결-무선-무드등",
+      "YOPENCE 물결 무선 무드등",
+      6,
+      24
+     ],
+     [
+      "루메나-무드등-space-s",
+      "루메나 무드등 SPACE S",
+      5,
+      24
+     ],
+     [
+      "the-mood-시력보호-스탠드",
+      "THE MOOD 시력보호 스탠드",
+      4,
+      24
+     ],
+     [
+      "아이리버-우주",
+      "아이리버 우주",
+      4,
+      24
+     ],
+     [
+      "hejhome-smart-mood-light",
+      "Hejhome Smart Mood Light",
+      3,
+      24
+     ],
+     [
+      "말랑하니-뒤집는-수유등",
+      "말랑하니 뒤집는 수유등",
+      3,
+      24
+     ],
+     [
+      "말랑하니-뒤집으면-꺼지는-수유등-우드-주광색-2",
+      "말랑하니 뒤집으면 꺼지는 수유등 (우드, 주광색)",
+      3,
+      24
+     ],
+     [
+      "브렐로-미니",
+      "브렐로 미니",
+      3,
+      24
+     ],
+     [
+      "젠스테-무선-터치-usb-무드등-웜옐로우",
+      "젠스테 무선 터치 USB 무드등 (웜옐로우)",
+      3,
+      24
+     ],
+     [
+      "anystar-실리콘-오리-무드등",
+      "Anystar 실리콘 오리 무드등",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "필립스-휴",
+      1,
+      24,
+      0
+     ],
+     [
+      "이케아",
+      0,
+      24,
+      8
+     ],
+     [
+      "루이스폴센",
+      0,
+      24,
+      0
+     ],
+     [
+      "아르테미데",
+      0,
+      24,
+      0
+     ],
+     [
+      "루메나-무드등-space-s",
+      5,
+      24,
+      2
+     ],
+     [
+      "flos-lighting-brand-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "스피아노",
+      0,
+      24,
+      0
+     ],
+     [
+      "마켓비",
+      1,
+      24,
+      1
+     ],
+     [
+      "louis-poulsen-ph-5-펜던트-조명",
+      0,
+      24,
+      0
+     ],
+     [
+      "장수램프-led-t5-간접조명",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     12,
+     5,
+     34,
+     null,
+     26,
+     null,
+     null,
+     37,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "home-lighting-best-dining-light",
+    "text": "식탁 펜던트 조명 추천해 줘",
+    "volume": 114,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 84,
+    "brands": [
+     [
+      "louis-poulsen-ph-5-펜던트-조명",
+      "Louis Poulsen PH 5 펜던트 조명",
+      9,
+      24
+     ],
+     [
+      "필립스-모헤어-펜던트-조명",
+      "필립스 모헤어 펜던트 조명",
+      3,
+      24
+     ],
+     [
+      "harona-펜던트등",
+      "HARONA 펜던트등",
+      2,
+      24
+     ],
+     [
+      "ikea-빈드카스트-vindkast",
+      "IKEA 빈드카스트(VINDKAST)",
+      2,
+      24
+     ],
+     [
+      "ikea-회그빈드-3등",
+      "IKEA 회그빈드 3등",
+      2,
+      24
+     ],
+     [
+      "paperstar-펜던트등",
+      "PAPERSTAR 펜던트등",
+      2,
+      24
+     ],
+     [
+      "누노즈-스탠다드-페이퍼-한지-조명",
+      "누노즈 스탠다드 페이퍼 한지 조명",
+      2,
+      24
+     ],
+     [
+      "루이스폴센",
+      "루이스폴센",
+      2,
+      24
+     ],
+     [
+      "베르판-vp-글로브",
+      "베르판 VP 글로브",
+      2,
+      24
+     ],
+     [
+      "소서-버블램프-한지-조명",
+      "소서 버블램프 한지 조명",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "필립스-휴",
+      0,
+      24,
+      5
+     ],
+     [
+      "이케아",
+      0,
+      24,
+      9
+     ],
+     [
+      "루이스폴센",
+      2,
+      24,
+      2
+     ],
+     [
+      "아르테미데",
+      0,
+      24,
+      0
+     ],
+     [
+      "루메나-무드등-space-s",
+      0,
+      24,
+      0
+     ],
+     [
+      "flos-lighting-brand-2",
+      1,
+      24,
+      1
+     ],
+     [
+      "스피아노",
+      0,
+      24,
+      0
+     ],
+     [
+      "마켓비",
+      0,
+      24,
+      0
+     ],
+     [
+      "louis-poulsen-ph-5-펜던트-조명",
+      9,
+      24,
+      2
+     ],
+     [
+      "장수램프-led-t5-간접조명",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     9,
+     30,
+     null,
+     40,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "home-lighting-transactional-indirect-lighting",
+    "text": "가성비 좋은 T5 LED 간접조명 뭐 있어?",
+    "volume": 38,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 60,
+    "brands": [
+     [
+      "장수램프-led-t5-간접조명",
+      "장수램프 LED T5 간접조명",
+      8,
+      24
+     ],
+     [
+      "진성전자-하이큐-hi-q-led-t5",
+      "진성전자 (하이큐 Hi-Q LED T5)",
+      7,
+      24
+     ],
+     [
+      "더쎈-led-t5-간접조명",
+      "더쎈 LED T5 간접조명",
+      6,
+      24
+     ],
+     [
+      "남영전구-led-t5",
+      "남영전구 LED T5",
+      5,
+      24
+     ],
+     [
+      "진성전자-led-t5-조명-간접조명",
+      "진성전자 LED T5 조명 간접조명",
+      5,
+      24
+     ],
+     [
+      "동성조명-더쎈-thessen-t5-간접조명",
+      "동성조명 '더쎈(TheSSen)' T5 간접조명",
+      4,
+      24
+     ],
+     [
+      "동양조명-led-t5-간접조명-20w",
+      "동양조명 LED T5 간접조명 20W",
+      4,
+      24
+     ],
+     [
+      "장수램프-t5-led-간접조명",
+      "장수램프 T5 LED 간접조명",
+      4,
+      24
+     ],
+     [
+      "더쎈-t5",
+      "더쎈 T5",
+      3,
+      24
+     ],
+     [
+      "장수램프",
+      "장수램프",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "필립스-휴",
+      0,
+      24,
+      4
+     ],
+     [
+      "이케아",
+      0,
+      24,
+      0
+     ],
+     [
+      "루이스폴센",
+      0,
+      24,
+      0
+     ],
+     [
+      "아르테미데",
+      0,
+      24,
+      0
+     ],
+     [
+      "루메나-무드등-space-s",
+      0,
+      24,
+      0
+     ],
+     [
+      "flos-lighting-brand-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "스피아노",
+      0,
+      24,
+      0
+     ],
+     [
+      "마켓비",
+      0,
+      24,
+      0
+     ],
+     [
+      "louis-poulsen-ph-5-펜던트-조명",
+      0,
+      24,
+      0
+     ],
+     [
+      "장수램프-led-t5-간접조명",
+      8,
+      24,
+      7
+     ]
+    ],
+    "place": [
+     10,
+     15,
+     11,
+     25,
+     20,
+     null,
+     28,
+     35,
+     null,
+     50
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 11,
+  "top5_rate": 0.09479166666666666,
+  "top5_share": 0.2861635220125786,
+  "last": {
+   "rank": 50,
+   "mentions": 3,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "필립스-휴",
+     "필립스 휴",
+     1,
+     1
+    ],
+    [
+     "이케아",
+     "이케아",
+     2,
+     2
+    ],
+    [
+     "루이스폴센",
+     "루이스폴센",
+     3,
+     3
+    ],
+    [
+     "아르테미데",
+     "아르테미데",
+     4,
+     4
+    ],
+    [
+     "루메나-무드등-space-s",
+     "루메나 무드등 SPACE S",
+     5,
+     8
+    ],
+    [
+     "flos-lighting-brand-2",
+     "Flos",
+     6,
+     9
+    ],
+    [
+     "스피아노",
+     "스피아노",
+     7,
+     5
+    ],
+    [
+     "마켓비",
+     "마켓비",
+     8,
+     7
+    ],
+    [
+     "louis-poulsen-ph-5-펜던트-조명",
+     "Louis Poulsen PH 5 펜던트 조명",
+     9,
+     11
+    ],
+    [
+     "장수램프-led-t5-간접조명",
+     "장수램프 LED T5 간접조명",
+     10,
+     10
+    ]
+   ],
+   "out": [
+    [
+     "더쎈-led-t5-간접조명",
+     "더쎈 LED T5 간접조명",
+     11,
+     6
+    ]
+   ]
+  }
+ },
+ "products-beauty-fragrance": {
+  "name": "향수",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368091,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "byredo-blanche",
+    "name": "Byredo Blanche",
+    "rank": 1,
+    "mentions": 37,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      10,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      9,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      11,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "조-말론-jo-malone-wood-sage-sea-salt",
+    "name": "조 말론 (Jo Malone) Wood Sage & Sea Salt",
+    "rank": 2,
+    "mentions": 30,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      7,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      7,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "메종-마르지엘라-레플리카-레이지-선데이-모닝",
+    "name": "메종 마르지엘라 - 레플리카 레이지 선데이 모닝",
+    "rank": 3,
+    "mentions": 27,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      10,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "bleu-de-chanel",
+    "name": "Bleu de Chanel",
+    "rank": 4,
+    "mentions": 22,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      7,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "tom-ford-tobacco-vanille-2",
+    "name": "Tom Ford Tobacco Vanille",
+    "rank": 5,
+    "mentions": 16,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "디올-소바주-엘릭시르",
+    "name": "디올 소바주 엘릭시르",
+    "rank": 6,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "maison-margiela-by-the-fireplace",
+    "name": "Maison Margiela - By the Fireplace",
+    "rank": 7,
+    "mentions": 13,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "le-labo-santal-33-2",
+    "name": "Le Labo Santal 33",
+    "rank": 8,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      5,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      6,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "baccarat-rouge-540-2",
+    "name": "Baccarat Rouge 540",
+    "rank": 9,
+    "mentions": 15,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "클린-웜-코튼",
+    "name": "클린 - 웜 코튼",
+    "rank": 10,
+    "mentions": 15,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      6,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    38,
+    48
+   ],
+   [
+    "portal",
+    18,
+    48
+   ],
+   [
+    "shopping",
+    15,
+    48
+   ],
+   [
+    "social",
+    11,
+    48
+   ],
+   [
+    "community",
+    9,
+    48
+   ],
+   [
+    "media",
+    9,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "beauty-fragrance-best-solid-perfume",
+    "text": "휴대하기 좋은 고체 향수 추천해 줘",
+    "volume": 71,
+    "week": "2026-12-20",
+    "from": "2026-11-29",
+    "found": 83,
+    "brands": [
+     [
+      "러쉬-솔리드-퍼퓸",
+      "러쉬 솔리드 퍼퓸",
+      9,
+      26
+     ],
+     [
+      "탬버린즈-퍼퓸-밤",
+      "탬버린즈 퍼퓸 밤",
+      8,
+      26
+     ],
+     [
+      "러쉬-팬지-솔리드-퍼퓸",
+      "러쉬 팬지 솔리드 퍼퓸",
+      7,
+      26
+     ],
+     [
+      "스멜럽-고체향수-프라이빗검",
+      "스멜럽 고체향수 프라이빗검",
+      5,
+      26
+     ],
+     [
+      "탬버린즈-카모",
+      "탬버린즈 카모",
+      5,
+      26
+     ],
+     [
+      "glossier-you-solid-2",
+      "Glossier You Solid",
+      4,
+      26
+     ],
+     [
+      "데일리콤마-솔리드-스틱",
+      "데일리콤마 솔리드 스틱",
+      4,
+      26
+     ],
+     [
+      "딥티크-솔리드-퍼퓸",
+      "딥티크 솔리드 퍼퓸",
+      4,
+      26
+     ],
+     [
+      "러쉬-더티-고체-향수",
+      "러쉬 더티 고체 향수",
+      4,
+      26
+     ],
+     [
+      "어뮤즈-24-7",
+      "어뮤즈 24/7",
+      4,
+      26
+     ]
+    ],
+    "top": [
+     [
+      "byredo-blanche",
+      0,
+      26,
+      0
+     ],
+     [
+      "조-말론-jo-malone-wood-sage-sea-salt",
+      0,
+      26,
+      0
+     ],
+     [
+      "메종-마르지엘라-레플리카-레이지-선데이-모닝",
+      0,
+      26,
+      0
+     ],
+     [
+      "bleu-de-chanel",
+      0,
+      26,
+      0
+     ],
+     [
+      "tom-ford-tobacco-vanille-2",
+      0,
+      26,
+      0
+     ],
+     [
+      "디올-소바주-엘릭시르",
+      0,
+      26,
+      2
+     ],
+     [
+      "maison-margiela-by-the-fireplace",
+      0,
+      26,
+      0
+     ],
+     [
+      "le-labo-santal-33-2",
+      1,
+      26,
+      1
+     ],
+     [
+      "baccarat-rouge-540-2",
+      0,
+      26,
+      0
+     ],
+     [
+      "클린-웜-코튼",
+      0,
+      26,
+      0
+     ]
+    ],
+    "place": [
+     22,
+     13,
+     null,
+     37,
+     null,
+     null,
+     null,
+     null,
+     null,
+     47
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "beauty-fragrance-best-seasonal-fragrance",
+    "text": "여름에 뿌리기 좋은 시원한 향수 추천해 줘",
+    "volume": 17,
+    "week": "2026-12-20",
+    "from": "2026-11-29",
+    "found": 88,
+    "brands": [
+     [
+      "조-말론-우드-세이지-씨-솔트",
+      "조 말론 우드 세이지 & 씨 솔트",
+      9,
+      26
+     ],
+     [
+      "돌체앤가바나-라이트-블루",
+      "돌체앤가바나 라이트 블루",
+      8,
+      26
+     ],
+     [
+      "이솝-테싯",
+      "이솝 - 테싯",
+      7,
+      26
+     ],
+     [
+      "조-말론-jo-malone-wood-sage-sea-salt",
+      "조 말론 (Jo Malone) Wood Sage & Sea Salt",
+      7,
+      26
+     ],
+     [
+      "byredo-blanche",
+      "Byredo Blanche",
+      6,
+      26
+     ],
+     [
+      "에르메스-운-자르댕-수르-누일",
+      "에르메스 – 운 자르댕 수르 누일",
+      6,
+      26
+     ],
+     [
+      "르라보-베르가못-22",
+      "르라보 베르가못 22",
+      5,
+      26
+     ],
+     [
+      "조-말론-런던-라임-바질-앤-만다린",
+      "조 말론 런던 - 라임 바질 앤 만다린",
+      5,
+      26
+     ],
+     [
+      "조말론-라임-바질-앤-맨다린",
+      "조말론 – 라임 바질 앤 맨다린",
+      5,
+      26
+     ],
+     [
+      "chanel-chance-eau-tendre",
+      "Chanel Chance Eau Tendre",
+      4,
+      26
+     ]
+    ],
+    "top": [
+     [
+      "byredo-blanche",
+      6,
+      26,
+      2
+     ],
+     [
+      "조-말론-jo-malone-wood-sage-sea-salt",
+      7,
+      26,
+      3
+     ],
+     [
+      "메종-마르지엘라-레플리카-레이지-선데이-모닝",
+      4,
+      26,
+      4
+     ],
+     [
+      "bleu-de-chanel",
+      1,
+      26,
+      6
+     ],
+     [
+      "tom-ford-tobacco-vanille-2",
+      0,
+      26,
+      0
+     ],
+     [
+      "디올-소바주-엘릭시르",
+      0,
+      26,
+      3
+     ],
+     [
+      "maison-margiela-by-the-fireplace",
+      0,
+      26,
+      1
+     ],
+     [
+      "le-labo-santal-33-2",
+      0,
+      26,
+      3
+     ],
+     [
+      "baccarat-rouge-540-2",
+      0,
+      26,
+      0
+     ],
+     [
+      "클린-웜-코튼",
+      0,
+      26,
+      0
+     ]
+    ],
+    "place": [
+     23,
+     43,
+     19,
+     2,
+     1,
+     32,
+     46,
+     33,
+     26,
+     39
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "beauty-fragrance-best-perfume-types",
+    "text": "향이 오래가는 향수 추천해 줘",
+    "volume": 9,
+    "week": "2026-12-20",
+    "from": "2026-11-29",
+    "found": 112,
+    "brands": [
+     [
+      "baccarat-rouge-540-2",
+      "Baccarat Rouge 540",
+      11,
+      26
+     ],
+     [
+      "디올-소바주-엘릭시르",
+      "디올 소바주 엘릭시르",
+      10,
+      26
+     ],
+     [
+      "코코-마드모아젤",
+      "코코 마드모아젤",
+      5,
+      26
+     ],
+     [
+      "딥티크-플레르-드-뽀",
+      "딥티크 플레르 드 뽀",
+      4,
+      26
+     ],
+     [
+      "메종-프란시스-커르켕-바카라-루즈-540-엑스트레",
+      "메종 프란시스 커르켕 바카라 루즈 540 엑스트레",
+      4,
+      26
+     ],
+     [
+      "톰포드-블랙-오키드",
+      "톰포드 블랙 오키드",
+      4,
+      26
+     ],
+     [
+      "bleu-de-chanel",
+      "Bleu de Chanel",
+      3,
+      26
+     ],
+     [
+      "le-labo-santal-33-2",
+      "Le Labo Santal 33",
+      3,
+      26
+     ],
+     [
+      "tom-ford-tobacco-vanille-2",
+      "Tom Ford Tobacco Vanille",
+      3,
+      26
+     ],
+     [
+      "yves-saint-laurent-libre-eau-de-parfum",
+      "Yves Saint Laurent Libre Eau de Parfum",
+      3,
+      26
+     ]
+    ],
+    "top": [
+     [
+      "byredo-blanche",
+      2,
+      26,
+      1
+     ],
+     [
+      "조-말론-jo-malone-wood-sage-sea-salt",
+      1,
+      26,
+      2
+     ],
+     [
+      "메종-마르지엘라-레플리카-레이지-선데이-모닝",
+      0,
+      26,
+      2
+     ],
+     [
+      "bleu-de-chanel",
+      3,
+      26,
+      4
+     ],
+     [
+      "tom-ford-tobacco-vanille-2",
+      3,
+      26,
+      0
+     ],
+     [
+      "디올-소바주-엘릭시르",
+      10,
+      26,
+      5
+     ],
+     [
+      "maison-margiela-by-the-fireplace",
+      1,
+      26,
+      0
+     ],
+     [
+      "le-labo-santal-33-2",
+      3,
+      26,
+      6
+     ],
+     [
+      "baccarat-rouge-540-2",
+      11,
+      26,
+      0
+     ],
+     [
+      "클린-웜-코튼",
+      0,
+      26,
+      0
+     ]
+    ],
+    "place": [
+     9,
+     6,
+     49,
+     16,
+     null,
+     null,
+     4,
+     8,
+     5,
+     null
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 12,
+  "top5_rate": 0.1375,
+  "top5_share": 0.2613861386138614,
+  "last": {
+   "rank": 50,
+   "mentions": 4,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "byredo-blanche",
+     "Byredo Blanche",
+     1,
+     1
+    ],
+    [
+     "조-말론-jo-malone-wood-sage-sea-salt",
+     "조 말론 (Jo Malone) Wood Sage & Sea Salt",
+     2,
+     2
+    ],
+    [
+     "메종-마르지엘라-레플리카-레이지-선데이-모닝",
+     "메종 마르지엘라 - 레플리카 레이지 선데이 모닝",
+     3,
+     4
+    ],
+    [
+     "bleu-de-chanel",
+     "Bleu de Chanel",
+     4,
+     3
+    ],
+    [
+     "tom-ford-tobacco-vanille-2",
+     "Tom Ford Tobacco Vanille",
+     5,
+     5
+    ],
+    [
+     "디올-소바주-엘릭시르",
+     "디올 소바주 엘릭시르",
+     6,
+     11
+    ],
+    [
+     "maison-margiela-by-the-fireplace",
+     "Maison Margiela - By the Fireplace",
+     7,
+     7
+    ],
+    [
+     "le-labo-santal-33-2",
+     "Le Labo Santal 33",
+     8,
+     15
+    ],
+    [
+     "baccarat-rouge-540-2",
+     "Baccarat Rouge 540",
+     9,
+     9
+    ],
+    [
+     "클린-웜-코튼",
+     "클린 - 웜 코튼",
+     10,
+     6
+    ]
+   ],
+   "out": [
+    [
+     "sauvage",
+     "Sauvage",
+     12,
+     10
+    ],
+    [
+     "조-말론-우드-세이지-씨-솔트",
+     "조 말론 우드 세이지 & 씨 솔트",
+     23,
+     8
+    ]
+   ]
+  }
+ },
+ "products-beauty-bath": {
+  "name": "배스 및 바디케어",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368123,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "일리윤-세라마이드-아토-로션",
+    "name": "일리윤 세라마이드 아토 로션",
+    "rank": 1,
+    "mentions": 35,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      5,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      10,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      7,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "일리윤",
+    "name": "일리윤",
+    "rank": 2,
+    "mentions": 24,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "cetaphil-모이스춰라이징-로션",
+    "name": "Cetaphil 모이스춰라이징 로션",
+    "rank": 3,
+    "mentions": 22,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      6,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "더마비-데일리-모이스처-바디로션",
+    "name": "더마비 데일리 모이스처 바디로션",
+    "rank": 4,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      10,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "더마비-프레쉬-모이스처-바디로션",
+    "name": "더마비 프레쉬 모이스처 바디로션",
+    "rank": 5,
+    "mentions": 13,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "쿤달-퓨어-바디워시-베이비파우더향",
+    "name": "쿤달 퓨어 바디워시 베이비파우더향",
+    "rank": 6,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "이솝-레저렉션-아로마틱-핸드-밤",
+    "name": "이솝 레저렉션 아로마틱 핸드 밤",
+    "rank": 7,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "cetaphil-2",
+    "name": "Cetaphil",
+    "rank": 8,
+    "mentions": 18,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "더마비",
+    "name": "더마비",
+    "rank": 9,
+    "mentions": 15,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "일리윤-md-레드이치-케어오일",
+    "name": "일리윤 MD 레드이치 케어오일",
+    "rank": 10,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      0,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    29,
+    48
+   ],
+   [
+    "shopping",
+    24,
+    48
+   ],
+   [
+    "directory",
+    20,
+    48
+   ],
+   [
+    "portal",
+    17,
+    48
+   ],
+   [
+    "social",
+    13,
+    48
+   ],
+   [
+    "media",
+    8,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "beauty-bath-best-body-wash",
+    "text": "향이 오래 유지되는 바디워시 추천해 줘",
+    "volume": 76,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 97,
+    "brands": [
+     [
+      "쿤달-퓨어-바디워시-베이비파우더향",
+      "쿤달 퓨어 바디워시 베이비파우더향",
+      10,
+      24
+     ],
+     [
+      "아브카-24시간-퍼퓸-바디워시-파우더리-머스크",
+      "아브카 24시간 퍼퓸 바디워시 파우더리 머스크",
+      5,
+      24
+     ],
+     [
+      "나드-리프레쉬-퍼퓸드-바디워시-화이트머스크향",
+      "나드 리프레쉬 퍼퓸드 바디워시 화이트머스크향",
+      4,
+      24
+     ],
+     [
+      "러쉬-lush-더티-스프링워시",
+      "러쉬 (Lush) - 더티 스프링워시",
+      4,
+      24
+     ],
+     [
+      "럽센트-나이트블루밍",
+      "럽센트 나이트블루밍",
+      4,
+      24
+     ],
+     [
+      "밀크바오밥-바디워시-화이트머스크향",
+      "밀크바오밥 바디워시 화이트머스크향",
+      4,
+      24
+     ],
+     [
+      "윌라이프-히노키-사우나-릴렉싱-올인원-바디워시",
+      "윌라이프 히노키 사우나 릴렉싱 올인원 바디워시",
+      4,
+      24
+     ],
+     [
+      "템버린즈-샤워리바디워시-포그",
+      "템버린즈 샤워리바디워시 포그",
+      4,
+      24
+     ],
+     [
+      "나드-대용량-향좋은-올인원-바디워시-라벤더머스크",
+      "나드 대용량 향좋은 올인원 바디워시 라벤더머스크",
+      3,
+      24
+     ],
+     [
+      "도브-뷰티-너리싱-바디워시",
+      "도브 뷰티 너리싱 바디워시",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "일리윤-세라마이드-아토-로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "일리윤",
+      0,
+      24,
+      0
+     ],
+     [
+      "cetaphil-모이스춰라이징-로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비-데일리-모이스처-바디로션",
+      0,
+      24,
+      3
+     ],
+     [
+      "더마비-프레쉬-모이스처-바디로션",
+      0,
+      24,
+      3
+     ],
+     [
+      "쿤달-퓨어-바디워시-베이비파우더향",
+      10,
+      24,
+      4
+     ],
+     [
+      "이솝-레저렉션-아로마틱-핸드-밤",
+      0,
+      24,
+      0
+     ],
+     [
+      "cetaphil-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비",
+      0,
+      24,
+      3
+     ],
+     [
+      "일리윤-md-레드이치-케어오일",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     6,
+     24,
+     28,
+     null,
+     33,
+     36,
+     null,
+     40,
+     null,
+     22
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "beauty-bath-best-body-oil",
+    "text": "겨울에 쓰기 좋은 바디오일 추천해 줘",
+    "volume": 22,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 64,
+    "brands": [
+     [
+      "더마비-세라엠디-리페어-오일",
+      "더마비 세라엠디 리페어 오일",
+      12,
+      24
+     ],
+     [
+      "일리윤-md-레드이치-케어오일",
+      "일리윤 MD 레드이치 케어오일",
+      12,
+      24
+     ],
+     [
+      "아로마티카-서렌-바디오일",
+      "아로마티카 서렌 바디오일",
+      9,
+      24
+     ],
+     [
+      "더마비-데일리-모이스처-바디오일",
+      "더마비 데일리 모이스처 바디오일",
+      8,
+      24
+     ],
+     [
+      "존슨즈-베드타임-오일",
+      "존슨즈 베드타임 오일",
+      8,
+      24
+     ],
+     [
+      "클라랑스-토닉-바디-트리트먼트-오일",
+      "클라랑스 토닉 바디 트리트먼트 오일",
+      6,
+      24
+     ],
+     [
+      "존슨즈-베이비-오일",
+      "존슨즈 베이비 오일",
+      5,
+      24
+     ],
+     [
+      "눅스-윌-프로디쥬스-멀티-드라이-오일",
+      "눅스 윌 프로디쥬스 멀티 드라이 오일",
+      4,
+      24
+     ],
+     [
+      "뉴트로지나-더블기획-바디오일",
+      "뉴트로지나 더블기획 바디오일",
+      3,
+      24
+     ],
+     [
+      "뉴트로지나-마사지오일",
+      "뉴트로지나 마사지오일",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "일리윤-세라마이드-아토-로션",
+      0,
+      24,
+      1
+     ],
+     [
+      "일리윤",
+      0,
+      24,
+      1
+     ],
+     [
+      "cetaphil-모이스춰라이징-로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비-데일리-모이스처-바디로션",
+      0,
+      24,
+      5
+     ],
+     [
+      "더마비-프레쉬-모이스처-바디로션",
+      0,
+      24,
+      5
+     ],
+     [
+      "쿤달-퓨어-바디워시-베이비파우더향",
+      0,
+      24,
+      0
+     ],
+     [
+      "이솝-레저렉션-아로마틱-핸드-밤",
+      0,
+      24,
+      0
+     ],
+     [
+      "cetaphil-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비",
+      0,
+      24,
+      5
+     ],
+     [
+      "일리윤-md-레드이치-케어오일",
+      12,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     13,
+     10,
+     17,
+     34,
+     29,
+     48,
+     44,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "beauty-bath-best-body-scrub",
+    "text": "등드름에 좋은 바디스크럽 추천해 줘",
+    "volume": 12,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 40,
+    "brands": [
+     [
+      "트리헛-시어-슈가-스크럽",
+      "트리헛 시어 슈가 스크럽",
+      9,
+      24
+     ],
+     [
+      "플루-바디스크럽",
+      "플루 바디스크럽",
+      8,
+      24
+     ],
+     [
+      "트리셀-바디-스무디-스크럽-2-00",
+      "트리셀 바디 스무디 스크럽 2.00",
+      7,
+      24
+     ],
+     [
+      "디어도어-브레이크-바디-스크럽",
+      "디어도어 브레이크 바디 스크럽",
+      6,
+      24
+     ],
+     [
+      "메르필-ac-바디스크럽",
+      "메르필 AC+ 바디스크럽",
+      5,
+      24
+     ],
+     [
+      "일리윤-시카-아크네-클리어-바디워시",
+      "일리윤 시카 아크네 클리어 바디워시",
+      5,
+      24
+     ],
+     [
+      "르비르-4ha-고마쥐-스크럽-바디워시",
+      "르비르 4HA 고마쥐 스크럽 바디워시",
+      4,
+      24
+     ],
+     [
+      "메디큐브-레드-아크네-바디필링샷",
+      "메디큐브 레드 아크네 바디필링샷",
+      4,
+      24
+     ],
+     [
+      "메디핏-키위알로에-바디스크럽",
+      "메디핏 키위알로에 바디스크럽",
+      4,
+      24
+     ],
+     [
+      "올리브영",
+      "올리브영",
+      4,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "일리윤-세라마이드-아토-로션",
+      0,
+      24,
+      3
+     ],
+     [
+      "일리윤",
+      0,
+      24,
+      3
+     ],
+     [
+      "cetaphil-모이스춰라이징-로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비-데일리-모이스처-바디로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비-프레쉬-모이스처-바디로션",
+      0,
+      24,
+      0
+     ],
+     [
+      "쿤달-퓨어-바디워시-베이비파우더향",
+      0,
+      24,
+      0
+     ],
+     [
+      "이솝-레저렉션-아로마틱-핸드-밤",
+      0,
+      24,
+      0
+     ],
+     [
+      "cetaphil-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "더마비",
+      0,
+      24,
+      0
+     ],
+     [
+      "일리윤-md-레드이치-케어오일",
+      0,
+      24,
+      3
+     ]
+    ],
+    "place": [
+     20,
+     16,
+     23,
+     35,
+     null,
+     25,
+     41,
+     null,
+     null,
+     42
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 11,
+  "top5_rate": 0.11770833333333333,
+  "top5_share": 0.23395445134575568,
+  "last": {
+   "rank": 50,
+   "mentions": 6,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "일리윤-세라마이드-아토-로션",
+     "일리윤 세라마이드 아토 로션",
+     1,
+     1
+    ],
+    [
+     "일리윤",
+     "일리윤",
+     2,
+     2
+    ],
+    [
+     "cetaphil-모이스춰라이징-로션",
+     "Cetaphil 모이스춰라이징 로션",
+     3,
+     10
+    ],
+    [
+     "더마비-데일리-모이스처-바디로션",
+     "더마비 데일리 모이스처 바디로션",
+     4,
+     4
+    ],
+    [
+     "더마비-프레쉬-모이스처-바디로션",
+     "더마비 프레쉬 모이스처 바디로션",
+     5,
+     5
+    ],
+    [
+     "쿤달-퓨어-바디워시-베이비파우더향",
+     "쿤달 퓨어 바디워시 베이비파우더향",
+     6,
+     3
+    ],
+    [
+     "이솝-레저렉션-아로마틱-핸드-밤",
+     "이솝 레저렉션 아로마틱 핸드 밤",
+     7,
+     8
+    ],
+    [
+     "cetaphil-2",
+     "Cetaphil",
+     8,
+     7
+    ],
+    [
+     "더마비",
+     "더마비",
+     9,
+     9
+    ],
+    [
+     "일리윤-md-레드이치-케어오일",
+     "일리윤 MD 레드이치 케어오일",
+     10,
+     19
+    ]
+   ],
+   "out": [
+    [
+     "더마비-세라엠디-리페어-오일",
+     "더마비 세라엠디 리페어 오일",
+     13,
+     6
+    ]
+   ]
+  }
+ },
+ "products-food-snacks": {
+  "name": "스낵 및 과자",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368128,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "빈츠",
+    "name": "빈츠",
+    "rank": 1,
+    "mentions": 24,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "새우깡",
+    "name": "새우깡",
+    "rank": 2,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      7,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "orion-pocachip-original",
+    "name": "Orion Pocachip Original",
+    "rank": 3,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "포카칩",
+    "name": "포카칩",
+    "rank": 4,
+    "mentions": 16,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "프롬잇-프로틴칩",
+    "name": "프롬잇 프로틴칩",
+    "rank": 5,
+    "mentions": 15,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "초코하임",
+    "name": "초코하임",
+    "rank": 6,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "포테이토-크리스프",
+    "name": "포테이토 크리스프",
+    "rank": 7,
+    "mentions": 16,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      9,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "오리온-비쵸비-딸기맛",
+    "name": "오리온 비쵸비 딸기맛",
+    "rank": 8,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "닥터유-doctor-you-브랜드",
+    "name": "닥터유 (Doctor You) 브랜드",
+    "rank": 9,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "쿠크다스",
+    "name": "쿠크다스",
+    "rank": 10,
+    "mentions": 15,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    24,
+    48
+   ],
+   [
+    "portal",
+    16,
+    48
+   ],
+   [
+    "shopping",
+    14,
+    48
+   ],
+   [
+    "social",
+    12,
+    48
+   ],
+   [
+    "media",
+    10,
+    48
+   ],
+   [
+    "community",
+    7,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "food-snacks-best-diet-snack",
+    "text": "다이어트할 때 먹기 좋은 단백질 과자 추천해 줘",
+    "volume": 70,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 74,
+    "brands": [
+     [
+      "프롬잇-프로틴칩",
+      "프롬잇 프로틴칩",
+      15,
+      24
+     ],
+     [
+      "닥터유-단백질칩",
+      "닥터유 단백질칩",
+      8,
+      24
+     ],
+     [
+      "랩노쉬-프로틴-쿠키-프로틴-바",
+      "랩노쉬 프로틴 쿠키 / 프로틴 바",
+      6,
+      24
+     ],
+     [
+      "레디블룸-프로틴팝",
+      "레디블룸 프로틴팝",
+      5,
+      24
+     ],
+     [
+      "베노프-핑거팝",
+      "베노프 핑거팝",
+      5,
+      24
+     ],
+     [
+      "빙그레-인테이크-99칼로리칩",
+      "빙그레 인테이크 99칼로리칩",
+      5,
+      24
+     ],
+     [
+      "단슐랭-단백킹",
+      "단슐랭 단백킹",
+      4,
+      24
+     ],
+     [
+      "빼바-프로틴-바삭칩",
+      "빼바 프로틴 바삭칩",
+      4,
+      24
+     ],
+     [
+      "플라이밀-단백질바",
+      "플라이밀 단백질바",
+      4,
+      24
+     ],
+     [
+      "꼬랑지-프로틴-나쵸칩",
+      "꼬랑지 프로틴 나쵸칩",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "빈츠",
+      0,
+      24,
+      0
+     ],
+     [
+      "새우깡",
+      0,
+      24,
+      0
+     ],
+     [
+      "orion-pocachip-original",
+      0,
+      24,
+      2
+     ],
+     [
+      "포카칩",
+      0,
+      24,
+      0
+     ],
+     [
+      "프롬잇-프로틴칩",
+      15,
+      24,
+      1
+     ],
+     [
+      "초코하임",
+      0,
+      24,
+      0
+     ],
+     [
+      "포테이토-크리스프",
+      0,
+      24,
+      0
+     ],
+     [
+      "오리온-비쵸비-딸기맛",
+      0,
+      24,
+      2
+     ],
+     [
+      "닥터유-doctor-you-브랜드",
+      0,
+      24,
+      3
+     ],
+     [
+      "쿠크다스",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     5,
+     16,
+     42,
+     41,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "food-snacks-best-office-snack",
+    "text": "사무실 간식으로 인기 있는 과자 추천해 줘",
+    "volume": 28,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 111,
+    "brands": [
+     [
+      "빈츠",
+      "빈츠",
+      22,
+      24
+     ],
+     [
+      "마가렛트",
+      "마가렛트",
+      15,
+      24
+     ],
+     [
+      "쿠크다스",
+      "쿠크다스",
+      15,
+      24
+     ],
+     [
+      "초코하임",
+      "초코하임",
+      14,
+      24
+     ],
+     [
+      "칙촉",
+      "칙촉",
+      11,
+      24
+     ],
+     [
+      "오예스",
+      "오예스",
+      8,
+      24
+     ],
+     [
+      "자가비",
+      "자가비",
+      8,
+      24
+     ],
+     [
+      "해태-에이스",
+      "해태 에이스",
+      8,
+      24
+     ],
+     [
+      "몽쉘",
+      "몽쉘",
+      7,
+      24
+     ],
+     [
+      "예감",
+      "예감",
+      6,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "빈츠",
+      22,
+      24,
+      1
+     ],
+     [
+      "새우깡",
+      3,
+      24,
+      0
+     ],
+     [
+      "orion-pocachip-original",
+      0,
+      24,
+      1
+     ],
+     [
+      "포카칩",
+      3,
+      24,
+      0
+     ],
+     [
+      "프롬잇-프로틴칩",
+      0,
+      24,
+      0
+     ],
+     [
+      "초코하임",
+      14,
+      24,
+      1
+     ],
+     [
+      "포테이토-크리스프",
+      4,
+      24,
+      1
+     ],
+     [
+      "오리온-비쵸비-딸기맛",
+      0,
+      24,
+      1
+     ],
+     [
+      "닥터유-doctor-you-브랜드",
+      3,
+      24,
+      2
+     ],
+     [
+      "쿠크다스",
+      15,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     1,
+     11,
+     10,
+     6,
+     30,
+     17,
+     45,
+     32,
+     28,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "food-snacks-best-beer-snack",
+    "text": "맥주 안주로 먹기 좋은 과자 추천해 줘",
+    "volume": 5,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 91,
+    "brands": [
+     [
+      "새우깡",
+      "새우깡",
+      13,
+      24
+     ],
+     [
+      "먹태깡",
+      "먹태깡",
+      11,
+      24
+     ],
+     [
+      "오징어땅콩",
+      "오징어땅콩",
+      10,
+      24
+     ],
+     [
+      "허니버터칩",
+      "허니버터칩",
+      7,
+      24
+     ],
+     [
+      "포카칩",
+      "포카칩",
+      6,
+      24
+     ],
+     [
+      "해태-허니버터칩-청양트러플",
+      "해태 허니버터칩 청양트러플",
+      6,
+      24
+     ],
+     [
+      "꼬깔콘-쌈장-삼겹살-맛",
+      "꼬깔콘 쌈장 삼겹살 맛",
+      5,
+      24
+     ],
+     [
+      "농심-육포깡",
+      "농심 육포깡",
+      5,
+      24
+     ],
+     [
+      "포테토칩-교촌간장치킨맛",
+      "포테토칩 교촌간장치킨맛",
+      5,
+      24
+     ],
+     [
+      "orion-pocachip-original",
+      "Orion Pocachip Original",
+      4,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "빈츠",
+      2,
+      24,
+      0
+     ],
+     [
+      "새우깡",
+      13,
+      24,
+      1
+     ],
+     [
+      "orion-pocachip-original",
+      4,
+      24,
+      4
+     ],
+     [
+      "포카칩",
+      6,
+      24,
+      1
+     ],
+     [
+      "프롬잇-프로틴칩",
+      0,
+      24,
+      0
+     ],
+     [
+      "초코하임",
+      0,
+      24,
+      0
+     ],
+     [
+      "포테이토-크리스프",
+      0,
+      24,
+      2
+     ],
+     [
+      "오리온-비쵸비-딸기맛",
+      0,
+      24,
+      5
+     ],
+     [
+      "닥터유-doctor-you-브랜드",
+      0,
+      24,
+      0
+     ],
+     [
+      "쿠크다스",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     2,
+     14,
+     20,
+     12,
+     4,
+     13,
+     27,
+     21,
+     33,
+     3
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 14,
+  "top5_rate": 0.09166666666666666,
+  "top5_share": 0.1981981981981982,
+  "last": {
+   "rank": 50,
+   "mentions": 6,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "빈츠",
+     "빈츠",
+     1,
+     1
+    ],
+    [
+     "새우깡",
+     "새우깡",
+     2,
+     2
+    ],
+    [
+     "orion-pocachip-original",
+     "Orion Pocachip Original",
+     3,
+     4
+    ],
+    [
+     "포카칩",
+     "포카칩",
+     4,
+     3
+    ],
+    [
+     "프롬잇-프로틴칩",
+     "프롬잇 프로틴칩",
+     5,
+     5
+    ],
+    [
+     "초코하임",
+     "초코하임",
+     6,
+     6
+    ],
+    [
+     "포테이토-크리스프",
+     "포테이토 크리스프",
+     7,
+     9
+    ],
+    [
+     "오리온-비쵸비-딸기맛",
+     "오리온 비쵸비 딸기맛",
+     8,
+     13
+    ],
+    [
+     "닥터유-doctor-you-브랜드",
+     "닥터유 (Doctor You) 브랜드",
+     9,
+     17
+    ],
+    [
+     "쿠크다스",
+     "쿠크다스",
+     10,
+     8
+    ]
+   ],
+   "out": [
+    [
+     "허니버터칩",
+     "허니버터칩",
+     12,
+     7
+    ],
+    [
+     "오징어땅콩",
+     "오징어땅콩",
+     20,
+     10
+    ]
+   ]
+  }
+ },
+ "products-fashion-bags": {
+  "name": "핸드백 및 지갑",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368185,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "루이-비통",
+    "name": "루이 비통",
+    "rank": 1,
+    "mentions": 33,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      9,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "셀린느",
+    "name": "셀린느",
+    "rank": 2,
+    "mentions": 44,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      7,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      9,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      15,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      5,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "프라다",
+    "name": "프라다",
+    "rank": 3,
+    "mentions": 39,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      5,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      9,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      7,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      6,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "잔스포츠",
+    "name": "잔스포츠",
+    "rank": 4,
+    "mentions": 22,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "chanel-2",
+    "name": "Chanel",
+    "rank": 5,
+    "mentions": 23,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "캉골",
+    "name": "캉골",
+    "rank": 6,
+    "mentions": 22,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "생로랑",
+    "name": "생로랑",
+    "rank": 7,
+    "mentions": 29,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      5,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      8,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "l-l-bean",
+    "name": "L.L.Bean",
+    "rank": 8,
+    "mentions": 14,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      4,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "노스페이스",
+    "name": "노스페이스",
+    "rank": 9,
+    "mentions": 19,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      4,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "coach",
+    "name": "Coach",
+    "rank": 10,
+    "mentions": 23,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      7,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      6,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    33,
+    48
+   ],
+   [
+    "shopping",
+    18,
+    48
+   ],
+   [
+    "portal",
+    17,
+    48
+   ],
+   [
+    "social",
+    11,
+    48
+   ],
+   [
+    "community",
+    9,
+    48
+   ],
+   [
+    "media",
+    6,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "fashion-bags-best-cross-bags",
+    "text": "여행용 미니 크로스백 추천해 줘",
+    "volume": 149,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 104,
+    "brands": [
+     [
+      "야키-오리지널-미니-크로스백",
+      "야키 오리지널 미니 크로스백",
+      8,
+      24
+     ],
+     [
+      "르마스크-동행-미니크로스백-002",
+      "르마스크 동행 미니크로스백 #002",
+      7,
+      24
+     ],
+     [
+      "보르-찾았다-간편한-여행용-크로스백-미니-tb06",
+      "보르 찾았다 간편한 여행용 크로스백 - 미니 TB06",
+      3,
+      24
+     ],
+     [
+      "생로랑-루-카메라백",
+      "생로랑 루 카메라백",
+      3,
+      24
+     ],
+     [
+      "cos",
+      "COS",
+      2,
+      24
+     ],
+     [
+      "mddas-타코백-플러스-미니크로스",
+      "mddas 타코백 플러스 미니크로스",
+      2,
+      24
+     ],
+     [
+      "뉴발란스",
+      "뉴발란스",
+      2,
+      24
+     ],
+     [
+      "닥스-gram-그램-미니-크로스백",
+      "닥스 GRAM(그램) 미니 크로스백",
+      2,
+      24
+     ],
+     [
+      "담앤드솜-8포켓-슬링백",
+      "담앤드솜 8포켓 슬링백",
+      2,
+      24
+     ],
+     [
+      "디스커버리",
+      "디스커버리",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "루이-비통",
+      0,
+      24,
+      1
+     ],
+     [
+      "셀린느",
+      0,
+      24,
+      0
+     ],
+     [
+      "프라다",
+      0,
+      24,
+      2
+     ],
+     [
+      "잔스포츠",
+      0,
+      24,
+      0
+     ],
+     [
+      "chanel-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "캉골",
+      0,
+      24,
+      1
+     ],
+     [
+      "생로랑",
+      0,
+      24,
+      1
+     ],
+     [
+      "l-l-bean",
+      0,
+      24,
+      0
+     ],
+     [
+      "노스페이스",
+      0,
+      24,
+      2
+     ],
+     [
+      "coach",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     28,
+     21,
+     null,
+     null,
+     19,
+     null,
+     null,
+     null,
+     null,
+     38
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "fashion-bags-best-card-wallets",
+    "text": "여성 카드지갑 브랜드 추천해 줘",
+    "volume": 13,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 62,
+    "brands": [
+     [
+      "셀린느",
+      "셀린느",
+      15,
+      24
+     ],
+     [
+      "chanel-2",
+      "Chanel",
+      14,
+      24
+     ],
+     [
+      "dior",
+      "Dior",
+      13,
+      24
+     ],
+     [
+      "프라다",
+      "프라다",
+      12,
+      24
+     ],
+     [
+      "생로랑",
+      "생로랑",
+      11,
+      24
+     ],
+     [
+      "coach",
+      "Coach",
+      8,
+      24
+     ],
+     [
+      "루이-비통",
+      "루이 비통",
+      8,
+      24
+     ],
+     [
+      "미우미우",
+      "미우미우",
+      8,
+      24
+     ],
+     [
+      "보테가-베네타-bottega-veneta",
+      "보테가 베네타 (Bottega Veneta)",
+      7,
+      24
+     ],
+     [
+      "gucci-2",
+      "Gucci",
+      6,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "루이-비통",
+      8,
+      24,
+      1
+     ],
+     [
+      "셀린느",
+      15,
+      24,
+      0
+     ],
+     [
+      "프라다",
+      12,
+      24,
+      0
+     ],
+     [
+      "잔스포츠",
+      0,
+      24,
+      0
+     ],
+     [
+      "chanel-2",
+      14,
+      24,
+      0
+     ],
+     [
+      "캉골",
+      0,
+      24,
+      0
+     ],
+     [
+      "생로랑",
+      11,
+      24,
+      1
+     ],
+     [
+      "l-l-bean",
+      0,
+      24,
+      0
+     ],
+     [
+      "노스페이스",
+      0,
+      24,
+      0
+     ],
+     [
+      "coach",
+      8,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     2,
+     5,
+     12,
+     3,
+     7,
+     10,
+     1,
+     36,
+     26,
+     14
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "fashion-bags-best-work-bags-2",
+    "text": "노트북 들어가는 출근용 가방 추천해 줘",
+    "volume": 4,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 111,
+    "brands": [
+     [
+      "투미",
+      "투미",
+      5,
+      24
+     ],
+     [
+      "샘소나이트",
+      "샘소나이트",
+      4,
+      24
+     ],
+     [
+      "fasen-초경량-방수-백팩",
+      "FASEN 초경량 방수 백팩",
+      3,
+      24
+     ],
+     [
+      "닥스-남성-브리프케이스-블랙",
+      "닥스 남성 브리프케이스 블랙",
+      3,
+      24
+     ],
+     [
+      "마르넬-방수-16인치-크로스백",
+      "마르넬 방수 16인치 크로스백",
+      3,
+      24
+     ],
+     [
+      "베르모어-대용량-크로스-노트북가방",
+      "베르모어 대용량 크로스 노트북가방",
+      3,
+      24
+     ],
+     [
+      "쌤소나이트-garde-2-0",
+      "쌤소나이트 GARDE 2.0",
+      3,
+      24
+     ],
+     [
+      "엑스디디자인-바비히어로-레귤러",
+      "엑스디디자인 바비히어로 레귤러",
+      3,
+      24
+     ],
+     [
+      "엑스디디자인-바비히어로-백팩",
+      "엑스디디자인 바비히어로 백팩",
+      3,
+      24
+     ],
+     [
+      "코치-설리번-브리프케이스",
+      "코치 설리번 브리프케이스",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "루이-비통",
+      0,
+      24,
+      0
+     ],
+     [
+      "셀린느",
+      0,
+      24,
+      0
+     ],
+     [
+      "프라다",
+      0,
+      24,
+      0
+     ],
+     [
+      "잔스포츠",
+      1,
+      24,
+      0
+     ],
+     [
+      "chanel-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "캉골",
+      0,
+      24,
+      0
+     ],
+     [
+      "생로랑",
+      0,
+      24,
+      0
+     ],
+     [
+      "l-l-bean",
+      0,
+      24,
+      0
+     ],
+     [
+      "노스페이스",
+      0,
+      24,
+      0
+     ],
+     [
+      "coach",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     34,
+     22,
+     null,
+     null,
+     31,
+     null,
+     41,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 13,
+  "top5_rate": 0.16770833333333332,
+  "top5_share": 0.26136363636363635,
+  "last": {
+   "rank": 50,
+   "mentions": 5,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "루이-비통",
+     "루이 비통",
+     1,
+     2
+    ],
+    [
+     "셀린느",
+     "셀린느",
+     2,
+     1
+    ],
+    [
+     "프라다",
+     "프라다",
+     3,
+     3
+    ],
+    [
+     "잔스포츠",
+     "잔스포츠",
+     4,
+     7
+    ],
+    [
+     "chanel-2",
+     "Chanel",
+     5,
+     8
+    ],
+    [
+     "캉골",
+     "캉골",
+     6,
+     4
+    ],
+    [
+     "생로랑",
+     "생로랑",
+     7,
+     5
+    ],
+    [
+     "l-l-bean",
+     "L.L.Bean",
+     8,
+     9
+    ],
+    [
+     "노스페이스",
+     "노스페이스",
+     9,
+     6
+    ],
+    [
+     "coach",
+     "Coach",
+     10,
+     10
+    ]
+   ],
+   "out": []
+  }
+ },
+ "products-office-notebooks": {
+  "name": "노트 및 다이어리",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368244,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "미도리-md-노트",
+    "name": "미도리 MD 노트",
+    "rank": 1,
+    "mentions": 28,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      8,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      6,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "goodnotes-2",
+    "name": "GoodNotes",
+    "rank": 2,
+    "mentions": 16,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      7,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "다이소",
+    "name": "다이소",
+    "rank": 3,
+    "mentions": 11,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "로디아",
+    "name": "로디아",
+    "rank": 4,
+    "mentions": 14,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      8,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "모트모트-텐미닛-플래너",
+    "name": "모트모트 텐미닛 플래너",
+    "rank": 5,
+    "mentions": 10,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "leuchtturm1917-2",
+    "name": "Leuchtturm1917",
+    "rank": 6,
+    "mentions": 10,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "notion-2",
+    "name": "Notion",
+    "rank": 7,
+    "mentions": 10,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "tomoe-river",
+    "name": "Tomoe River",
+    "rank": 8,
+    "mentions": 10,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      1,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "무인양품",
+    "name": "무인양품",
+    "rank": 9,
+    "mentions": 9,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   },
+   {
+    "slug": "클레르퐁텐",
+    "name": "클레르퐁텐",
+    "rank": 10,
+    "mentions": 10,
+    "trials": 96,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      16
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      16
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      16
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      5,
+      16
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      16
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      16
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    16,
+    24
+   ],
+   [
+    "portal",
+    11,
+    24
+   ],
+   [
+    "shopping",
+    9,
+    24
+   ],
+   [
+    "social",
+    8,
+    24
+   ],
+   [
+    "community",
+    4,
+    24
+   ],
+   [
+    "media",
+    4,
+    24
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "notebooks-planners-offer-value-money-ko",
+    "text": "가성비 좋은 노트와 다이어리는?",
+    "volume": 37,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 125,
+    "brands": [
+     [
+      "다이소",
+      "다이소",
+      7,
+      24
+     ],
+     [
+      "무인양품",
+      "무인양품",
+      7,
+      24
+     ],
+     [
+      "오가니코-a5-하드커버-스크랩-만년-다이어리",
+      "오가니코 A5 하드커버 스크랩 만년 다이어리",
+      5,
+      24
+     ],
+     [
+      "365플레이스-80매-5권-세트",
+      "365플레이스 80매 5권 세트",
+      4,
+      24
+     ],
+     [
+      "비오파파-가죽-6공-회사-업무용-만년-a5-다이어리",
+      "비오파파 가죽 6공 회사 업무용 만년 A5 다이어리",
+      4,
+      24
+     ],
+     [
+      "다이소-만년형-다이어리",
+      "다이소 만년형 다이어리",
+      3,
+      24
+     ],
+     [
+      "양지사-엘리트",
+      "양지사 엘리트",
+      3,
+      24
+     ],
+     [
+      "2027-다이어리-오늘기억-5년다이어리-만년필-성인-감사일기",
+      "2027 다이어리 오늘기억 5년다이어리 만년필 성인 감사일기",
+      2,
+      24
+     ],
+     [
+      "4000-k칼라가성비무선연습장120매",
+      "4000 K칼라가성비무선연습장120매",
+      2,
+      24
+     ],
+     [
+      "s데일리-프리미엄-a5-만년-다이어리-볼펜-세트",
+      "s데일리 프리미엄 A5 만년 다이어리 볼펜 세트",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "미도리-md-노트",
+      0,
+      24,
+      1
+     ],
+     [
+      "goodnotes-2",
+      1,
+      24,
+      0
+     ],
+     [
+      "다이소",
+      7,
+      24,
+      20
+     ],
+     [
+      "로디아",
+      0,
+      24,
+      0
+     ],
+     [
+      "모트모트-텐미닛-플래너",
+      0,
+      24,
+      2
+     ],
+     [
+      "leuchtturm1917-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "notion-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "tomoe-river",
+      0,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      7,
+      24,
+      10
+     ],
+     [
+      "클레르퐁텐",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     3,
+     9,
+     19,
+     17,
+     38,
+     20,
+     null,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "notebooks-planners-ko",
+    "text": "가장 좋은 노트와 다이어리는?",
+    "volume": 0,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 119,
+    "brands": [
+     [
+      "미도리-md-노트",
+      "미도리 MD 노트",
+      10,
+      24
+     ],
+     [
+      "leuchtturm1917-2",
+      "Leuchtturm1917",
+      7,
+      24
+     ],
+     [
+      "hobonichi-techo-2",
+      "Hobonichi Techo",
+      6,
+      24
+     ],
+     [
+      "로디아",
+      "로디아",
+      6,
+      24
+     ],
+     [
+      "양지-다이어리-2027년-유즈어리-25a",
+      "양지 다이어리 2027년 유즈어리 25A",
+      5,
+      24
+     ],
+     [
+      "goodnotes-2",
+      "GoodNotes",
+      4,
+      24
+     ],
+     [
+      "purpose-planner",
+      "Purpose Planner",
+      4,
+      24
+     ],
+     [
+      "클레르퐁텐",
+      "클레르퐁텐",
+      4,
+      24
+     ],
+     [
+      "2027다이어리-하고싶은말-위클리-날짜-다이어리-일기장-일기-머스타드",
+      "2027다이어리 하고싶은말 위클리 날짜 다이어리 일기장 일기 머스타드",
+      3,
+      24
+     ],
+     [
+      "full-focus-planner",
+      "Full Focus Planner",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "미도리-md-노트",
+      10,
+      24,
+      6
+     ],
+     [
+      "goodnotes-2",
+      4,
+      24,
+      0
+     ],
+     [
+      "다이소",
+      1,
+      24,
+      1
+     ],
+     [
+      "로디아",
+      6,
+      24,
+      1
+     ],
+     [
+      "모트모트-텐미닛-플래너",
+      0,
+      24,
+      3
+     ],
+     [
+      "leuchtturm1917-2",
+      7,
+      24,
+      1
+     ],
+     [
+      "notion-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "tomoe-river",
+      1,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      1,
+      24,
+      1
+     ],
+     [
+      "클레르퐁텐",
+      4,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     1,
+     6,
+     15,
+     4,
+     42,
+     2,
+     25,
+     10,
+     null,
+     28
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "office-notebooks-best-general",
+    "text": "수험생 스터디 플래너 추천해 줘",
+    "volume": 0,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 86,
+    "brands": [
+     [
+      "goodnotes-2",
+      "GoodNotes",
+      11,
+      24
+     ],
+     [
+      "notion-2",
+      "Notion",
+      10,
+      24
+     ],
+     [
+      "모트모트-텐미닛-플래너",
+      "모트모트 텐미닛 플래너",
+      10,
+      24
+     ],
+     [
+      "리훈-rihoon-오늘공부-플래너",
+      "리훈 (Rihoon) - 오늘공부 플래너",
+      6,
+      24
+     ],
+     [
+      "mystudylife",
+      "MyStudyLife",
+      4,
+      24
+     ],
+     [
+      "리훈-오늘공부-스터디플래너",
+      "리훈 오늘공부 스터디플래너",
+      4,
+      24
+     ],
+     [
+      "모트모트",
+      "모트모트",
+      4,
+      24
+     ],
+     [
+      "인디고-혼자공부-메타-스터디-플래너",
+      "인디고 혼자공부 메타 스터디 플래너",
+      4,
+      24
+     ],
+     [
+      "리훈-오늘공부-6개월-수험생용",
+      "리훈 오늘공부 6개월 수험생용",
+      3,
+      24
+     ],
+     [
+      "모트모트-텐미닛-16w",
+      "모트모트 텐미닛 16W",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "미도리-md-노트",
+      0,
+      24,
+      0
+     ],
+     [
+      "goodnotes-2",
+      11,
+      24,
+      0
+     ],
+     [
+      "다이소",
+      0,
+      24,
+      0
+     ],
+     [
+      "로디아",
+      0,
+      24,
+      0
+     ],
+     [
+      "모트모트-텐미닛-플래너",
+      10,
+      24,
+      7
+     ],
+     [
+      "leuchtturm1917-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "notion-2",
+      10,
+      24,
+      0
+     ],
+     [
+      "tomoe-river",
+      0,
+      24,
+      0
+     ],
+     [
+      "무인양품",
+      0,
+      24,
+      0
+     ],
+     [
+      "클레르퐁텐",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     2,
+     7,
+     5,
+     18,
+     27,
+     null,
+     12,
+     23,
+     14,
+     22
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 5,
+  "top5_rate": 0.16458333333333336,
+  "top5_share": 0.2893772893772894,
+  "last": {
+   "rank": 50,
+   "mentions": 2,
+   "trials": 96
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "미도리-md-노트",
+     "미도리 MD 노트",
+     1,
+     1
+    ],
+    [
+     "goodnotes-2",
+     "GoodNotes",
+     2,
+     2
+    ],
+    [
+     "다이소",
+     "다이소",
+     3,
+     4
+    ],
+    [
+     "로디아",
+     "로디아",
+     4,
+     3
+    ],
+    [
+     "모트모트-텐미닛-플래너",
+     "모트모트 텐미닛 플래너",
+     5,
+     6
+    ],
+    [
+     "leuchtturm1917-2",
+     "Leuchtturm1917",
+     6,
+     5
+    ],
+    [
+     "notion-2",
+     "Notion",
+     7,
+     7
+    ],
+    [
+     "tomoe-river",
+     "Tomoe River",
+     8,
+     10
+    ],
+    [
+     "무인양품",
+     "무인양품",
+     9,
+     8
+    ],
+    [
+     "클레르퐁텐",
+     "클레르퐁텐",
+     10,
+     9
+    ]
+   ],
+   "out": []
+  }
+ },
+ "products-pets-toys": {
+  "name": "반려동물 장난감",
+  "lang": "ko",
+  "from": "2026-12-06",
+  "week": "2026-12-27",
+  "read": 1798368306,
+  "surfaces": {
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "serpapi/naver-ai-overview": "Naver AI Briefing",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "serpapi/naver-ai-mode": "Naver AI Tab"
+  },
+  "brands": [
+   {
+    "slug": "kong",
+    "name": "KONG",
+    "rank": 1,
+    "mentions": 33,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      6,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      8,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      6,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      5,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      3,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "버디부-버디볼-프로",
+    "name": "버디부 버디볼 프로",
+    "rank": 2,
+    "mentions": 21,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      6,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      2,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "kong-extreme",
+    "name": "KONG Extreme",
+    "rank": 3,
+    "mentions": 12,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      6,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "리스펫-멀티-꼬리잡기",
+    "name": "리스펫 멀티 꼬리잡기",
+    "rank": 4,
+    "mentions": 13,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "바잇미",
+    "name": "바잇미",
+    "rank": 5,
+    "mentions": 13,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      3,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      4,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "west-paw-2",
+    "name": "West Paw",
+    "rank": 6,
+    "mentions": 11,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      1,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      1,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "펫츠루트-카샤카샤-붕붕-와이어-낚시대",
+    "name": "펫츠루트 카샤카샤 붕붕 와이어 낚시대",
+    "rank": 7,
+    "mentions": 7,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      2,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "chuckit",
+    "name": "Chuckit!",
+    "rank": 8,
+    "mentions": 10,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      4,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "콩-kong-클래식-시리즈",
+    "name": "콩(KONG) 클래식 시리즈",
+    "rank": 9,
+    "mentions": 6,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      3,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      0,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   },
+   {
+    "slug": "딩동펫",
+    "name": "딩동펫",
+    "rank": 10,
+    "mentions": 8,
+    "trials": 192,
+    "by": [
+     [
+      "openai/gpt-6-luna",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-overview",
+      2,
+      32
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      0,
+      32
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      6,
+      32
+     ],
+     [
+      "serpapi/google-ai-overview",
+      0,
+      32
+     ],
+     [
+      "serpapi/naver-ai-mode",
+      0,
+      32
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    37,
+    48
+   ],
+   [
+    "shopping",
+    22,
+    48
+   ],
+   [
+    "portal",
+    16,
+    48
+   ],
+   [
+    "community",
+    11,
+    48
+   ],
+   [
+    "social",
+    9,
+    48
+   ],
+   [
+    "media",
+    3,
+    48
+   ]
+  ],
+  "cite_week": "2026-12-27",
+  "questions": [
+   {
+    "slug": "pets-toys-best-nosework",
+    "text": "분리불안 있는 강아지한테 좋은 노즈워크 장난감 추천해 줘",
+    "volume": 25,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 54,
+    "brands": [
+     [
+      "무무-투명-노즈워크-장난감",
+      "무무 투명 노즈워크 장난감",
+      7,
+      24
+     ],
+     [
+      "펫모닝-우주선-노즈워크-푸드토이",
+      "펫모닝 우주선 노즈워크 푸드토이",
+      7,
+      24
+     ],
+     [
+      "냥품멍품-노즈워크-멍티슈",
+      "냥품멍품 노즈워크 멍티슈",
+      5,
+      24
+     ],
+     [
+      "콩-kong-클래식-시리즈",
+      "콩(KONG) 클래식 시리즈",
+      5,
+      24
+     ],
+     [
+      "더플래-킁킁볼-3-0",
+      "더플래 킁킁볼 3.0",
+      4,
+      24
+     ],
+     [
+      "버디부-버디볼-프로",
+      "버디부 버디볼 프로",
+      4,
+      24
+     ],
+     [
+      "버디부-스니피볼",
+      "버디부 스니피볼",
+      4,
+      24
+     ],
+     [
+      "포우퀘스트-아보카도-흘림방지-노즈워크",
+      "포우퀘스트 아보카도 흘림방지 노즈워크",
+      4,
+      24
+     ],
+     [
+      "kong",
+      "KONG",
+      3,
+      24
+     ],
+     [
+      "kong-장난감",
+      "KONG 장난감",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "kong",
+      3,
+      24,
+      4
+     ],
+     [
+      "버디부-버디볼-프로",
+      4,
+      24,
+      2
+     ],
+     [
+      "kong-extreme",
+      2,
+      24,
+      4
+     ],
+     [
+      "리스펫-멀티-꼬리잡기",
+      0,
+      24,
+      0
+     ],
+     [
+      "바잇미",
+      0,
+      24,
+      6
+     ],
+     [
+      "west-paw-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "펫츠루트-카샤카샤-붕붕-와이어-낚시대",
+      0,
+      24,
+      0
+     ],
+     [
+      "chuckit",
+      0,
+      24,
+      0
+     ],
+     [
+      "콩-kong-클래식-시리즈",
+      5,
+      24,
+      4
+     ],
+     [
+      "딩동펫",
+      0,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     29,
+     25,
+     46,
+     9,
+     null,
+     2,
+     22,
+     null,
+     1,
+     23
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "durable-toys-dogs-chew-lot-ko",
+    "text": "잘 물어뜯는 강아지에게 좋은 튼튼한 장난감은?",
+    "volume": 12,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 59,
+    "brands": [
+     [
+      "kong-extreme",
+      "KONG Extreme",
+      10,
+      24
+     ],
+     [
+      "kong",
+      "KONG",
+      4,
+      24
+     ],
+     [
+      "nylabone-power-chew",
+      "Nylabone Power Chew",
+      4,
+      24
+     ],
+     [
+      "기그위-무독성-장난감",
+      "기그위 무독성 장난감",
+      4,
+      24
+     ],
+     [
+      "west-paw-rumpus",
+      "West Paw Rumpus",
+      3,
+      24
+     ],
+     [
+      "멍심사냥-몬드리안-튼튼한-공",
+      "멍심사냥 몬드리안 튼튼한 공",
+      3,
+      24
+     ],
+     [
+      "goughnuts",
+      "GoughNuts",
+      2,
+      24
+     ],
+     [
+      "kong-장난감",
+      "KONG 장난감",
+      2,
+      24
+     ],
+     [
+      "roop-발리-토이",
+      "ROOP 발리 토이",
+      2,
+      24
+     ],
+     [
+      "west-paw-2",
+      "West Paw",
+      2,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "kong",
+      4,
+      24,
+      7
+     ],
+     [
+      "버디부-버디볼-프로",
+      0,
+      24,
+      0
+     ],
+     [
+      "kong-extreme",
+      10,
+      24,
+      7
+     ],
+     [
+      "리스펫-멀티-꼬리잡기",
+      0,
+      24,
+      1
+     ],
+     [
+      "바잇미",
+      0,
+      24,
+      0
+     ],
+     [
+      "west-paw-2",
+      2,
+      24,
+      5
+     ],
+     [
+      "펫츠루트-카샤카샤-붕붕-와이어-낚시대",
+      0,
+      24,
+      0
+     ],
+     [
+      "chuckit",
+      1,
+      24,
+      1
+     ],
+     [
+      "콩-kong-클래식-시리즈",
+      0,
+      24,
+      8
+     ],
+     [
+      "딩동펫",
+      1,
+      24,
+      0
+     ]
+    ],
+    "place": [
+     3,
+     1,
+     33,
+     null,
+     42,
+     null,
+     null,
+     23,
+     null,
+     6
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "pets-toys-best-rope-dental",
+    "text": "이갈이 강아지한테 좋은 밧줄 장난감 추천해 줘",
+    "volume": 12,
+    "week": "2026-12-27",
+    "from": "2026-12-06",
+    "found": 52,
+    "brands": [
+     [
+      "도기맨-면-로프-터그",
+      "도기맨 면 로프 터그",
+      6,
+      24
+     ],
+     [
+      "kong-시그니처-듀얼매듭-로프",
+      "KONG 시그니처 듀얼매듭 로프",
+      4,
+      24
+     ],
+     [
+      "댄-디즈니-로프장난감",
+      "댄 디즈니 로프장난감",
+      4,
+      24
+     ],
+     [
+      "리스펫-파스텔러버-로프-6종-세트",
+      "리스펫 파스텔러버 로프 6종 세트",
+      4,
+      24
+     ],
+     [
+      "펫모닝-도그토이-미니로프",
+      "펫모닝 도그토이 미니로프",
+      4,
+      24
+     ],
+     [
+      "kong-퍼피-구디본-로프",
+      "KONG 퍼피 구디본 로프",
+      3,
+      24
+     ],
+     [
+      "강형욱x퍼피즈-애착-로프-터그",
+      "강형욱X퍼피즈 애착 로프 터그",
+      3,
+      24
+     ],
+     [
+      "바잇미-쭉쭉이-이갈이-터그",
+      "바잇미 쭉쭉이 이갈이 터그",
+      3,
+      24
+     ],
+     [
+      "온기-담다-순면-츄러스",
+      "온기 담다 순면 츄러스",
+      3,
+      24
+     ],
+     [
+      "펫코노미-강아지-이갈이-로프-9종-세트",
+      "펫코노미 강아지 이갈이 로프 9종 세트",
+      3,
+      24
+     ]
+    ],
+    "top": [
+     [
+      "kong",
+      1,
+      24,
+      3
+     ],
+     [
+      "버디부-버디볼-프로",
+      0,
+      24,
+      0
+     ],
+     [
+      "kong-extreme",
+      0,
+      24,
+      4
+     ],
+     [
+      "리스펫-멀티-꼬리잡기",
+      0,
+      24,
+      3
+     ],
+     [
+      "바잇미",
+      0,
+      24,
+      3
+     ],
+     [
+      "west-paw-2",
+      0,
+      24,
+      0
+     ],
+     [
+      "펫츠루트-카샤카샤-붕붕-와이어-낚시대",
+      0,
+      24,
+      0
+     ],
+     [
+      "chuckit",
+      0,
+      24,
+      0
+     ],
+     [
+      "콩-kong-클래식-시리즈",
+      0,
+      24,
+      4
+     ],
+     [
+      "딩동펫",
+      2,
+      24,
+      5
+     ]
+    ],
+    "place": [
+     21,
+     48,
+     39,
+     50,
+     27,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 10,
+  "top5_rate": 0.09583333333333333,
+  "top5_share": 0.27299703264094954,
+  "last": {
+   "rank": 50,
+   "mentions": 4,
+   "trials": 192
+  },
+  "moves": {
+   "week": "2026-12-27",
+   "before": "2026-12-20",
+   "top": [
+    [
+     "kong",
+     "KONG",
+     1,
+     1
+    ],
+    [
+     "버디부-버디볼-프로",
+     "버디부 버디볼 프로",
+     2,
+     3
+    ],
+    [
+     "kong-extreme",
+     "KONG Extreme",
+     3,
+     2
+    ],
+    [
+     "리스펫-멀티-꼬리잡기",
+     "리스펫 멀티 꼬리잡기",
+     4,
+     4
+    ],
+    [
+     "바잇미",
+     "바잇미",
+     5,
+     11
+    ],
+    [
+     "west-paw-2",
+     "West Paw",
+     6,
+     6
+    ],
+    [
+     "펫츠루트-카샤카샤-붕붕-와이어-낚시대",
+     "펫츠루트 카샤카샤 붕붕 와이어 낚시대",
+     7,
+     7
+    ],
+    [
+     "chuckit",
+     "Chuckit!",
+     8,
+     5
+    ],
+    [
+     "콩-kong-클래식-시리즈",
+     "콩(KONG) 클래식 시리즈",
+     9,
+     9
+    ],
+    [
+     "딩동펫",
+     "딩동펫",
+     10,
+     16
+    ]
+   ],
+   "out": [
+    [
+     "앱코-오엘라-스마트-롤링볼-비마이펫-라이프-2",
+     "앱코 오엘라 스마트 롤링볼 비마이펫 라이프+2",
+     11,
+     10
+    ],
+    [
+     "outward-hound",
+     "Outward Hound",
+     12,
+     8
+    ]
+   ]
+  }
+ },
+ "en:products-home-decor": {
+  "name": "홈 데코 및 인테리어 소품",
+  "lang": "en",
+  "from": "2026-11-29",
+  "week": "2026-11-29",
+  "read": 1798371776,
+  "surfaces": {
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "serpapi/google-ai-mode": "Google AI Mode",
+   "serpapi/bing-copilot": "Microsoft Copilot"
+  },
+  "brands": [
+   {
+    "slug": "west-elm",
+    "name": "West Elm",
+    "rank": 1,
+    "mentions": 16,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      3,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      4,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      3,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "ikea-home-furnishings-company",
+    "name": "IKEA (home furnishings company)",
+    "rank": 2,
+    "mentions": 14,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      2,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      4,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      4,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "target",
+    "name": "Target",
+    "rank": 3,
+    "mentions": 11,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      2,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      3,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "quince",
+    "name": "Quince",
+    "rank": 4,
+    "mentions": 8,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      3,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "diptyque",
+    "name": "Diptyque",
+    "rank": 5,
+    "mentions": 6,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "etsy",
+    "name": "Etsy",
+    "rank": 6,
+    "mentions": 9,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      2,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      3,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      0,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "benjamin-moore",
+    "name": "Benjamin Moore",
+    "rank": 7,
+    "mentions": 6,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "sherwin-williams",
+    "name": "Sherwin-Williams",
+    "rank": 8,
+    "mentions": 6,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "homegoods-2",
+    "name": "HomeGoods",
+    "rank": 9,
+    "mentions": 7,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      2,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "slug": "trudon-2",
+    "name": "Trudon",
+    "rank": 10,
+    "mentions": 6,
+    "trials": 48,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      8
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      8
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      8
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      8
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      8
+     ],
+     [
+      "serpapi/bing-copilot",
+      1,
+      8
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    47,
+    48
+   ],
+   [
+    "media",
+    10,
+    48
+   ],
+   [
+    "shopping",
+    9,
+    48
+   ],
+   [
+    "community",
+    8,
+    48
+   ],
+   [
+    "social",
+    6,
+    48
+   ],
+   [
+    "portal",
+    2,
+    48
+   ]
+  ],
+  "cite_week": "2026-11-29",
+  "questions": [
+   {
+    "slug": "home-decor-brands-stylish-interior",
+    "text": "Which home décor brands are best for a stylish interior?",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 52,
+    "brands": [
+     [
+      "lulu-and-georgia-2",
+      "Lulu and Georgia",
+      4,
+      6
+     ],
+     [
+      "west-elm",
+      "West Elm",
+      4,
+      6
+     ],
+     [
+      "anthropologie",
+      "Anthropologie",
+      3,
+      6
+     ],
+     [
+      "arhaus",
+      "Arhaus",
+      3,
+      6
+     ],
+     [
+      "cb2",
+      "CB2",
+      3,
+      6
+     ],
+     [
+      "design-within-reach-dwr",
+      "Design Within Reach (DWR)",
+      3,
+      6
+     ],
+     [
+      "restoration-hardware-rh",
+      "Restoration Hardware (RH)",
+      3,
+      6
+     ],
+     [
+      "1stdibs",
+      "1stDibs",
+      2,
+      6
+     ],
+     [
+      "chairish",
+      "Chairish",
+      2,
+      6
+     ],
+     [
+      "crate-barrel",
+      "Crate & Barrel",
+      2,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "west-elm",
+      4,
+      6,
+      0
+     ],
+     [
+      "ikea-home-furnishings-company",
+      2,
+      6,
+      0
+     ],
+     [
+      "target",
+      1,
+      6,
+      0
+     ],
+     [
+      "quince",
+      2,
+      6,
+      0
+     ],
+     [
+      "diptyque",
+      0,
+      6,
+      0
+     ],
+     [
+      "etsy",
+      1,
+      6,
+      0
+     ],
+     [
+      "benjamin-moore",
+      0,
+      6,
+      0
+     ],
+     [
+      "sherwin-williams",
+      0,
+      6,
+      0
+     ],
+     [
+      "homegoods-2",
+      0,
+      6,
+      0
+     ],
+     [
+      "trudon-2",
+      0,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     23,
+     1,
+     48,
+     null,
+     18,
+     null,
+     47,
+     22,
+     37,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "artificial-plants",
+    "text": "What are the best artificial plants?",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 51,
+    "brands": [
+     [
+      "nearly-natural",
+      "Nearly Natural",
+      3,
+      6
+     ],
+     [
+      "nearly-natural-boston-fern-in-a-wicker-basket",
+      "Nearly Natural Boston fern in a wicker basket",
+      3,
+      6
+     ],
+     [
+      "pottery-barn-faux-string-of-hearts-houseplant",
+      "Pottery Barn Faux String of Hearts Houseplant",
+      3,
+      6
+     ],
+     [
+      "west-elm",
+      "West Elm",
+      3,
+      6
+     ],
+     [
+      "west-elm-faux-snake-plant",
+      "West Elm faux snake plant",
+      3,
+      6
+     ],
+     [
+      "afloral",
+      "Afloral",
+      2,
+      6
+     ],
+     [
+      "allmodern",
+      "AllModern",
+      2,
+      6
+     ],
+     [
+      "der-rose",
+      "Der Rose",
+      2,
+      6
+     ],
+     [
+      "nearly-natural-artificial-double-robellini-palm-tree",
+      "Nearly Natural Artificial Double Robellini Palm Tree",
+      2,
+      6
+     ],
+     [
+      "astidy",
+      "ASTIDY",
+      1,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "west-elm",
+      3,
+      6,
+      3
+     ],
+     [
+      "ikea-home-furnishings-company",
+      0,
+      6,
+      3
+     ],
+     [
+      "target",
+      1,
+      6,
+      0
+     ],
+     [
+      "quince",
+      0,
+      6,
+      0
+     ],
+     [
+      "diptyque",
+      0,
+      6,
+      0
+     ],
+     [
+      "etsy",
+      0,
+      6,
+      0
+     ],
+     [
+      "benjamin-moore",
+      0,
+      6,
+      0
+     ],
+     [
+      "sherwin-williams",
+      0,
+      6,
+      0
+     ],
+     [
+      "homegoods-2",
+      0,
+      6,
+      0
+     ],
+     [
+      "trudon-2",
+      0,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     24,
+     38,
+     null,
+     1,
+     49,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "brands-make-curtains-blinds",
+    "text": "Which brands make the best curtains and blinds?",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 31,
+    "brands": [
+     [
+      "blinds-com",
+      "Blinds.com",
+      5,
+      6
+     ],
+     [
+      "hunter-douglas",
+      "Hunter Douglas",
+      5,
+      6
+     ],
+     [
+      "bali-product-2",
+      "Bali (product 2)",
+      4,
+      6
+     ],
+     [
+      "pottery-barn",
+      "Pottery Barn",
+      4,
+      6
+     ],
+     [
+      "quince",
+      "Quince",
+      4,
+      6
+     ],
+     [
+      "west-elm",
+      "West Elm",
+      4,
+      6
+     ],
+     [
+      "ikea-home-furnishings-company",
+      "IKEA (home furnishings company)",
+      3,
+      6
+     ],
+     [
+      "selectblinds",
+      "SelectBlinds",
+      3,
+      6
+     ],
+     [
+      "graber",
+      "Graber",
+      2,
+      6
+     ],
+     [
+      "levolor",
+      "LEVOLOR",
+      2,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "west-elm",
+      4,
+      6,
+      0
+     ],
+     [
+      "ikea-home-furnishings-company",
+      3,
+      6,
+      0
+     ],
+     [
+      "target",
+      0,
+      6,
+      0
+     ],
+     [
+      "quince",
+      4,
+      6,
+      0
+     ],
+     [
+      "diptyque",
+      0,
+      6,
+      0
+     ],
+     [
+      "etsy",
+      0,
+      6,
+      0
+     ],
+     [
+      "benjamin-moore",
+      0,
+      6,
+      0
+     ],
+     [
+      "sherwin-williams",
+      0,
+      6,
+      0
+     ],
+     [
+      "homegoods-2",
+      0,
+      6,
+      0
+     ],
+     [
+      "trudon-2",
+      0,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     29,
+     15,
+     35,
+     12,
+     4,
+     1,
+     2,
+     null,
+     null,
+     null
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 11,
+  "top5_rate": 0.22916666666666666,
+  "top5_share": 0.21484375,
+  "last": {
+   "rank": 50,
+   "mentions": 3,
+   "trials": 48
+  },
+  "moves": null
+ },
+ "ja:products-home-decor": {
+  "name": "홈 데코 및 인테리어 소품",
+  "lang": "ja",
+  "from": "2026-11-29",
+  "week": "2026-11-29",
+  "read": 1798371776,
+  "surfaces": {
+   "serpapi/google-ai-overview": "Google AI Overviews",
+   "openai/gpt-6-luna": "GPT-6 Luna",
+   "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+   "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+   "serpapi/google-ai-mode": "Google AI Mode",
+   "yahoo-japan/agent-i": "Yahoo! JAPAN Agent i"
+  },
+  "brands": [
+   {
+    "slug": "ニトリ",
+    "name": "ニトリ",
+    "rank": 1,
+    "mentions": 8,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      2,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      2,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "タチカワブラインド",
+    "name": "タチカワブラインド",
+    "rank": 2,
+    "mentions": 5,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "ikea-2",
+    "name": "IKEA",
+    "rank": 3,
+    "mentions": 9,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      2,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      3,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "hay-3",
+    "name": "HAY",
+    "rank": 4,
+    "mentions": 4,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      0,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "ニチベイ",
+    "name": "ニチベイ",
+    "rank": 5,
+    "mentions": 5,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "zara-home-3",
+    "name": "ZARA HOME",
+    "rank": 6,
+    "mentions": 6,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      2,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "サンゲツ",
+    "name": "サンゲツ",
+    "rank": 7,
+    "mentions": 5,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "イッタラ",
+    "name": "イッタラ",
+    "rank": 8,
+    "mentions": 4,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      0,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "トーソー",
+    "name": "トーソー",
+    "rank": 9,
+    "mentions": 5,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      1,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "slug": "無印良品",
+    "name": "無印良品",
+    "rank": 10,
+    "mentions": 6,
+    "trials": 18,
+    "by": [
+     [
+      "serpapi/google-ai-overview",
+      1,
+      3
+     ],
+     [
+      "openai/gpt-6-luna",
+      1,
+      3
+     ],
+     [
+      "google/gemini-3.5-flash-lite",
+      1,
+      3
+     ],
+     [
+      "anthropic/claude-haiku-5.5",
+      1,
+      3
+     ],
+     [
+      "serpapi/google-ai-mode",
+      2,
+      3
+     ],
+     [
+      "yahoo-japan/agent-i",
+      0,
+      3
+     ]
+    ]
+   }
+  ],
+  "types": [
+   [
+    "other",
+    15,
+    15
+   ],
+   [
+    "portal",
+    5,
+    15
+   ],
+   [
+    "shopping",
+    2,
+    15
+   ],
+   [
+    "social",
+    1,
+    15
+   ],
+   [
+    "public",
+    1,
+    15
+   ]
+  ],
+  "cite_week": "2026-11-29",
+  "questions": [
+   {
+    "slug": "brands-make-curtains-blinds-ja",
+    "text": "カーテン・ブラインドのおすすめメーカーは？",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 15,
+    "brands": [
+     [
+      "サンゲツ",
+      "サンゲツ",
+      5,
+      6
+     ],
+     [
+      "タチカワブラインド",
+      "タチカワブラインド",
+      5,
+      6
+     ],
+     [
+      "トーソー",
+      "トーソー",
+      5,
+      6
+     ],
+     [
+      "ニチベイ",
+      "ニチベイ",
+      5,
+      6
+     ],
+     [
+      "ikea-2",
+      "IKEA",
+      3,
+      6
+     ],
+     [
+      "シンコール",
+      "シンコール",
+      3,
+      6
+     ],
+     [
+      "ニトリ",
+      "ニトリ",
+      3,
+      6
+     ],
+     [
+      "リリカラ",
+      "リリカラ",
+      3,
+      6
+     ],
+     [
+      "立川機工",
+      "立川機工",
+      3,
+      6
+     ],
+     [
+      "川島織物セルコン",
+      "川島織物セルコン",
+      2,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "ニトリ",
+      3,
+      6,
+      0
+     ],
+     [
+      "タチカワブラインド",
+      5,
+      6,
+      0
+     ],
+     [
+      "ikea-2",
+      3,
+      6,
+      0
+     ],
+     [
+      "hay-3",
+      0,
+      6,
+      0
+     ],
+     [
+      "ニチベイ",
+      5,
+      6,
+      0
+     ],
+     [
+      "zara-home-3",
+      0,
+      6,
+      0
+     ],
+     [
+      "サンゲツ",
+      5,
+      6,
+      0
+     ],
+     [
+      "イッタラ",
+      0,
+      6,
+      0
+     ],
+     [
+      "トーソー",
+      5,
+      6,
+      0
+     ],
+     [
+      "無印良品",
+      0,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     7,
+     2,
+     9,
+     5,
+     3,
+     18,
+     1,
+     17,
+     16,
+     27
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "home-decor-best-general-ja",
+    "text": "おしゃれなインテリア雑貨のブランドは？",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 39,
+    "brands": [
+     [
+      "zara-home-3",
+      "ZARA HOME",
+      5,
+      6
+     ],
+     [
+      "hay-3",
+      "HAY",
+      4,
+      6
+     ],
+     [
+      "イッタラ",
+      "イッタラ",
+      4,
+      6
+     ],
+     [
+      "アラビア",
+      "アラビア",
+      3,
+      6
+     ],
+     [
+      "マリメッコ",
+      "マリメッコ",
+      3,
+      6
+     ],
+     [
+      "無印良品",
+      "無印良品",
+      3,
+      6
+     ],
+     [
+      "actus",
+      "ACTUS",
+      2,
+      6
+     ],
+     [
+      "keyuca",
+      "KEYUCA",
+      2,
+      6
+     ],
+     [
+      "moebe",
+      "MOEBE",
+      2,
+      6
+     ],
+     [
+      "puebco",
+      "PUEBCO",
+      2,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "ニトリ",
+      0,
+      6,
+      0
+     ],
+     [
+      "タチカワブラインド",
+      0,
+      6,
+      0
+     ],
+     [
+      "ikea-2",
+      1,
+      6,
+      0
+     ],
+     [
+      "hay-3",
+      4,
+      6,
+      0
+     ],
+     [
+      "ニチベイ",
+      0,
+      6,
+      0
+     ],
+     [
+      "zara-home-3",
+      5,
+      6,
+      0
+     ],
+     [
+      "サンゲツ",
+      0,
+      6,
+      0
+     ],
+     [
+      "イッタラ",
+      4,
+      6,
+      0
+     ],
+     [
+      "トーソー",
+      0,
+      6,
+      0
+     ],
+     [
+      "無印良品",
+      3,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     6,
+     4,
+     8,
+     19,
+     11,
+     10,
+     25,
+     21,
+     23,
+     26
+    ],
+    "listed": 50
+   },
+   {
+    "slug": "stores-affordable-home-d-cor-ja",
+    "text": "手頃な価格でインテリア雑貨が買える店は？",
+    "volume": 0,
+    "week": "2026-11-29",
+    "from": "2026-11-29",
+    "found": 25,
+    "brands": [
+     [
+      "ikea-2",
+      "IKEA",
+      5,
+      6
+     ],
+     [
+      "ニトリ",
+      "ニトリ",
+      5,
+      6
+     ],
+     [
+      "3coins",
+      "3COINS",
+      4,
+      6
+     ],
+     [
+      "ナチュラルキッチン",
+      "ナチュラルキッチン",
+      4,
+      6
+     ],
+     [
+      "lowya",
+      "LOWYA",
+      3,
+      6
+     ],
+     [
+      "セリア",
+      "セリア",
+      3,
+      6
+     ],
+     [
+      "デコホーム",
+      "デコホーム",
+      3,
+      6
+     ],
+     [
+      "無印良品",
+      "無印良品",
+      3,
+      6
+     ],
+     [
+      "キャンドゥ",
+      "キャンドゥ",
+      2,
+      6
+     ],
+     [
+      "ダイソー",
+      "ダイソー",
+      2,
+      6
+     ]
+    ],
+    "top": [
+     [
+      "ニトリ",
+      5,
+      6,
+      0
+     ],
+     [
+      "タチカワブラインド",
+      0,
+      6,
+      0
+     ],
+     [
+      "ikea-2",
+      5,
+      6,
+      0
+     ],
+     [
+      "hay-3",
+      0,
+      6,
+      0
+     ],
+     [
+      "ニチベイ",
+      0,
+      6,
+      0
+     ],
+     [
+      "zara-home-3",
+      1,
+      6,
+      0
+     ],
+     [
+      "サンゲツ",
+      0,
+      6,
+      0
+     ],
+     [
+      "イッタラ",
+      0,
+      6,
+      0
+     ],
+     [
+      "トーソー",
+      0,
+      6,
+      0
+     ],
+     [
+      "無印良品",
+      3,
+      6,
+      0
+     ]
+    ],
+    "place": [
+     3,
+     1,
+     14,
+     13,
+     24,
+     15,
+     12,
+     10,
+     22,
+     20
+    ],
+    "listed": 50
+   }
+  ],
+  "asked": 3,
+  "top5_rate": 0.34444444444444444,
+  "top5_share": 0.2440944881889764,
+  "last": {
+   "rank": 50,
+   "mentions": 1,
+   "trials": 18
+  },
+  "moves": null
+ }
+}

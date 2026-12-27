@@ -1,0 +1,228 @@
+"""공개 페이지에 쓰는 젠랭크 자료. 받은 응답에서 필요한 숫자만 골라 shared/market.json 에 보관한다.
+
+젠랭크 약관 3조에 맞춰 지수 전체를 옮기지 않는다. 게임이 겨루는 분야 여덟 개에서 상위 브랜드 10개와 질문 3개만 싣고,
+나머지는 젠랭크 페이지로 보낸다. 점수와 순위는 받은 그대로 쓰고, 우리가 계산한 값은 화면에 따로 적는다.
+"""
+import datetime, json, re, threading, time
+from pathlib import Path
+
+FILE = Path(__file__).resolve().parent.parent / "shared/market.json"
+CATEGORIES = [
+    "products-home-decor", "products-home-lighting", "products-beauty-fragrance", "products-beauty-bath",
+    "products-food-snacks", "products-fashion-bags", "products-office-notebooks", "products-pets-toys",
+]
+# 북미와 일본은 게임이 진출 시장으로 쓰는 나라다. "언어:분야" 로 적는다. 이 두 지수는 한 달에 한 번 잰다
+ABROAD = ["en:products-home-decor", "ja:products-home-decor"]
+TOP, ASKED = 10, 3
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+
+def split(key):
+    lang, _, name = key.rpartition(":")
+    return lang or "ko", name
+
+
+def slug_of(key):
+    return key.split("-", 1)[1]  # products-home-decor -> home-decor
+
+
+def this_week(now=None):
+    """젠랭크의 한 주는 일요일 0시(한국 시간)에 시작한다."""
+    d = (now or datetime.datetime.now(KST)).astimezone(KST).date()
+    return (d - datetime.timedelta(days=(d.weekday() + 1) % 7)).isoformat()
+
+
+def stale(cat):
+    if not cat:
+        return True
+    late = 35 if cat.get("lang", "ko") != "ko" else 0  # 월간 지수는 한 달이 지나야 새 값이 있다
+    return (datetime.date.fromisoformat(cat["week"]) + datetime.timedelta(days=late)).isoformat() < this_week()
+
+
+def load():
+    try:
+        return json.loads(FILE.read_text("utf8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save(store):
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps({k: store[k] for k in CATEGORIES + ABROAD if k in store}, ensure_ascii=False, indent=1) + "\n", "utf8")
+    tmp.replace(FILE)
+
+
+def total(cells):
+    return sum(c["mentions"] for c in cells), sum(c["trials"] for c in cells)
+
+
+def volume(q):
+    return sum(int((q.get("signals") or {}).get(k) or 0) for k in ("naver_pc", "naver_mobile", "google"))
+
+
+def moves(key, read):
+    """지난 측정과 견준 상위 10위. 젠랭크가 함께 주는 previous_rank 만 쓰고, 지난 순위가 없으면 만들지 않는다."""
+    lang, key = split(key)
+    r = read(f"/categories/{key}/rankings", {"language": lang, "limit": "50"})
+    rows, before = [x for x in r.get("rankings", []) if x.get("rank")], r.get("previous_week")
+    if not before or before >= r["week_start"] or not any(x.get("previous_rank") for x in rows):
+        return None
+    seat = lambda x: [x["slug"], x["name"], x["rank"], x.get("previous_rank")]  # noqa: E731
+    return {"week": r["week_start"], "before": before, "top": [seat(x) for x in rows if x["rank"] <= TOP], "out": [seat(x) for x in rows if x["rank"] > TOP and (x.get("previous_rank") or 99) <= TOP]}
+
+
+def collect(key, read):
+    """한 분야를 읽는다. read(path, query) 는 젠랭크 응답 본문을 돌려준다. 요청은 4 + 질문 수."""
+    changed = moves(key, read)
+    lang, key = split(key)
+    m = read(f"/categories/{key}/matrix", {"language": lang, "limit": "50"})
+    c = read(f"/categories/{key}/citations", {"language": lang, "limit": "20", "urls": "0"})
+    qs = read(f"/categories/{key}/questions", {"language": lang, "limit": "100"})
+    rows = [r for r in m["rows"] if r.get("rank") is not None]
+    names = {s["model_id"]: s["name"] for s in m["surfaces"]}
+    brands = [{
+        "slug": r["slug"], "name": r["name"], "rank": r["rank"], "mentions": r["total"]["mentions"], "trials": r["total"]["trials"],
+        "by": [[x["model_id"], x["mentions"], x["trials"]] for x in r["cells"]],
+    } for r in rows[:TOP]]
+    types = []
+    for t in c.get("types", []):
+        said, asked = sum(x["responses"] for x in t["by_model"]), sum(x["answers"] for x in t["by_model"])
+        if said and asked:
+            types.append([t["type"], said, asked])
+    live = [q for q in qs["questions"] if q.get("status") != "retired"]
+    picked = sorted(live, key=lambda q: (-volume(q), -((q.get("rank") or {}).get("score") or 0)))[:ASKED]
+    questions, place = [], {r["slug"]: r["rank"] for r in rows}
+    for q in picked:
+        r = read(f"/questions/{q['slug']}/results", {"language": lang})
+        who, cells = {e["id"]: e for e in r["entities"]}, {}
+        for x in r["cells_4w"]["cells"]:
+            cells.setdefault(x["entity_id"], []).append(x)
+        found = [(who[i], *total(v)) for i, v in cells.items() if i in who]
+        found = sorted((x for x in found if x[1]), key=lambda x: (-x[1], x[0]["name"]))
+        # 답변에 한 번이라도 나온 이름은 모두 found 에 있다. 분야 상위권 이름이 여기 없으면 그 이름으로는 0번이다
+        said, asked = {e["slug"]: a for e, a, _ in found}, max((b for _, _, b in found), default=0)
+        questions.append({
+            "slug": q["slug"], "text": q["text"], "volume": volume(q), "week": r["cells_4w"]["to_week"], "from": r["cells_4w"]["from_week"],
+            "found": len(found), "brands": [[e["slug"], e["name"], a, b] for e, a, b in found[:TOP]],
+            "top": [[b["slug"], said.get(b["slug"], 0), asked, sum(e["slug"] != b["slug"] and kin(b["name"], e["name"]) for e, _, _ in found)] for b in brands], "place": [place.get(e["slug"]) for e, _, _ in found[:TOP]], "listed": len(rows),
+        })
+    top5 = rows[:5]
+    every = sum(r["total"]["mentions"] for r in rows)
+    return {
+        "name": m["category"]["name_ko"], "lang": lang, "from": m["window"]["from_week"], "week": m["window"]["to_week"], "read": int(time.time()),
+        "surfaces": names, "brands": brands, "types": sorted(types, key=lambda t: -t[1] / t[2])[:6], "cite_week": c.get("week_start"),
+        "moves": changed, "questions": questions, "asked": qs.get("total") or len(live),
+        # 게임과 같은 난이도 식에 넣을 값 (web/js/genrank.js difficultyParts)
+        "top5_rate": sum(r["total"]["mentions"] / r["total"]["trials"] for r in top5) / len(top5) if top5 else 0,
+        "top5_share": sum(r["total"]["mentions"] for r in top5) / every if every else 0,
+        "last": {"rank": rows[-1]["rank"], "mentions": rows[-1]["total"]["mentions"], "trials": rows[-1]["total"]["trials"]} if rows else None,
+    }
+
+
+# 같은 회사를 다른 글자로 적은 이름. "이케아는 0번"이라고 말하기 전에 "IKEA 의자"가 나왔는지 본다
+SAME = [("이케아", "ikea"), ("루이스폴센", "louis poulsen"), ("조말론", "조 말론", "jo malone"), ("무인양품", "muji"), ("루이 비통", "루이비통", "louis vuitton"), ("샤넬", "chanel"), ("디올", "dior"),
+        ("콩", "kong"), ("필립스", "philips"), ("딥티크", "diptyque"), ("바이레도", "byredo"), ("세타필", "cetaphil"), ("오리온", "orion"), ("헤이", "hay"), ("프라다", "prada"), ("셀린느", "celine")]
+
+
+def kin(a, b):
+    """두 이름이 같은 회사로 보이는가. 확실하지 않으면 같다고 본다: 발견을 놓치는 편이 틀린 말보다 낫다"""
+    a, b = a.lower(), b.lower()
+    first = re.split(r"[\s(\-/]+", a.strip())[0]
+    if a in b or b in a or (len(first) > 1 and first in b):
+        return True
+    return any(any(x in a for x in g) and any(x in b for x in g) for g in SAME)
+
+
+ENOUGH = 20  # 질문 하나에 답변이 이보다 적으면 차이를 발견이라고 부르지 않고 참고로만 보인다
+
+
+def gap(cat):
+    """같은 브랜드의 이름이 두 질문의 답변에 나온 비율 차이 가운데 가장 큰 것. 비교할 수 없으면 None
+
+    측정 주와 답변 수가 같은 질문끼리만 견준다. 한쪽이 0번인데 같은 회사로 보이는 다른 이름이 있었다면 쓰지 않는다.
+    누구나 아는 이름일수록 뜻밖이므로 분야 1~3위에서 먼저 찾고, 거기서 15%p를 넘는 것이 없을 때만 10위까지 본다.
+    """
+    pairs = []
+    for b in cat["brands"]:
+        seen = [(q, x) for q in cat["questions"] for x in q.get("top", []) if x[0] == b["slug"] and x[2]]
+        for q, x in seen:
+            for r, y in seen:
+                if x[1] / x[2] > y[1] / y[2] and (q["week"], x[2]) == (r["week"], y[2]) and (y[1] or not y[3]):
+                    pairs.append({"brand": b, "a": q, "b": r, "x": x[1], "y": y[1], "n": x[2], "diff": (x[1] - y[1]) / x[2] * 100})
+    big = [p for p in pairs if p["brand"]["rank"] <= 3 and p["diff"] >= 15] or pairs
+    return max(big, key=lambda p: (p["diff"], -p["brand"]["rank"]), default=None)
+
+
+def finds(key, cat):
+    """시장 탐정: 받은 숫자를 견주어 분야 순위표만 봐서는 모르는 사실을 고른다. 조건에 맞는 것이 없으면 만들지 않는다.
+
+    gap    같은 브랜드인데 질문에 따라 추천 비율이 크게 다른 이름
+    hidden 질문 하나에서는 가장 많이 불렸는데 분야 순위는 10위 밖인 이름
+    even   상위 다섯 곳이 상위권 언급을 얼마나 차지하나
+    """
+    out, qs = [], [q for q in cat["questions"] if q.get("top") and q["brands"]]
+    g = gap(cat)
+    if g and g["n"] >= ENOUGH and g["diff"] >= 15:
+        out.append({"kind": "gap", "key": key, "weight": g["diff"], **g})
+    best = None
+    for q in qs:
+        (slug, name, a, n), at = q["brands"][0], q["place"][0]
+        alone = len(q["brands"]) < 2 or a > q["brands"][1][2]
+        if alone and a >= 5 and n >= ENOUGH and (at is None or at > TOP) and not any(kin(b["name"], name) or kin(name, b["name"]) for b in cat["brands"]):
+            w = 60 * a / n + min(50, at or 51) / 4
+            if not best or w > best["weight"]:
+                best = {"kind": "hidden", "key": key, "q": q, "name": name, "slug": slug, "a": a, "n": n, "at": at, "weight": w}
+    if best:
+        out.append(best)
+    if cat["last"] and cat["last"]["rank"] >= 30 and cat["brands"][0]["trials"] >= 4 * ENOUGH:
+        out.append({"kind": "even", "key": key, "share": cat["top5_share"], "listed": cat["last"]["rank"], "weight": 5})
+    return sorted(out, key=lambda x: -x["weight"])
+
+
+def changes(cat):
+    """이번 주 랭킹에 쓸 것: 오른 이름, 내린 이름, 10위 안에 새로 든 이름, 밖으로 나간 이름. 견줄 자료가 없으면 None"""
+    m = cat.get("moves")
+    if not m or not m["top"]:
+        return None
+    new = [x for x in m["top"] if not x[3] or x[3] > TOP]
+    stay = [x for x in m["top"] if x not in new]
+    up, down = [x for x in stay if x[2] < x[3]], [x for x in stay if x[2] > x[3]]
+    return {**m, "new": new, "up": sorted(up, key=lambda x: x[2] - x[3]), "down": sorted(down, key=lambda x: x[3] - x[2]), "same": len(stay) - len(up) - len(down), "moved": len(up) + len(down) + len(new)}
+
+
+def difficulty(cat):
+    return min(0.95, max(0.1, 0.1 + 0.6 * cat["top5_rate"] + 0.3 * cat["top5_share"]))
+
+
+class Store:
+    """저장본으로 바로 답하고, 새 주 측정이 나왔을 만하면 뒤에서 다시 읽는다. 방문자를 기다리게 하지 않는다."""
+
+    def __init__(self, read=None, spare=lambda: False):
+        self.base = load()
+        self.now, self.read, self.spare = dict(self.base), read, spare
+        self.tried, self.lock = {}, threading.Lock()
+
+    def get(self, key):
+        cat = self.now.get(key)
+        if self.read and (stale(cat) or "moves" not in cat):
+            with self.lock:
+                due = time.time() - self.tried.get(key, 0) > 6 * 3600 and self.spare()
+                if due:
+                    self.tried[key] = time.time()
+            if due:
+                threading.Thread(target=self.renew, args=(key,), daemon=True).start()
+        return cat
+
+    def renew(self, key):
+        try:
+            cat = self.now.get(key)
+            if not stale(cat):  # 이번 주 자료에 지난 순위만 빠졌으면 요청 한 번으로 그것만 채운다
+                m = moves(key, self.read)
+                if not m or m["week"] == cat["week"]:
+                    self.now[key] = {**cat, "moves": m}
+                return
+            new = collect(key, self.read)
+            if new["brands"] and all(b["trials"] for b in new["brands"]) and new["week"] >= (self.now.get(key) or {"week": ""})["week"]:
+                self.now[key] = new
+        except Exception:  # 무엇이 잘못되든 저장본으로 계속 답한다
+            pass

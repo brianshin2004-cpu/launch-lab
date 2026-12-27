@@ -9,6 +9,9 @@ import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import market
+import pages
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 UPSTREAM = os.environ.get("GENRANK_BASE", "https://www.genrank.com/api/v2")
@@ -98,18 +101,19 @@ def call(path, query, key=None):
     except urllib.error.HTTPError as e:
         remember(e.headers)
         try:
-            body = json.loads(e.read())
-        except ValueError:
+            body = dict(json.loads(e.read()))
+        except (ValueError, TypeError):
             body = {"error": "읽을 수 없는 응답", "code": "BAD_RESPONSE"}
         if e.code in (429, 503):
-            body.setdefault("retry_after_seconds", int(e.headers.get("Retry-After") or 30))
+            wait = e.headers.get("Retry-After") or ""  # 초가 아니라 날짜로 올 수도 있다
+            body.setdefault("retry_after_seconds", int(wait) if wait.isdecimal() else 30)
         return e.code, body
     except (OSError, ValueError):
         return 0, {"error": "젠랭크에 연결하지 못했습니다", "code": "OFFLINE"}
 
 
 def remember(h):
-    for name, header in (("day", "X-Quota-Remaining"), ("dayLimit", "X-Quota-Limit"), ("month", "X-Quota-Month-Remaining"), ("minute", "X-RateLimit-Remaining")):
+    for name, header in (("day", "X-Quota-Remaining"), ("dayLimit", "X-Quota-Limit"), ("month", "X-Quota-Month-Remaining"), ("monthLimit", "X-Quota-Month-Limit"), ("minute", "X-RateLimit-Remaining")):
         if h.get(header) is not None:
             QUOTA[name] = h.get(header)
 
@@ -140,6 +144,23 @@ def fetch(path, query, who=""):
         if old and status in (0, 429, 500, 503):
             return 200, {"data": old["data"], "at": old["at"], "stale": True}
         return status or 502, {k: body[k] for k in ("error", "code", "retry_after_seconds") if k in body}
+
+
+def for_pages(path, query):
+    """자료 페이지를 새 주 측정으로 바꿀 때. 방문자 몫과 같은 하루 한도 안에서만 부른다."""
+    status, body = fetch(path, query, "pages")
+    if status != 200 or body["stale"]:
+        raise RuntimeError(status)
+    return body["data"]
+
+
+def spare():
+    """남은 한도가 넉넉할 때만 뒤에서 다시 읽는다. 사람들이 게임에서 쓸 몫을 남긴다."""
+    left = lambda a, b: not QUOTA.get(b) or int(QUOTA.get(a, 0)) > int(QUOTA[b]) / 2  # noqa: E731
+    return bool(KEYS.key) and left("day", "dayLimit") and left("month", "monthLimit")
+
+
+PAGES = pages.Pages(market.Store(for_pages, spare))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -189,7 +210,20 @@ class Handler(BaseHTTPRequestHandler):
             if not allowed(path, q):
                 return self.send(404, {"error": "허용하지 않는 주소", "code": "NOT_ALLOWED"})
             return self.send(*fetch(path, q, self.visitor()))
-        self.file(urllib.parse.unquote(u.path))
+        path = urllib.parse.unquote(u.path)
+        found = PAGES.route(path)
+        if not found:
+            return self.file(path)
+        status, kind, body = found
+        if status in (301, 302):
+            return self.move(status, body)
+        self.send(status, body.encode(), kind, "no-cache")
+
+    def move(self, status, to):
+        self.send_response(status)
+        self.send_header("Location", to)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def file(self, path):
         try:
@@ -233,8 +267,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, {"key": True, "saved": saved, "checked": status == 200})
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # 기본값 5로는 여러 사람이 한꺼번에 열 때 CSS나 그림 요청이 거절된다
+
+
 def main():
-    server = ThreadingHTTPServer(("0.0.0.0" if PUBLIC else "127.0.0.1", PORT), Handler)
+    server = Server(("0.0.0.0" if PUBLIC else "127.0.0.1", PORT), Handler)
     print(f"Launch Lab: http://localhost:{PORT}", flush=True)
     try:
         server.serve_forever()

@@ -1,9 +1,10 @@
 // SNS 공유용 카드 세 가지: 캐릭터 수집 카드, CEO 뉴스 속보, 친구 대결 결과. 내용은 모두 이 판의 장부에서 계산한다
+import { root } from './places.js';
 import { CEO } from './quiz.js';
 import { person, shop, paint, mark, LOOKS, INK } from './pixel.js';
 import { ANIMALS, BOX, drawAnimal, ready } from './animals.js';
 import { won, int, josa, recent } from './fmt.js';
-import { topRate, MONTHS } from './engine.js';
+import { topRate } from './engine.js';
 import { ownCash, joyOf, openIds, cut } from './state.js';
 import { styleOf } from './report.js';
 import { rankOf, badgesOf, AWARDS } from './awards.js';
@@ -86,16 +87,16 @@ export function battle(st) {
 
 // 기록실: 판이 끝날 때마다 카드와 업적을 남긴다. 망해도 사라지지 않는다
 export function keep(album, st) {
-  const g = st.game, A = album || { cards: {}, badges: {}, runs: [] }; if (!g?.over || !g.ledger.length || A.runs.some(x => x.seed === g.seed)) return A;
+  const g = st.game, A = album || { cards: {}, badges: {}, runs: [] }; if (!g?.over || !g.ledger.length || A.runs.some(x => x.seed === g.seed && (x.run || 0) === (g.run || 0))) return A;
   const c = ceoCard(st), old = A.cards[c.code], cards = { ...A.cards, [c.code]: { tier: Math.max(c.tier, old?.tier ?? 0), n: (old?.n || 0) + 1 } }, badges = { ...A.badges };
   for (const b of badgesOf(g)) if (b.month) badges[b.id] = (badges[b.id] || 0) + 1;
-  return { cards, badges, runs: [{ seed: g.seed, brand: g.cfg.brand.name, code: c.code, tier: c.tier, months: g.month, dead: g.over.kind !== 'done', cash: Math.round(Math.max(0, ownCash(g))), level: levelOf(g.ledger, g.cfg.home).name }, ...A.runs].slice(0, 12) };
+  return { cards, badges, runs: [{ seed: g.seed, run: g.run || 0, brand: g.cfg.brand.name, code: c.code, tier: c.tier, months: g.month, dead: g.over.kind !== 'done', cash: Math.round(Math.max(0, ownCash(g))), level: levelOf(g.ledger, g.cfg.home).name }, ...A.runs].slice(0, 12) };
 }
 export const ALL = AWARDS.length;
 
 // ---- 그림 (1080 x 1350)
 const W = 1080, H = 1350, CREAM = '#fff9ec', CHAR = '#3b3643';
-export const site = () => /^(localhost|127\.)/.test(location.hostname) ? 'Launch Lab' : (location.host + location.pathname).replace(/\/$/, '');
+export const site = () => /^(localhost|127\.)/.test(location.hostname) ? 'Launch Lab' : (location.host + root()).replace(/\/$/, '');
 function pen(c) {
   c.width = W; c.height = H; const x = c.getContext('2d'), font = getComputedStyle(document.body).fontFamily;
   const set = (size, weight) => { x.font = `${weight} ${size}px ${font}`; };

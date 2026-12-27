@@ -1,5 +1,5 @@
 // 사건을 쓰는 도구. 사건 파일(events.js, tales.js)이 함께 쓴다
-import { cut, last, openIds, modOf, joyOf } from './state.js';
+import { cut, last, openIds, joyOf } from './state.js';
 export const abroad = s => openIds(s).filter(id => id !== s.cfg.home), goods = s => s.cfg.product.kind === 'goods', K = s => s.cfg.product.kind, H = s => s.markets[s.cfg.home];
 export const all = (s, k, f) => openIds(s).forEach(id => { s.markets[id][k] = cut(f(s.markets[id][k]), 0, 1); });
 export const joy = (s, d) => { s.joy = cut(joyOf(s) + d, 0, 100); }, trust = (s, d) => all(s, 'trust', x => x + d / 100), craft = (s, d) => { s.quality = cut(s.quality + d, 5, 100); };

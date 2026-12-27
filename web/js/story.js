@@ -2,8 +2,8 @@
 import { h, raw, won, int, pct, tag, lineChart } from './ui.js';
 import { eventSvg, faceSvg, iconSvg, LOOKS } from './pixel.js';
 import { CAST, FRIENDS, roleOf } from './cast.js';
-import { titleOf, LEANS } from './events.js';
-import { METERS, modText, modName, badMod, joyOf, owedOf, openIds, unitCost } from './state.js';
+import { titleOf } from './events.js';
+import { METERS, modText, modName, badMod, joyOf, owedOf } from './state.js';
 import { feedOf, voiceOf, TONES, fits, imageText } from './sns.js';
 import { odds, notes, replyOdds } from './partner.js';
 import { grades, styleOf, mirror, swingText } from './report.js';
@@ -89,7 +89,7 @@ export function partnerCard(st) {
 // 창업 성적표
 export function reportCard(st) {
   const g = st.game, G = grades(g, st.log), s = styleOf(g), asked = (st.log || []).filter(x => x.asked).length, L = g.ledger, replies = L.filter(x => x.sns).length, m = mirror(st.me?.code, s);
-  return h`<section class="card fun rep1"><div class="row between"><h2>창업 성적표</h2>${g.over ? h`<button class="pbtn" data-act="cardimg">이미지로 저장</button>` : ''}</div><div class="gr">${G.map(x => h`<div><b class="g${x.g}">${x.g}</b><div><h3>${x.k}</h3><p class="tiny">${x.t}</p></div></div>`)}</div></section>
+  return h`<section class="card fun rep1"><h2>과목별 점수</h2><div class="gr">${G.map(x => h`<div><b class="g${x.g}">${x.g}</b><div><h3>${x.k}</h3><p class="tiny">${x.t}</p></div></div>`)}</div></section>
   ${s ? h`<section class="card fun rep2"><h2>나는 어떻게 정하는 사장이었나</h2><div class="grid2"><div><p class="sty">${s.n < 3 ? '결정이 세 번 넘게 쌓이면 나옵니다' : s.name}</p>${s.n < 3 ? '' : h`<p>${s.line}${s.even ? ` ${josa(s.by[1].name, '과', '와')} 같은 횟수였습니다.` : ''} ${m}</p>`}<ul class="why"><li>${asked ? `사건 ${s.n}번 가운데 ${asked}번은 석 달 뒤를 비교해 보고 정했습니다.` : `사건 ${s.n}번을 모두 비교 없이 바로 정했습니다.`}</li><li>${replies ? `손님 댓글에 ${L.length}달 중 ${replies}번 답했습니다.` : '손님 댓글에는 한 번도 답하지 않았습니다.'}${voiceOf(g).steady ? ` 팔로워가 기억하는 이미지는 "${TONES[voiceOf(g).k][0]}"입니다.` : ''}</li></ul></div><div>${s.by.map(x => h`<div class="lean"><span>${x.name}</span><i>${Array.from({ length: Math.max(s.by[0].n, 1) }, (_, k) => h`<i class="${k < x.n ? 'on' : ''}"></i>`)}</i><b class="num">${x.n}</b></div>`)}</div></div></section>` : ''}
   ${swingCard(st)}`;
 }

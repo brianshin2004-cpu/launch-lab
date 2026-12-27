@@ -1,0 +1,524 @@
+"""검색엔진과 처음 온 사람이 바로 읽는 HTML. 게임 화면(/, /test, /simulation)의 첫 HTML과 자료 페이지를 서버에서 그린다."""
+import datetime, json, os, re
+from html import escape as e
+from pathlib import Path
+from urllib.parse import quote
+
+import market
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "https://launch-lab-x0og.onrender.com").rstrip("/")
+GENRANK = "https://www.genrank.com/ko-kr"
+# 나라마다 젠랭크 지수가 따로 있다: 우리 주소, 이름, 젠랭크 주소, 게임의 시장, 재는 주기
+LANDS = {"ko": ("", "한국", "ko-kr", "KR", "매주"), "en": ("us", "북미", "en-us", "US", "매달"), "ja": ("jp", "일본", "ja-jp", "JP", "매달")}
+S = json.loads((ROOT / "shared/screens.json").read_text("utf8"))
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2b2c'/%3E%3Cpath d='M7 23 25 9' "
+        "stroke='%23ff6a3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='23' r='3.5' fill='%23fff'/%3E%3C/svg%3E")
+# 게임 화면: 제목, 설명, 공유 그림
+GAME = {
+    "": ("나도 CEO 재질일까? | Launch Lab 창업 시뮬레이터", "1분 테스트로 내 창업가 유형을 찾고, AI가 실제로 추천하는 브랜드들과 겨루며 24개월 동안 가게를 키워 보는 무료 웹 게임입니다. 데이터 출처: GenRank.com", "og.png"),
+    "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
+    "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og.png"),
+}
+NAV = [("test", "유형 테스트"), ("types", "창업가 도감"), ("market", "시장 탐정"), ("simulation", "창업하기")]
+
+
+def url(kind, slug=""):
+    return f"/{kind}/{quote(slug, safe='')}" if slug else f"/{kind}"
+
+
+def gr(kind, slug, text="GenRank.com에서 보기", cls="src", lang="ko"):
+    """그 숫자가 나온 젠랭크 페이지. c 분야, e 브랜드, q 질문"""
+    return f'<a class="{cls}" href="https://www.genrank.com/{LANDS[lang][2]}/{kind}/{quote(slug, safe="")}" target="_blank" rel="noopener">{e(text)}</a>'
+
+
+def day(iso):
+    y, m, d = iso.split("-")
+    return f"{y}년 {int(m)}월 {int(d)}일"
+
+
+def pct(a, b):
+    v = a / b * 100 if b else 0
+    return f"{v:.1f}" if v < 10 else f"{v:.0f}"
+
+
+def level(d):
+    return "매우 어려움" if d > .7 else "어려움" if d > .55 else "보통" if d > .4 else "쉬운 편"
+
+
+def period(c):
+    if c["from"] == c["week"]:
+        return f"{day(c['week'])} 주"
+    return f"{day(c['from'])} 주부터 {day(c['week'])} 주까지"
+
+
+def tag(kind):
+    return {"real": '<span class="tag real">젠랭크</span>', "calc": '<span class="tag calc">계산</span>'}[kind]
+
+
+def bars(items):
+    """(이름 HTML, 횟수, 전체, 오른쪽 글)"""
+    top = max((a / b for _, a, b, _ in items if b), default=0) or 1
+    return "".join(f'<div class="hb"><span>{n}</span><span class="t"><i style="width:{a / b / top * 100 if b else 0:.1f}%"></i></span><span class="n">{t}</span></div>' for n, a, b, t in items)
+
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **obj}, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
+def head(path, title, desc, image="og.png", extra="", base=""):
+    here = SITE + (path if path != "/" else "/")
+    return f"""<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{here}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Launch Lab">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="{here}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{SITE}/{image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/{image}">
+<link rel="icon" href="{ICON}">
+<link rel="stylesheet" href="{base}css/app.css">
+{extra}"""
+
+
+def without_spot(html):
+    return re.sub(r"(?s)<!--spot-->.*?<!--/spot-->", "", html)
+
+
+class Pages:
+    """links: 자료 페이지 주소 앞에 붙일 것. 서버에서는 비우고, 화면 파일만 올리는 곳에서는 서버 주소를 쓴다."""
+
+    def __init__(self, store=None, links=""):
+        self.store, self.links = store or market.Store(), links
+
+    def cats(self):
+        return [(k, c) for k in market.CATEGORIES if (c := self.store.get(k)) and c["brands"]]
+
+    # ---- 시장 탐정
+    def find(self, f, c, level="h3"):
+        """발견 하나: 한 줄 결론, 근거 숫자, 원본과 측정 주, 게임으로 가는 단추"""
+        n, u = c["name"], lambda kind, slug: self.links + url(kind, slug)  # noqa: E731
+        if f["kind"] == "gap":
+            b, q, first = f["brand"], f["b"], f["b"]["brands"][0]
+            title = f'{n} {b["rank"]}위 {b["name"]}, 질문만 바꿨는데 {f["diff"]:.1f}%p 차이'
+            text = self.meaning(f)
+            rows = ""
+            how = f'막대는 질문마다 AI 답변 {f["n"]}개 가운데 이 이름이 나온 비율입니다. {gr("e", b["slug"], "브랜드 원본")}'
+        elif f["kind"] == "hidden":
+            q = f["q"]
+            title = f'"{q["text"]}"의 1위는 분야 {f["at"]}위 {f["name"]}' if f["at"] else f'"{q["text"]}"의 1위는 분야 {q["listed"]}위 안에도 없는 {f["name"]}'
+            text = f'{e(n)} 순위표 위쪽만 보면 놓치는 이름입니다. 이 질문에서는 {f["n"]}번 중 {f["a"]}번으로 가장 자주 불렸습니다. 분야 1위가 아니어도 질문 하나의 1위는 될 수 있다는 뜻입니다.'
+            at = dict(zip([x[0] for x in q["brands"]], q["place"]))
+            rows = [(f'{e(x[1])} <span class="sub tiny">분야 {f"{at[x[0]]}위" if at[x[0]] else "순위 밖"}</span> {gr("e", x[0], "원본")}', x[2], x[3], f"{x[2]}/{x[3]}") for x in q["brands"][:4]]
+            how = f'막대는 이 질문의 AI 답변 가운데 이름이 나온 비율입니다. {gr("q", q["slug"], "질문 원본")}'
+        else:
+            q = None
+            share = f["share"] * 100
+            title = f'{n}, 상위 5곳을 다 합쳐도 {share:.0f}%'
+            text = f'순위표에 오른 {f["listed"]}개 이름이 불린 횟수를 모두 더해 보니 상위 5곳의 몫은 {share:.0f}%였습니다. 나머지 {100 - share:.0f}%는 6위부터 {f["listed"]}위까지 나눠 가졌습니다. {"큰 이름 몇 곳이 독차지한 시장이 아닙니다." if share < 40 else "상위 몇 곳에 추천이 몰린 시장입니다."}'
+            rows = [(f"1위부터 5위 {gr('c', f['key'], '원본')}", share, 100, f"{share:.0f}%"), (f"6위부터 {f['listed']}위", 100 - share, 100, f"{100 - share:.0f}%")]
+            how = "막대는 순위표 이름들이 불린 횟수의 합에서 차지하는 몫입니다."
+        label = {"gap": "질문별 추천 차이", "hidden": "숨은 강자", "even": "추천 쏠림"}[f["kind"]]
+        week = day((q or c)["week"])
+        go = f'/simulation?cat={quote(f["key"])}' + (f'&amp;ask={quote(q["slug"], safe="")}' if q else "")
+        return f"""<article class="find"><p class="tiny"><b class="no">{label}</b> <span class="sub">{week} 주까지 4주 측정</span></p><{level}>{e(title)}</{level}><p>{text}</p>
+<div class="proof">{bars(rows) if rows else self.duel(f)}<p class="tiny sub">{how} 횟수 {tag('real')} 비교와 해석 {tag('calc')}</p></div><a class="pbtn go" href="{self.links}{go}">{'이 질문을 노리고 창업하기' if q else '이 분야로 창업하기'}</a>{self.keep(f, c) if f["kind"] == "gap" else ""}</article>"""
+
+    def meaning(self, f):
+        q, b, first = f["b"], f["brand"], f["b"]["brands"][0]
+        rest = "" if first[0] == b["slug"] else f' 이 질문에서 가장 자주 불린 이름은 <b>{e(first[1])}</b>({first[2]}/{first[3]})입니다.'
+        return f'"{e(f["a"]["text"])}"라고 물으면 {f["n"]}번 중 {f["x"]}번 나오는 이름이, "{e(q["text"])}"에는 {f["y"]}번 나왔습니다.{rest} 같은 분야라도 질문을 좁히면 겨룰 상대가 바뀝니다.'
+
+    def duel(self, f, lang="ko"):
+        """같은 브랜드, 두 질문. 막대는 0%부터 100%까지 그대로"""
+        row = lambda q, x, cls: f'<div class="ask1"><span>{self.asklink(q, lang)}</span><b>{x}/{f["n"]} <i>{x / f["n"] * 100:.1f}%</i></b></div><div class="meter {cls}"><i style="width:{x / f["n"] * 100:.1f}%"></i></div>'  # noqa: E731
+        return f"""{row(f['a'], f['x'], '')}{row(f['b'], f['y'], 'low')}<div class="diff"><span>두 질문의 추천 비율 차이 {tag('calc')}</span><strong>{f['diff']:.1f}%p</strong></div>"""
+
+    def asklink(self, q, lang):
+        text = e(q["text"]) if lang != "ko" else f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>'
+        return f'{text} {gr("q", q["slug"], "질문 원본", lang=lang)}'
+
+    def keep(self, f, c):
+        """창업 노트에 담을 내용. 단추가 이 값을 브라우저에 저장한다"""
+        lang, key = c.get("lang", "ko"), market.split(f["key"])[1]
+        note = {"lang": lang, "key": key, "cat": c["name"], "week": f["a"]["week"], "brand": [f["brand"]["slug"], f["brand"]["name"]], "a": [f["a"]["slug"], f["a"]["text"], f["x"], f["n"]], "b": [f["b"]["slug"], f["b"]["text"], f["y"], f["n"]]}
+        return f'<button type="button" class="pbtn" data-note="{e(json.dumps(note, ensure_ascii=False))}">나의 창업 노트에 저장</button>'
+
+    # ---- 시장 탐정 책상: 시장과 분야를 고르고, 두 질문을 견주고, 게임이나 노트로 간다
+    def desk(self, key, c, title, lead):
+        lang, name = c.get("lang", "ko"), market.split(key)[1]
+        land, f = LANDS[lang], market.gap(c)
+        there = lambda l, k: url("market", market.slug_of(k)) + (f"/{LANDS[l][0]}" if l != "ko" else "")  # noqa: E731
+        has = lambda l, k: self.store.get(k if l == "ko" else f"{l}:{k}")  # noqa: E731
+        lands = "".join(f'<option value="{there(l, name if has(l, name) else "products-home-decor")}"{" selected" if l == lang else ""}>{x[1]}</option>' for l, x in LANDS.items() if has(l, "products-home-decor"))
+        kinds = "".join(f'<option value="{there(lang, k)}"{" selected" if k == name else ""}>{e(x["name"])}</option>' for k in market.CATEGORIES if (x := has(lang, k)))
+        old = market.stale(c)
+        state = f'<b class="dotted {"old" if old else ""}">{"저장본" if old else "최신 측정"}</b> {period(c)}. ' + ("새 측정이 나왔을 수 있어 서버가 뒤에서 확인합니다. 그동안 저장해 둔 값을 보여 드립니다." if old else f"{land[1]} 지수는 {land[4]} 새로 나옵니다.")
+        pick = f"""<section class="panel pick" aria-label="시장과 분야 고르기"><div class="f"><label for="land">시장</label><select id="land" data-jump autocomplete="off">{lands}</select></div><div class="f"><label for="kind">분야</label><select id="kind" data-jump autocomplete="off">{kinds}</select></div><p class="tiny" id="state" role="status">{state}</p></section>"""
+        thin = f and f["n"] < market.ENOUGH
+        if f:
+            low = f["b"]
+            go = f'/simulation?cat={quote(name)}' + (f'&amp;ask={quote(low["slug"], safe="")}' if lang == "ko" else f"&amp;to={land[3]}")
+            say = f'<p class="warn">질문마다 답변이 {f["n"]}개뿐입니다. 한두 번의 답으로 비율이 크게 바뀌므로 발견으로 단정하지 않고 참고로만 보여 드립니다.</p>' if thin else f"<p>{self.meaning(f)}</p>"
+            find = f"""<section class="panel big1"><p class="tiny"><b class="no">{'표본이 적어 참고만' if thin else '질문별 추천 차이'}</b></p><h2>{e(f['brand']['name'])}, 질문에 따라 추천 비율이 {f['diff']:.1f}%p 다릅니다</h2><p class="sub">{land[1]}, {e(c['name'])} {f['brand']['rank']}위. 질문마다 AI 답변 {f['n']}개, {period(f['a'])} 측정 {tag('real')}</p>
+{self.duel(f, lang)}{say}<p class="tiny sub">AI 답변에 이름이 나온 비율입니다. 판매량, 시장점유율, 구매 의도가 아닙니다. 같은 측정 주, 같은 답변 수인 질문끼리만 비교합니다.</p>
+<p class="tiny from">출처: GenRank.com {gr('e', f['brand']['slug'], '브랜드 원본', lang=lang)} {gr('q', f['a']['slug'], '질문 1 원본', lang=lang)} {gr('q', f['b']['slug'], '질문 2 원본', lang=lang)} {gr('c', name, '분야 원본', lang=lang)}</p></section>"""
+            act = f"""<section class="panel act1"><h2>이제 어떤 전략을 실험할까요?</h2><p>{'추천이 비어 있는 질문을 노려, 글로 알릴지 광고로 알릴지 정해 봅니다.' if lang == 'ko' else f'같은 분야로 한국에서 가게를 열고, 관심 시장 칸에 {land[1]} 표시를 해 둡니다. 언제 진출할지는 게임에서 정합니다.'}</p><a class="pbtn go" href="{go}">이 시장에서 창업 실험하기</a>{self.keep({**f, 'key': key}, c)}<p class="tiny" id="noted" role="status"></p></section>"""
+        else:
+            find = f"""<section class="panel big1"><p class="tiny"><b class="no">분석 불가</b></p><h2>견줄 수 있는 질문이 아직 없습니다</h2><p>같은 브랜드가 같은 주에, 같은 수의 답변으로 측정된 질문이 두 개 있어야 비율을 비교할 수 있습니다. 이 분야는 그 조건을 채우지 못해 아무 차이도 만들어 내지 않았습니다.</p><p class="tiny from">출처: GenRank.com {gr('c', name, '분야 원본', lang=lang)}</p></section>"""
+            act = f"""<section class="panel act1"><h2>다른 분야를 골라 보세요</h2><p>분석이 없어도 이 분야로 창업해 볼 수는 있습니다.</p><a class="pbtn go" href="/simulation?cat={quote(name)}">이 분야로 창업해 보기</a></section>"""
+        return f"""<div class="who2"><img src="/img/owl.png" width="372" height="320" alt="부엉이 탐정"><div><h1>{title}</h1><p class="lead">{lead}</p></div></div>
+{pick}<div class="desk">{find}<aside>{act}<section class="panel" id="notes"><h2>나의 창업 노트</h2><p class="sub tiny">저장한 분석은 이 브라우저에만 남습니다. 새 측정이 나오면 그때와 비교할 수 있습니다.</p><noscript>노트를 쓰려면 자바스크립트를 켜 주세요.</noscript></section></aside></div>"""
+
+    # ---- 이번 주 랭킹: 지난 측정과 견준 상위 10위
+    def moved(self, x, here):
+        """순위 옆 표시. here: 10위 안에 있는 이름인가"""
+        _, _, now, was = x
+        if not was:
+            return '<b class="mv new">새 이름</b> <span class="sub tiny">지난 측정 순위 없음</span>'
+        if here and was > market.TOP:
+            return f'<b class="mv new">새로 진입</b> <span class="sub tiny">지난 {was}위</span>'
+        if now == was:
+            return '<span class="mv">그대로</span>'
+        return f'<b class="mv {"up" if now < was else "down"}">{"▲" if now < was else "▼"} {abs(now - was)}</b> <span class="sub tiny">지난 {was}위</span>'
+
+    def ranking(self, key, c):
+        """분야 하나의 순위 변화"""
+        lang, name = c.get("lang", "ko"), market.split(key)[1]
+        m, head = market.changes(c), f'이번 {"주" if lang == "ko" else "달"} 랭킹'
+        if not m:
+            why = "젠랭크가 준 이번 측정 자료에 견줄 지난 순위가 없어 오르내림을 적지 않습니다." if "moves" in c else "지난 측정과 견줄 순위를 아직 받지 못했습니다. 받기 전에는 오르내림을 적지 않습니다."
+            return f'<section class="card" id="ranking"><h2>{head}</h2><p class="sub">{why} {gr("c", name, "젠랭크 순위표", lang=lang)}</p></section>'
+        known = {b["slug"] for b in c["brands"]} if lang == "ko" else set()
+        link = lambda x: f'<a href="{url("brands", x[0])}">{e(x[1])}</a>' if x[0] in known else f"{e(x[1])} {gr('e', x[0], '원본', lang=lang)}"  # noqa: E731
+        rows = "".join(f'<li><b class="num">{x[2]}</b><span>{link(x)}</span><span class="mvs">{self.moved(x, True)}</span></li>' for x in m["top"])
+        out = "".join(f'<li>{e(x[1])} <span class="sub tiny">지난 {x[3]}위, 지금 {x[2]}위</span> {gr("e", x[0], "원본", lang=lang)}</li>' for x in m["out"])
+        gone = len(m["new"]) - len(m["out"])
+        return f"""<section class="card" id="ranking"><h2>{head} {tag('real')}</h2><p class="sub tiny">{day(m['week'])} 측정 순위를 {day(m['before'])} 측정 순위와 견주었습니다. 순위는 젠랭크가 매긴 그대로이고, 몇 칸 움직였는지만 셌습니다 {tag('calc')}. {gr('c', name, '전체 순위', lang=lang)}</p>
+<ol class="rk">{rows}</ol>{f'<h3>10위 밖으로 내려간 이름</h3><ul>{out}</ul>' if out else ''}{f'<p class="sub tiny">10위 밖으로 내려간 이름 가운데 {gone}개는 지금 50위 안에 없어 적지 않았습니다.</p>' if out and gone > 0 else ''}</section>"""
+
+    def rankings(self):
+        """여덟 분야를 한눈에: 어디가 가장 많이 움직였나"""
+        L = [(k, c, m) for k, c in self.cats() if (m := market.changes(c))]
+        if not L:
+            return ""
+        L.sort(key=lambda x: (-len(x[2]["new"]), -x[2]["moved"]))
+        names = lambda xs, f: "<span>" + ", ".join(f(x) for x in xs[:2]) + (f" 외 {len(xs) - 2}곳" if len(xs) > 2 else "") + "</span>" if xs else '<span class="sub">없음</span>'  # noqa: E731
+        rows = "".join(f"""<tr><td><a href="{url('market', market.slug_of(k))}#ranking">{e(c['name'])}</a></td><td data-th="오른 이름">{names(m['up'], lambda x: f'{e(x[1])} <b class="mv up">▲ {x[3] - x[2]}</b>')}</td><td data-th="새로 든 이름">{names(m['new'], lambda x: f'{e(x[1])} <b class="mv new">{x[2]}위</b>')}</td><td data-th="내려간 이름">{names(m['down'] + m['out'], lambda x: f'{e(x[1])} <b class="mv down">▼ {x[2] - x[3]}</b>')}</td><td class="tiny" data-th="견준 두 주"><span><span class="day">{e(m['before'])}</span> <br><span class="day">{e(m['week'])}</span></span></td><td data-th="젠랭크">{gr('c', k, '원본')}</td></tr>""" for k, c, m in L)
+        k, c, m = L[0]
+        some = len(L) < len(self.cats())
+        tied = [x for x in L if len(x[2]["new"]) == len(m["new"])]
+        most = ", ".join(f"<b>{e(x[1]['name'])}</b>" for x in tied) + (f"({len(m['new'])}곳)" if len(tied) == 1 else f" {len(tied)}개 분야(각 {len(m['new'])}곳)")
+        say = f'10위 안에 새 이름이 가장 많이 들어온 분야는 {most}입니다. 순위가 굳은 분야보다 새 가게가 끼어들 여지를 시험해 보기 좋습니다.' if m["new"] and not some else f'<b>{e(c["name"])}</b>에서는 상위 10자리 가운데 {m["moved"]}자리가 바뀌었습니다.'
+        return f"""<section class="card" id="ranking"><h2>이번 주 랭킹 {tag('real')}</h2><p>{say} <a href="{self.links}/simulation?cat={quote(k)}">{e(c['name'])} 분야로 창업해 보기</a></p><div class="scroll"><table><thead><tr><th>분야</th><th>오른 이름</th><th>10위 안에 새로 든 이름</th><th>내려간 이름</th><th class="day">견준 두 주</th><th class="day">젠랭크</th></tr></thead><tbody>{rows}</tbody></table></div><p class="sub tiny" style="margin-top:10px">젠랭크가 매긴 순위를 지난 측정 순위와 견준 것입니다. 움직인 칸 수는 게임이 셌습니다 {tag('calc')}. 상위 10위에서 일어난 일만 봅니다.{' 지난 순위를 받은 분야만 실었습니다.' if some else ''}</p></section>"""
+
+    def abroad(self, key, lang):
+        """북미와 일본: 한국 주소가 없는 브랜드와 질문이라 모두 젠랭크 원본으로 잇는다"""
+        c, land = self.store.get(f"{lang}:{key}"), LANDS[lang]
+        if not c or not c["brands"]:
+            return None
+        n = c["name"]
+        brands = bars([(f'{b["rank"]}. {e(b["name"])} {gr("e", b["slug"], "원본", lang=lang)}', b["mentions"], b["trials"], f'{b["mentions"]}/{b["trials"]}') for b in c["brands"]])
+        asks = "".join(f'<li><span>{e(q["text"])} {gr("q", q["slug"], "원본", lang=lang)}</span><span class="sub tiny">가장 자주 나온 이름: {", ".join(f"{e(x[1])} {x[2]}/{x[3]}" for x in q["brands"][:3])}</span></li>' for q in c["questions"])
+        body = f"""{self.desk(f'{lang}:{key}', c, f'시장 탐정: {land[1]}의 {e(n)}', f'{land[1]} 손님이 자기 말로 물었을 때 AI가 부른 이름입니다. 질문은 원문 그대로 옮겼습니다.')}
+<div class="grid2"><section class="card"><h2>AI가 추천하는 브랜드 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">AI 답변 가운데 이름이 나온 횟수, {period(c)}. 순서는 젠랭크 순위입니다. {gr('c', key, '전체 순위', lang=lang)}</p>{brands}</section>
+<section class="card"><h2>손님이 AI에게 묻는 말 {tag('real')}</h2><ol class="q">{asks}</ol></section></div>
+{self.ranking(f'{lang}:{key}', c)}
+<p class="sub">한국의 같은 분야: <a href="{url('market', market.slug_of(key))}">{e(n)}</a></p>"""
+        return self.doc(f"{url('market', market.slug_of(key))}/{land[0]}", f"{land[1]} {n} 시장: AI 추천 브랜드와 질문 비교 | Launch Lab", f"{land[1]}에서 {n} 추천을 물었을 때 AI가 자주 부른 브랜드는 {', '.join(b['name'] for b in c['brands'][:3])}. {day(c['week'])} 주 측정, 출처: GenRank.com", body, trail=[("market", "시장 탐정"), (url("market", market.slug_of(key))[1:], n)], here="market")
+
+    def facts(self, lang, key):
+        """노트가 저장한 값과 지금 값을 견줄 때 읽는다"""
+        c = self.store.get(key if lang == "ko" else f"{lang}:{key}") if lang in LANDS and key in market.CATEGORIES else None
+        return c and {"week": c["week"], "old": market.stale(c), "qs": [[q["slug"], q["week"]] for q in c["questions"]], "brands": {b["slug"]: {q["slug"]: x[1:3] for q in c["questions"] for x in q["top"] if x[0] == b["slug"]} for b in c["brands"]}}
+
+    def best(self, n):
+        """분야를 통틀어 가장 의외인 발견. 같은 분야와 같은 종류가 이어지지 않게 고른다"""
+        L = sorted(((f, c) for k, c in self.cats() for f in market.finds(k, c) if f["kind"] != "even"), key=lambda x: -x[0]["weight"])
+        out = []
+        for kind in ("gap", "hidden"):
+            out += [next(((f, c) for f, c in L if f["kind"] == kind and f["key"] not in [x["key"] for x, _ in out]), None)]
+            out = [x for x in out if x]
+        rest = [x for x in L if x[0]["key"] not in [f["key"] for f, _ in out]]
+        for x in rest:
+            if x[0]["key"] not in [f["key"] for f, _ in out]:
+                out.append(x)
+        return out[:n]
+
+    def clue(self, slug):
+        """게임이 가게를 열 때 읽는 발견 하나"""
+        for k, c in self.cats():
+            for q in c["questions"]:
+                if q["slug"] == slug and q["brands"]:
+                    lost = next((b for b in c["brands"][:3] for x in q.get("top", []) if x[0] == b["slug"] and x[2] >= market.ENOUGH and not x[1] and not x[3]), None)
+                    return {"slug": slug, "text": q["text"], "key": k, "name": c["name"], "week": q["week"], "top": [x[1:] for x in q["brands"][:3]], "lost": lost and [lost["rank"], lost["name"]], "cites": [[t, round(a / b, 3)] for t, a, b in c["types"][:2]]}
+        return None
+
+    # ---- 게임 화면
+    def spot(self):
+        """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
+        cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
+<p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
+        finds = "".join(self.find(f, c) for f, c in self.best(2))
+        found = f"""<h2>시장 탐정: 순위표만 봐서는 모르는 사실</h2><p class="sub">GenRank.com이 잰 AI 추천 횟수를 서로 견주어 찾았습니다. 그 틈으로 가게를 열어 보거나, 노트에 담아 두었다가 새 측정과 비교할 수 있습니다.</p><div class="finds">{finds}</div><p><a href="{self.links}/market">시장과 분야를 골라 직접 조사하기</a></p>""" if finds else ""
+        return f"""{found}<h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul>"""
+
+    def shell(self, name):
+        title, desc, image = GAME[name]
+        about = {"@type": "WebApplication", "name": "나도 CEO 재질일까? - Launch Lab", "url": f"{SITE}/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": GAME[""][1],
+                 "image": f"{SITE}/og.png", "isBasedOn": "https://www.genrank.com", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}
+        spot = f'<section id="spot"{" hidden" if name else ""}><!--spot-->{self.spot()}<!--/spot--></section>'
+        body = {"": S["home"].replace('<div id="slot"></div>', f'<div id="slot">{spot}</div>'), "test": S["quiz"] + self.asked(), "simulation": self.about()}[name]
+        return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+{head(f'/{name}', title, desc, image, ld(about))}
+</head>
+<body>
+<header id="top">{S['top']}</header>
+<main id="app" tabindex="-1">{body}</main>
+{spot if name else ''}
+<footer id="foot">{S['foot']}</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>자바스크립트를 켜야 시뮬레이션을 돌릴 수 있습니다.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
+"""
+
+    def asked(self):
+        q = "".join(f"<li><b>{e(t)}</b><br>{' / '.join(e(a) for a in pair)}</li>" for t, pair in S["questions"])
+        return f"""<section class="card" style="max-width:760px;margin:18px auto 0"><h2>무엇을 묻나요?</h2><ol class="ask">{q}<li><b>요즘 자꾸 눈이 가는 건?</b><br>{', '.join(map(e, S['interests']))}</li><li><b>무엇을 팔아 보고 싶어요?</b><br>{', '.join(e(s[0]) for s in S['styles'])}</li></ol><p>답을 모으면 <a href="{url('types')}">여덟 창업가 유형</a> 가운데 하나가 나옵니다. 재미로 보는 테스트이며 심리 검사가 아닙니다.</p></section>"""
+
+    def about(self):
+        return f"""<div class="doc"><h1>24개월 창업 시뮬레이션</h1><p class="lead">가게를 열기 전에 두 해를 먼저 살아 봅니다. 노점에서 시작해 글로벌 본사까지, 매달의 시간과 돈을 직접 정합니다.</p>
+<div class="grid2"><section class="card"><h2>이렇게 진행됩니다</h2><ol><li>팔고 싶은 것과 가게 이름, 가격을 정합니다.</li><li>달마다 일할 시간, 광고비, 이달의 홍보를 고릅니다.</li><li>별점 1점 리뷰, 재고 부족, 라이벌의 할인 같은 사건이 생기면 직접 결정합니다.</li><li>24개월을 버티거나 통장이 바닥나면 성적표와 "그때 다르게 골랐다면"을 봅니다.</li></ol></section>
+<section class="card"><h2>실제 데이터와 계산을 나눕니다</h2><p>경쟁 브랜드와 AI 추천 횟수, 인용 비율은 <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>이 잰 값입니다. 매출, 현금, 내 가게의 순위는 게임이 계산합니다. 실제 수익을 예측하지 않습니다.</p><p style="margin-top:8px"><a href="{url('market')}">분야별 시장부터 보기</a></p></section></div></div>"""
+
+    # ---- 자료 페이지
+    def doc(self, path, title, desc, body, image="og-market.png", trail=(), here=""):
+        crumbs = [("", "Launch Lab"), *trail]
+        nav = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == here else ""}>{t}</a>' for p, t in NAV)
+        road = " / ".join([f'<a href="/{p}">{e(t)}</a>' for p, t in crumbs])
+        info = {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{p}"} for i, (p, t) in enumerate([*crumbs, (path[1:], title.split(" | ")[0])])]}
+        return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+{head(path, title, desc, image, ld(info), '/')}
+</head>
+<body>
+<header id="top"><div class="bar"><a class="logo" href="/">Launch Lab</a><nav aria-label="페이지">{nav}</nav></div></header>
+<main class="doc"><p class="tiny sub road">{road}</p>
+{body}
+</main>
+<footer id="foot"><p>데이터 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 순위는 GenRank.com이 AI 서비스마다 비중을 두어 매긴 값이라 횟수 순서와 다를 수 있습니다. {tag('calc')}이 붙은 값과 설명은 Launch Lab이 쓴 것이며 GenRank.com의 견해가 아닙니다. AI가 이름을 말한 횟수일 뿐 품질 평가나 추천이 아닙니다.</p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/detective.js"></script>
+</body>
+</html>
+"""
+
+    def go(self, key, name, ask=""):
+        if ask:
+            return f"""<section class="gocard"><div><h2>이 질문의 답이 될 수 있을까요?</h2><p>이 질문을 노리는 가게를 열고, 글로 알릴지 광고로 알릴지 정해 24개월을 돌려 봅니다.</p></div><a class="pbtn go" href="/simulation?cat={quote(key)}&amp;ask={quote(ask, safe='')}">이 질문을 노리고 창업하기</a></section>"""
+        return f"""<section class="gocard"><div><h2>{e(name)} 가게를 열면 어떻게 될까요?</h2><p>이 브랜드들을 상대로 24개월을 돌려 봅니다. 가입 없이 바로 시작합니다.</p></div><a class="pbtn go" href="/simulation?cat={quote(key)}">이 분야로 창업해 보기</a></section>"""
+
+    def types(self):
+        cards = "".join(f"""<article id="{t['img']}"><img src="/img/{t['img']}.png" width="372" height="320" alt="{e(t['animal'])} 캐릭터" loading="lazy"><h2>{e(t['name'])}</h2><p class="sub">{e(t['line'])}</p><p><b>잘하는 것</b> {e(t['good'])}</p><p><b>조심할 것</b> {e(t['care'])}</p></article>""" for t in S["types"])
+        body = f"""<h1>창업가 도감: 여덟 사장님</h1><p class="lead">만들기와 알리기, 지르기와 재보기, 한 우물과 판 키우기. 세 가지 성향이 만나 여덟 유형이 됩니다. 게임에서는 유형에 따라 첫 달 시간과 광고비가 달라집니다.</p>
+<p class="row"><a class="pbtn go" href="/test">내 유형 찾기 (1분)</a></p><div class="book">{cards}</div><p class="sub">재미로 보는 테스트이며 심리 검사가 아닙니다.</p>"""
+        return self.doc("/types", "창업가 유형 8가지 도감 | 나도 CEO 재질일까?", f"{', '.join(t['name'] for t in S['types'][:4])} 등 창업가 여덟 유형의 강점과 조심할 점. 질문 10개로 내 유형을 찾아보세요.", body, "og-types.png", here="types")
+
+    def markets(self):
+        L = sorted(self.cats(), key=lambda x: market.difficulty(x[1]))
+        if not L:
+            return None
+        (_, lo), (_, hi) = L[0], L[-1]
+        rows = "".join(f"""<tr><td><a href="{url('market', market.slug_of(k))}">{e(c['name'])}</a></td><td>{market.difficulty(c) * 100:.0f}점</td><td><a href="{url('brands', c['brands'][0]['slug'])}">{e(c['brands'][0]['name'])}</a></td><td>{pct(c['brands'][0]['mentions'], c['brands'][0]['trials'])}번</td><td>{e(c['week'])}</td><td>{gr('c', k, '원본')}</td></tr>""" for k, c in L)
+        best = max((c for _, c in L), key=lambda c: c["brands"][0]["mentions"] / c["brands"][0]["trials"])
+        b = best["brands"][0]
+        top = self.best(len(L))
+        star = next((f["key"] for f, _ in top if f["kind"] == "gap"), L[0][0])
+        finds = "".join(self.find(f, x) for f, x in top if f["key"] != star)
+        body = f"""{self.desk(star, self.store.get(star), '시장 탐정', 'AI 추천 데이터 속 숨은 차이를 찾아, 나만의 창업 전략을 실험해 보세요.')}
+{self.rankings()}
+<section class="stack"><h2>다른 분야에서 찾은 것</h2><div class="finds">{finds}</div></section>
+<section class="card"><h2>먼저 알 것 {tag('calc')}</h2><ul class="why"><li>여덟 분야에서 가장 자주 불린 1위는 {e(best['name'])}의 <b>{e(b['name'])}</b>입니다. 그래도 AI 답변 {b['trials']}번 가운데 {b['mentions']}번({pct(b['mentions'], b['trials'])}%)에만 나옵니다.</li><li>새 가게에 덜 붐비는 곳은 <b>{e(lo['name'])}</b>({market.difficulty(lo) * 100:.0f}점), 가장 붐비는 곳은 <b>{e(hi['name'])}</b>({market.difficulty(hi) * 100:.0f}점)입니다.</li></ul></section>
+<section class="card"><h2>분야별 비교</h2><div class="scroll"><table><thead><tr><th>분야</th><th>난이도 {tag('calc')}</th><th>1위 브랜드 {tag('real')}</th><th>답변 100번 중</th><th>측정 주</th><th>젠랭크</th></tr></thead><tbody>{rows}</tbody></table></div><p class="sub tiny" style="margin-top:10px">난이도는 상위 5곳이 얼마나 자주, 얼마나 몰아서 불리는지로 게임이 계산한 점수입니다. 100점에 가까울수록 어렵습니다.</p></section>"""
+        return self.doc("/market", "시장 탐정: AI 추천 순위의 틈 찾기 | Launch Lab", f"{', '.join(c['name'] for _, c in L[:4])} 등 여덟 분야에서 AI가 어떤 브랜드를 얼마나 자주 추천하는지, 새 가게가 들어가기 쉬운 곳은 어디인지 비교합니다. 출처: GenRank.com", body, here="market")
+
+    def market(self, key):
+        c, slug = self.store.get(key), market.slug_of(key)
+        if not c or not c["brands"]:
+            return None
+        n, top, d = c["name"], c["brands"][0], market.difficulty(c)
+        lead = {}  # AI 서비스마다 가장 자주 부른 브랜드 (상위 10개 안에서, 혼자 1등일 때만)
+        for i, m in c["surfaces"].items():
+            seen = sorted(((x[1], b) for b in c["brands"] for x in b["by"] if x[0] == i), key=lambda x: -x[0])
+            if seen and seen[0][0] and (len(seen) == 1 or seen[0][0] > seen[1][0]):
+                lead.setdefault(seen[0][1]["name"], []).append(m)
+        facts = [f"1위 <b>{e(top['name'])}</b>도 AI 답변 {top['trials']}번 가운데 {top['mentions']}번({pct(top['mentions'], top['trials'])}%)에만 나왔습니다. {'아직 주인이 정해지지 않은 시장입니다.' if top['mentions'] / top['trials'] < .3 else '강한 1위가 있는 시장입니다.'}"]
+        if len(lead) > 1:
+            facts.append("AI마다 먼저 부르는 이름이 다릅니다. " + ", ".join(f"{e(', '.join(v))}: <b>{e(k)}</b>" for k, v in lead.items()) + ".")
+        if c["last"]:
+            facts.append(f"젠랭크 표의 {c['last']['rank']}번째 이름은 {c['last']['trials']}번 중 {c['last']['mentions']}번 나왔습니다. 새 가게의 첫 목표는 이 정도입니다.")
+        if c["types"]:
+            facts.append(f"AI가 답할 때 가장 많이 읽은 곳은 <b>{e(S['sources'].get(c['types'][0][0], '기타'))}</b>({pct(*c['types'][0][1:])}%)입니다. 글은 여기에 먼저 쓰는 편이 유리합니다.")
+        brands = bars([(f'<a href="{url("brands", b["slug"])}">{b["rank"]}. {e(b["name"])}</a>', b["mentions"], b["trials"], f'{pct(b["mentions"], b["trials"])}번') for b in c["brands"]])
+        cites = bars([(e(S["sources"].get(t, "기타")), a, b, f"{pct(a, b)}%") for t, a, b in c["types"]])
+        ask = lambda q: f'<span class="sub tiny">월 검색 {q["volume"]:,}</span>' if q["volume"] else ""  # noqa: E731
+        qs = "".join(f'<li><a href="{url("questions", q["slug"])}">{e(q["text"])}</a> {ask(q)}</li>' for q in c["questions"])
+        finds = "".join(self.find(f, c) for f in market.finds(key, c) if f["kind"] != "gap")
+        others = ", ".join(f'<a href="{url("market", market.slug_of(k))}">{e(x["name"])}</a>' for k, x in self.cats() if k != key)
+        body = f"""{self.desk(key, c, f'{e(n)} 시장: AI는 누구를 추천할까요?', f"AI 서비스 {len(c['surfaces'])}곳에 물었을 때 나온 브랜드와, 새 가게가 들어갈 자리를 봅니다.")}
+<section class="card"><h2>여기서 가게를 연다면 {tag('calc')}</h2><p class="big">난이도 {d * 100:.0f}점 <span>{level(d)}</span></p><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section>
+{self.ranking(key, c)}
+<section class="stack"><h2>이 분야에서 더 찾은 것</h2><div class="finds">{finds}</div></section>
+{self.go(key, n)}
+<div class="grid2"><section class="card"><h2>AI가 추천하는 브랜드 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">AI 답변 100번 중 이름이 나온 횟수, {day(c['week'])} 주까지. 순서는 AI마다 비중을 둔 젠랭크 순위라 횟수와 다를 수 있습니다. 상위 {len(c['brands'])}개만 옮겼습니다. {gr('c', key, '전체 순위')}</p>{brands}</section>
+<section class="card"><h2>AI가 참고하는 곳 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">이 분야를 물은 AI 답변 가운데 그 종류의 사이트를 인용한 비율, {day(c['cite_week'] or c['week'])} 주. {gr('c', key, '원본')}</p>{cites}</section></div>
+<section class="card"><h2>손님이 AI에게 묻는 말</h2><ol class="q">{qs}</ol></section>
+<p class="sub">다른 분야: {others}</p>"""
+        return self.doc(url("market", slug), f"{n} 시장: AI 추천 브랜드 순위와 창업 난이도 | Launch Lab", f"{n} 분야에서 AI가 자주 추천하는 브랜드는 {', '.join(b['name'] for b in c['brands'][:3])}. 새 가게의 난이도는 {d * 100:.0f}점({level(d)})입니다. {day(c['week'])} 주 측정, 출처: GenRank.com", body, trail=[("market", "시장 탐정")], here="market")
+
+    def brand(self, slug):
+        hits = [(k, c, b) for k, c in self.cats() for b in c["brands"] if b["slug"] == slug]
+        if not hits:
+            return None
+        name, parts = hits[0][2]["name"], []
+        for k, c, b in hits:
+            by = sorted(b["by"], key=lambda x: -(x[1] / x[2] if x[2] else 0))
+            none = [c["surfaces"].get(i, i) for i, a, _ in by if not a]
+            i = c["brands"].index(b)
+            near = [f'바로 위는 <a href="{url("brands", c["brands"][i - 1]["slug"])}">{e(c["brands"][i - 1]["name"])}</a>' if i else "", f'바로 아래는 <a href="{url("brands", c["brands"][i + 1]["slug"])}">{e(c["brands"][i + 1]["name"])}</a>' if i + 1 < len(c["brands"]) else ""]
+            asked = [(q, x) for q in c["questions"] for x in q["brands"] if x[0] == slug]
+            facts = [f"가장 자주 부른 AI는 <b>{e(c['surfaces'].get(by[0][0], by[0][0]))}</b>입니다. {by[0][2]}번 중 {by[0][1]}번 이름을 말했습니다."] if by else []
+            if none:
+                facts.append(f"{e(', '.join(none))}에서는 한 번도 나오지 않았습니다. 어떤 AI에게 묻느냐에 따라 보이지 않는 브랜드입니다.")
+            facts.append(f"게임에서 내 가게가 이만큼 불리려면 AI 답변 100번 중 {pct(b['mentions'], b['trials'])}번 나와야 합니다. 처음 여는 가게는 0번에서 시작합니다.")
+            parts.append(f"""<section class="card"><h2><a href="{url('market', market.slug_of(k))}">{e(c['name'])}</a> 분야 {b['rank']}위 {tag('real')}</h2><p class="big">AI 답변 {b['trials']}번 중 {b['mentions']}번 <span>{pct(b['mentions'], b['trials'])}%</span></p><p class="sub tiny">{period(c)} 측정. {', '.join(x for x in near if x) + '입니다. ' if any(near) else ''}{gr('e', slug)}</p></section>
+<div class="grid2"><section class="card"><h2>어떤 AI가 불렀나 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">서비스마다 이름이 나온 횟수, {day(c['week'])} 주까지. {gr('e', slug, '원본')}</p>{bars([(e(c['surfaces'].get(i, i)), a, t, f'{a}/{t}') for i, a, t in by])}</section>
+<section class="card"><h2>경쟁자로 만난다면 {tag('calc')}</h2><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section></div>
+{f'<section class="card"><h2>이 이름이 나온 질문 {tag("real")}</h2><ol class="q">' + ''.join(f'<li><a href="{url("questions", q["slug"])}">{e(q["text"])}</a> <span class="sub tiny">{x[3]}번 중 {x[2]}번, {day(q["week"])} 주까지. {gr("q", q["slug"], "원본")}</span></li>' for q, x in asked) + '</ol></section>' if asked else ''}
+{self.go(k, c['name'])}""")
+        k, c, b = hits[0]
+        body = f"""<h1>{e(name)}: AI는 얼마나 자주 추천할까요?</h1><p class="lead">AI에게 {e(c['name'])} 추천을 물었을 때 이 이름이 나온 횟수입니다. 게임에서는 이 브랜드와 추천 순위를 겨룹니다.</p>{''.join(parts)}"""
+        return self.doc(url("brands", slug), f"{name} AI 추천 순위: {c['name']} {b['rank']}위 | Launch Lab", f"{c['name']} 분야 AI 추천 {b['rank']}위 {name}. AI 답변 {b['trials']}번 중 {b['mentions']}번 이름이 나왔습니다. AI 서비스별 횟수와 가까운 경쟁 브랜드를 봅니다. {day(c['week'])} 주 측정, 출처: GenRank.com", body, trail=[("market", "시장 탐정"), (url("market", market.slug_of(k))[1:], c["name"])], here="market")
+
+    def question(self, slug):
+        for k, c in self.cats():
+            for q in c["questions"]:
+                if q["slug"] == slug:
+                    break
+            else:
+                continue
+            break
+        else:
+            return None
+        known, L = {b["slug"] for b in c["brands"]}, q["brands"]
+        facts = []
+        if L:
+            sure = L[0][2] / L[0][3] >= .5
+            facts.append(f"가장 자주 나온 이름은 <b>{e(L[0][1])}</b>, 답변 {L[0][3]}번 중 {L[0][2]}번입니다. {'이 질문에는 이미 정해진 답이 있습니다. 같은 말로 겨루기보다 다른 질문을 노리는 편이 낫습니다.' if sure else '절반도 안 되니 아직 정해진 답이 없는 질문입니다.'}")
+            facts.append(f"답변에 나온 서로 다른 이름은 모두 <b>{q['found']}개</b>입니다.")
+            new = [x[1] for x in L if x[0] not in known]
+            if new:
+                facts.append(f"{e(c['name'])} 분야 상위 {len(c['brands'])}위에는 없지만 이 질문에서는 자주 불린 이름: {e(', '.join(new[:4]))}. 질문을 좁히면 순위가 달라집니다.")
+        rows = bars([((f'<a href="{url("brands", s)}">{e(n)}</a>' if s in known else f'{e(n)}') + " " + gr("e", s, "원본"), a, t, f"{a}/{t}") for s, n, a, t in L])
+        others = "".join(f'<li><a href="{url("questions", x["slug"])}">{e(x["text"])}</a></li>' for x in c["questions"] if x is not q)
+        body = f"""<h1>"{e(q['text'])}"</h1><p class="lead">손님이 AI에게 이렇게 물으면 어떤 이름이 나올까요? {period(q)} 측정{f", 월 검색 {q['volume']:,}번" if q['volume'] else ''}. {gr('q', slug)}</p>
+<div class="grid2"><section class="card"><h2>AI가 말한 이름 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">답변 가운데 이름이 나온 횟수, 많은 순서로 {len(L)}개</p>{rows}</section>
+<section class="card"><h2>새 가게가 볼 점 {tag('calc')}</h2><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section></div>
+{self.go(k, c['name'], slug)}
+<section class="card"><h2><a href="{url('market', market.slug_of(k))}">{e(c['name'])}</a>의 다른 질문</h2><ul>{others}</ul></section>"""
+        return self.doc(url("questions", slug), f"{q['text']} AI 답변 분석 | Launch Lab", f"\"{q['text']}\"라고 물었을 때 AI가 {'가장 자주 말한 이름은 ' + ', '.join(x[1] for x in L[:3]) + '. 답변에 나온 이름은 모두 ' + str(q['found']) + '개입니다' if L else '말한 이름이 아직 없습니다'}. {day(q['week'])} 주 측정, 출처: GenRank.com", body, trail=[("market", "시장 탐정"), (url("market", market.slug_of(k))[1:], c["name"])], here="market")
+
+    # ---- 주소
+    def all(self):
+        """사이트맵에 싣는 주소: (주소, 자료를 읽은 날)"""
+        when = lambda c: datetime.datetime.fromtimestamp(c["read"], market.KST).date().isoformat()  # noqa: E731
+        L, out, seen = self.cats(), [("/", None), ("/test", None), ("/types", None), ("/simulation", None)], set()
+        out.append(("/market", max((when(c) for _, c in L), default=None)))
+        out += [(url("market", market.slug_of(k)), when(c)) for k, c in L]
+        for x in market.ABROAD:
+            lang, k = market.split(x)
+            if self.store.get(x):
+                out.append((f"{url('market', market.slug_of(k))}/{LANDS[lang][0]}", when(self.store.get(x))))
+        for _, c in L:
+            for b in c["brands"]:
+                if b["slug"] not in seen:
+                    seen.add(b["slug"])
+                    out.append((url("brands", b["slug"]), when(c)))
+        return out + [(url("questions", q["slug"]), when(c)) for _, c in L for q in c["questions"]]
+
+    def sitemap(self):
+        rows = "".join(f"<url><loc>{e(SITE + p)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for p, d in self.all())
+        return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
+
+    def robots(self):
+        return f"# 모든 검색엔진과 AI 서비스가 읽어도 됩니다.\nUser-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
+
+    def lost(self):
+        links = "".join(f'<li><a href="{url("market", market.slug_of(k))}">{e(c["name"])}</a></li>' for k, c in self.cats())
+        html = self.doc("/market", "없는 페이지입니다 | Launch Lab", "찾는 페이지가 없습니다.", f'<h1>여기에는 가게가 없습니다</h1><p class="lead">주소가 바뀌었거나, 이번 주 상위 10위에서 빠진 브랜드일 수 있습니다.</p><section class="card"><h2>이런 시장은 어떠세요?</h2><ul>{links}</ul></section>')
+        return re.sub(r'<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', html)
+
+    def route(self, path):
+        """(상태, 종류, 본문이나 옮길 주소). 이 파일이 맡지 않는 주소는 None"""
+        html = "text/html; charset=utf-8"
+        if path == "/robots.txt":
+            return 200, "text/plain; charset=utf-8", self.robots()
+        if path == "/sitemap.xml":
+            return 200, "application/xml; charset=utf-8", self.sitemap()
+        if path.startswith("/facts/") and path.endswith(".json"):
+            lang, _, key = path[7:-5].partition("/")
+            c = self.facts(lang, key)
+            return (200 if c else 404), "application/json; charset=utf-8", json.dumps(c or {"error": "없는 분야입니다"}, ensure_ascii=False)
+        if path.startswith("/clue/") and path.endswith(".json"):
+            c = self.clue(path[6:-5])
+            return (200 if c else 404), "application/json; charset=utf-8", json.dumps(c or {"error": "없는 질문입니다"}, ensure_ascii=False)
+        if path == "/index.html":
+            return 301, "", "/"
+        name = path[1:]
+        if name in GAME:
+            return 200, html, self.shell(name)
+        kind, _, slug = name.partition("/")
+        if kind not in ("test", "simulation", "types", "market", "brands", "questions"):
+            return None
+        if name in ("test/", "simulation/", "types/", "market/"):
+            return 301, "", f"/{kind}"
+        if slug.endswith("/"):
+            slug = slug[:-1]
+            if self.body(kind, slug):
+                return 301, "", f"/{kind}/{quote(slug)}"
+        body = self.body(kind, slug)
+        if not body and kind in ("brands", "questions"):  # 지난주에는 있었던 이름이면 그 분야로 보낸다
+            for k, c in self.store.base.items():
+                if any(x["slug"] == slug for x in c[kind]):
+                    return 302, "", url("market", market.slug_of(k))
+        return (200, html, body) if body else (404, html, self.lost())
+
+    def body(self, kind, slug):
+        if kind == "types" and not slug:
+            return self.types()
+        if kind == "market":
+            if not slug:
+                return self.markets()
+            slug, _, land = slug.partition("/")
+            key = next((k for k in market.CATEGORIES if market.slug_of(k) == slug), None)
+            lang = next((x for x, v in LANDS.items() if v[0] == land), None)
+            return key and lang and (self.market(key) if lang == "ko" else self.abroad(key, lang))
+        if slug and kind == "brands":
+            return self.brand(slug)
+        if slug and kind == "questions":
+            return self.question(slug)
+        return None

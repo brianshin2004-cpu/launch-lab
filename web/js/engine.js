@@ -324,6 +324,7 @@ export const step = (s, plan) => advance(copy(s), plan);
 export const applyEvent = (s, i) => choose(copy(s), i);
 export const applyReply = (s, tone) => speak(copy(s), tone);
 export const eventOf = s => EVENTS.find(e => e.id === s.pending) || null;
+export const unstick = s => { if (s?.pending && !eventOf(s)) s.pending = null; return s; }; // 저장한 뒤에 없어진 사건이면 그냥 지나간다
 
 // 전략 = { plan, openAt: {US: 7}, reinvest: 0.2 } — 정해 둔 규칙대로 끝까지 돌린다
 export function planFor(s, st) {

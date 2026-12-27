@@ -15,7 +15,7 @@ class Fake(BaseHTTPRequestHandler):
         st = MODE["status"] if self.headers.get("Authorization") == f"Bearer {GOOD}" else 401
         b = json.dumps({"ok": 1, "path": self.path} if st == 200 else {"error": "x", "code": "Y"}).encode()
         self.send_response(st); self.send_header("X-Quota-Remaining", "87")
-        if st == 429: self.send_header("Retry-After", "17")
+        if st == 429: self.send_header("Retry-After", MODE.get("wait", "17"))
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
 
 
@@ -106,6 +106,9 @@ class T(unittest.TestCase):
         MODE["status"] = 429
         s, b = self.req(a); self.assertEqual(s, 200); self.assertTrue(json.loads(b)["stale"])
         s, b = self.req("/api/gr/runs?language=en"); self.assertEqual(s, 429); self.assertEqual(json.loads(b)["retry_after_seconds"], 17)
+        MODE["wait"] = "Sun, 27 Dec 2026 12:00:00 GMT"  # 초 대신 날짜로 와도 답한다
+        self.addCleanup(MODE.pop, "wait")
+        s, b = self.req("/api/gr/runs?language=ja"); self.assertEqual(s, 429); self.assertEqual(json.loads(b)["retry_after_seconds"], 30)
 
     def test_broken_requests(self):  # 잘못된 요청에도 답을 하고 서버는 계속 돈다
         import socket

@@ -5,6 +5,16 @@
 혼자 하는 글로벌 창업을 24개월 동안 먼저 돌려 보는 웹 시뮬레이터입니다. "나도 CEO 재질일까?" 테스트로 가볍게 들어와, 취향에 맞는 아이템으로 가게를 열고, 브랜드, 가격, 시장, 매달의 시간과 돈을 직접 정하며 키웁니다.
 [GenRank.com](https://www.genrank.com)의 한국·북미·일본 데이터가 경쟁과 난이도를 정합니다.
 
+바로 이용: https://launch-lab-x0og.onrender.com/ (15분 동안 접속이 없으면 서버가 꺼져 있어 처음 열 때 1분쯤 걸립니다)
+
+## 빠른 사용법
+
+1. 첫 화면에서 **내 CEO 유형 알아보기**(질문 10개) 또는 **바로 창업하기**를 누릅니다.
+2. **시장 탐정**(`/market`)에서 시장과 분야를 고르면, 같은 브랜드의 추천 비율이 두 질문에서 얼마나 다른지 횟수, 비율, %p, 측정 주, 원본 링크와 함께 나옵니다.
+3. **이 시장에서 창업 실험하기**를 누르면 그 분야와 질문이 사업 설정에 들어갑니다. **나의 창업 노트에 저장**하면 다음 측정이 나왔을 때 그때 값과 비교할 수 있습니다.
+4. 달마다 가격, 광고, 재고, 시간을 정하고 사건에 답하며 24개월을 운영합니다.
+5. 결과 화면의 **나의 CEO 최종 성적표**에서 종합 등급, 유형 변화, 놓친 기회 TOP 3, 성장 연대기를 보고, **다른 전략으로 재도전**으로 두 판을 나란히 비교합니다.
+
 ## 실행
 
 맥에서는 `start.command`를 두 번 누르거나 다음을 실행합니다. Python 3만 있으면 됩니다.
@@ -41,7 +51,9 @@ http://localhost:4747 이 열리면 오른쪽 위 **키 연결**에 젠랭크 �
 - **위기와 폐업**: 통장이 바닥나면 한 번 살릴 기회가 옵니다. 그래도 안 되면 폐업 결말이 나오고, 모은 카드와 업적은 기록실에 남아 다음 판으로 이어집니다.
 - **한 달 결과창과 연출**: 달마다 매출, 고객, 팔로워, 현금이 어떻게 바뀌었는지 짧게 보여 줍니다. 가게가 커지면 LEVEL UP이 뜹니다. 효과음은 위쪽 단추로 끕니다.
 - **SNS 공유 이미지 3종**: 사장님 도감(유형 결과표), 창업 결과 짤, 친구 대결. 1080×1350 이미지로 저장하거나 휴대폰에서 바로 보냅니다. 개인 분석(성적표, AI 추천 분석)과는 따로 둡니다. 뉴스에는 게임 속 가상 기사라고 적습니다.
-- **창업 성적표**: 다섯 과목 점수, 어떤 것을 앞세워 골랐는지, 문제가 생긴 뒤 몇 달 만에 계획을 바꿨는지를 보여 줍니다. "그때 다르게 골랐다면"은 결정한 달로 돌아가 다른 선택을 24번씩 돌린 결과이고, 우연히 생길 만한 차이는 비슷하다고 적습니다.
+- **나의 CEO 최종 성적표** (`web/js/ceo.js`): 종합 등급은 과목 점수(A 4점 ~ D 1점)의 평균이고 문을 닫은 판은 D입니다. 유형은 등급에 넣지 않습니다. 최종 유형은 사건에서 실제로 고른 것으로 정하고, 고른 것이 세 번보다 적으면 시작 유형을 그대로 둡니다. 놓친 기회 TOP 3은 장부에서 찾은 손실을 큰돈부터 적고, "골랐다면"은 다른 선택을 실제로 돌려 본 경우에만 붙습니다. 성장 연대기는 올라선 단계만 그립니다. 1080×1350 이미지로 공유할 수 있습니다.
+- **경쟁사 배틀**: AI 추천에 나온 횟수로 실제 브랜드와 내 브랜드를 견줍니다. 상대의 값은 젠랭크 측정값(측정 주와 원본 링크를 적음), 내 값은 게임 계산값입니다. 매출처럼 재지 않은 것은 견주지 않습니다. 체험판에서는 지어낸 예시라고 적습니다.
+- **과목별 점수**: 다섯 과목 점수, 어떤 것을 앞세워 골랐는지, 문제가 생긴 뒤 몇 달 만에 계획을 바꿨는지를 보여 줍니다. "그때 다르게 골랐다면"은 결정한 달로 돌아가 다른 선택을 24번씩 돌린 결과이고, 우연히 생길 만한 차이는 비슷하다고 적습니다.
 - **투자와 대출**은 이익으로 치지 않습니다. 친구와는 팔로워, 최종 자산(투자와 대출 제외), 고객 만족도, AI 추천 분야 내 순위 네 가지로 겨룹니다.
 
 ## 젠랭크 데이터를 쓰는 곳
@@ -55,7 +67,45 @@ http://localhost:4747 이 열리면 오른쪽 위 **키 연결**에 젠랭크 �
 | `/questions/{slug}/results` | AI 답변에 적힌 가격에서 비슷한 제품의 보통 가격 찾기 |
 | `/entities/search` | 브랜드명이 이미 있는 이름과 겹치는지 |
 
+시장 탐정이 실제로 부르는 경로와 읽는 필드입니다(`server/market.py`의 `collect`).
+
+| 쓰는 곳 | 경로 | 응답 필드 |
+|---|---|---|
+| 분야 상위 브랜드, 측정 기간 | `/categories/{key}/matrix` | `rows[].slug, name, rank, total.mentions, total.trials, cells[]`, `window.from_week, to_week`, `surfaces[]` |
+| 많이 찾는 질문 3개 고르기 | `/categories/{key}/questions` | `questions[].slug, text, status, signals, rank.score` |
+| 질문별 비교 (분자와 분모) | `/questions/{slug}/results` | `entities[]`, `cells_4w.cells[].entity_id, mentions, trials`, `cells_4w.from_week, to_week` |
+| 이번 주와 지난 측정의 순위 | `/categories/{key}/rankings` | `week_start, previous_week, rankings[].slug, name, rank, previous_rank` |
+| AI가 많이 인용한 출처 | `/categories/{key}/citations` | `types[].type, by_model[].responses, answers`, `week_start` |
+
+비율은 `mentions 합 ÷ trials 합`, 차이는 두 비율을 뺀 %p입니다. AI 답변에 이름이 나온 비율일 뿐 판매량, 시장점유율, 구매 의도가 아닙니다.
+
 한국·북미·일본을 한 번에 비교하느라 분야 하나에 9번, 가격 찾기에 4번, 이름 확인에 3번 요청합니다. 무료 키는 1분에 10번까지라 처음 조사하는 분야는 1분쯤 기다릴 수 있습니다. 받은 답은 하루 동안 다시 씁니다. 유형 테스트로 시작하면 한국만 3번 읽고, 시장 조사나 해외 진출을 열 때 나머지를 읽습니다.
+
+## 주소와 검색 노출
+
+모든 주소는 자바스크립트 없이도 내용이 읽히는 HTML로 답합니다(`server/pages.py`).
+
+| 주소 | 내용 |
+|---|---|
+| `/` | 첫 화면. 게임이 그리는 화면을 미리 그려 넣고, 분야별 추천 브랜드를 서버가 채웁니다 |
+| `/test`, `/simulation` | 유형 테스트와 창업 시뮬레이션으로 바로 들어가는 주소 |
+| `/types` | 창업가 유형 여덟 가지 |
+| `/market`, `/market/home-decor` | 시장 탐정: 시장과 분야 고르기, 질문별 추천 차이, 창업 노트, 분야별 추천 브랜드와 난이도 |
+| `/market/home-decor/us`, `/market/home-decor/jp` | 북미와 일본의 같은 분야 (지금은 홈 데코 한 분야) |
+| `/brands/ferm-living` | 브랜드별 순위, AI 서비스마다 나온 횟수, 가까운 경쟁자 |
+| `/questions/home-decor-best-curtain` | 질문 하나에 AI가 말한 이름들 |
+| `/robots.txt`, `/sitemap.xml` | 모두에게 열려 있고, 위 주소를 전부 싣습니다 |
+
+- **시장 탐정**(`server/market.py`의 `gap`, `finds`)은 받은 숫자를 견주어 세 가지를 찾습니다. 같은 브랜드인데 질문에 따라 비율이 크게 다른 이름, 질문 하나에서는 1위인데 분야 10위 밖인 이름, 상위 5곳의 쏠림. 글을 지어내는 AI는 쓰지 않습니다.
+- **비교 조건**: 같은 브랜드, 같은 시장, 같은 측정 주, 같은 답변 수인 질문끼리만 뺍니다. 그런 질문이 두 개 없으면 "분석 불가"라고 하고 차이를 만들지 않습니다. 0번으로 나온 쪽에 같은 회사로 보이는 다른 이름이 있으면 쓰지 않습니다. 답변이 질문마다 20개보다 적으면(북미와 일본은 6개) "표본이 적어 참고만"이라고 적습니다.
+- **창업 노트**(`web/js/notes.js`)는 이 브라우저의 `localStorage`에만 남습니다. 저장한 주와 지금 주가 다르고 조건이 같을 때만 달라진 값을 계산합니다. 지금 값은 `/facts/{ko,en,ja}/{분야}.json`에서 읽습니다.
+- **상태 안내**: 불러오는 중, 4초 넘게 늦을 때, 연결이 끊겼을 때(보던 분석은 남겨 둡니다), 저장본을 보여 줄 때를 나눠 알립니다.
+- 발견 아래 단추는 `/simulation?cat=분야&ask=질문`으로 갑니다. 게임이 그 질문을 읽어 제품 이름, 분야, 첫 달 계획(글로 승부, 광고로 승부, 내 유형대로)에 넣습니다. 북미와 일본에서 온 단추는 `to=US`, `to=JP`로 관심 시장을 표시합니다.
+- **이번 주 랭킹**(`market.moves`, `market.changes`)은 젠랭크가 함께 주는 지난 측정 순위(`previous_rank`)와 견주어 오른 이름, 내린 이름, 10위 안에 새로 든 이름을 보여 줍니다. 지난 순위가 없는 분야는 "아직 받지 못했습니다"라고 적고 오르내림을 만들지 않습니다. 빠진 분야는 서버가 한도에 여유가 있을 때 요청 한 번으로 채웁니다.
+- 자료 페이지는 `shared/market.json`에 보관한 젠랭크 응답으로 그립니다. 검색 로봇이 다녀가도 API 한도를 쓰지 않습니다. 한국은 새 주가 시작된 뒤, 북미와 일본(월간)은 한 달이 지난 뒤 누가 분야 페이지를 열면, 남은 한도가 절반을 넘을 때만 뒤에서 다시 읽습니다(분야마다 7번 요청).
+- 젠랭크 약관에 맞춰 게임에서 겨루는 분야 여덟 개(북미와 일본은 하나씩)의 상위 10개 브랜드와 질문 3개만 싣고, 숫자마다 원본 페이지 링크와 측정 주를 적습니다.
+- 보관본을 새로 받을 때는 `python3 tools/collect.py`, 첫 화면의 글이나 모양을 고친 뒤에는 `python3 tools/prerender.py`를 돌립니다(맥 전용).
+- 다른 주소로 옮기면 환경변수 `SITE_URL`에 새 주소를 넣습니다. Render에서는 알아서 정해집니다.
 
 ## 판단을 돕는 계산
 
@@ -91,6 +141,8 @@ PUBLIC=1 GENRANK_API_KEY=... PORT=8080 python3 server/server.py
 
 ```bash
 python3 tests/test_server.py
+python3 tests/test_pages.py
+python3 tools/prerender.py --check
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/engine.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/fun.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/story.test.js
@@ -98,6 +150,7 @@ python3 tests/test_server.py
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/pages.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/final.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/cards.test.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/ceo.test.js
 ```
 
 지도 윤곽: Natural Earth (public domain). 데이터 출처: GenRank.com
