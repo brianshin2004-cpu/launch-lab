@@ -50,3 +50,15 @@ document.addEventListener('pointermove', e => {
   const half = t.offsetWidth / 2, X = c.x(i) / c.W * b.width;
   t.style.left = `${Math.min(b.width - half, Math.max(half, X))}px`; t.style.top = `${svg.offsetTop + 6 + t.offsetHeight}px`;
 });
+
+// 사파리는 낱말을 붙여 두는 규칙(keep-all)에서 "1,500만원"을 쉼표 뒤에서 끊는다. 사파리에서만 숫자를 <num-b>로 감싸 한 줄에 둔다
+export const pieces = t => t.split(/(\d+(?:[,.]\d+)+)/); // 홀수 번째가 숫자
+const wrap = n => {
+  const p = n.parentElement, L = pieces(n.data); if (L.length < 2 || !p || p instanceof SVGElement || /^(NUM-B|OPTION|TEXTAREA|SCRIPT|STYLE)$/.test(p.tagName) || /flex|grid/.test(getComputedStyle(p).display)) return;
+  n.replaceWith(...L.map((t, i) => i % 2 ? Object.assign(document.createElement('num-b'), { textContent: t }) : t).filter(x => x !== ''));
+};
+export function keepNumbers(root) {
+  if (!/AppleWebKit/.test(navigator.userAgent) || /Chrom(e|ium)\//.test(navigator.userAgent)) return;
+  const fix = n => n.nodeType === 3 ? wrap(n) : n.nodeType === 1 && [...n.childNodes].forEach(fix);
+  fix(root); new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => n.isConnected && fix(n)))).observe(root, { childList: true, subtree: true });
+}

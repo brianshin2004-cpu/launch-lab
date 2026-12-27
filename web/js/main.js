@@ -3,7 +3,7 @@ import * as E from './engine.js';
 import * as Api from './api.js';
 import { MARKETS } from './markets.js';
 import { PRESETS } from './sample.js';
-import { h, won } from './ui.js';
+import { h, won, keepNumbers } from './ui.js';
 import { switchKind, rangeOf, TYPES } from './guide.js';
 import * as A from './advice.js';
 import * as Q from './quiz.js';
@@ -307,5 +307,5 @@ document.addEventListener('submit', async e => {
 });
 
 matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
-restore(); mute(st.mute); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); first();
+keepNumbers(document.body); restore(); mute(st.mute); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); first();
 addEventListener('hashchange', () => { if (readLink()) draw(); });

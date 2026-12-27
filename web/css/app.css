@@ -219,3 +219,4 @@ dialog:has(.mo){width:min(400px,calc(100vw - 28px));padding:0;background:#fffaf0
 /* 창이 열려 있으면 뒤 화면은 움직이지 않는다. dvh: 휴대폰 주소창이 보일 때도 창이 잘리지 않게 */
 html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain;max-height:88dvh}dialog:has(.ev){max-height:94dvh}
 @media(pointer:coarse){input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{font-size:16px!important}} /* 16px보다 작으면 아이폰이 누를 때마다 화면을 확대한다 */
+num-b{white-space:nowrap}

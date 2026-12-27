@@ -49,4 +49,7 @@ const start = (item, seed = 1) => E.newGame(Q.quickCfg(Q.itemOf(item), { brand: 
       while (g.pending) g = E.applyEvent(g, (seed + g.month) % E.eventOf(g).choices.length); } }
   ok('사건이 있는 달도 시험함', pend > 20, pend);
 }
+{ // 사파리에서 숫자가 두 줄로 끊기지 않게 나누는 규칙
+  const { pieces } = await load('ui'); ok('숫자만 골라냄', pieces('1,500만원으로 시작해 1.25억원, 2달. 3번').join('|') === '|1,500|만원으로 시작해 |1.25|억원, 2달. 3번', pieces('1,500만원으로 시작해 1.25억원, 2달. 3번')); ok('글은 그대로', pieces('2달 매출, 3.').length === 1);
+}
 print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);
