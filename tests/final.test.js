@@ -41,4 +41,12 @@ const start = (item, seed = 1) => E.newGame(Q.quickCfg(Q.itemOf(item), { brand: 
   const g = G.KR, top = topCites(g); ok('가장 큰 둘', top[0].share >= top[1].share && g.types.every(t => t.share <= top[1].share || t.type === top[0].type)); ok('비율을 함께 적음', /\d+%, .*\d+%/.test(citesText(g)), citesText(g));
   const sig = { ...g, types: [{ type: 'other', share: 0.5 }, { type: 'portal', share: 0.45 }, { type: 'community', share: 0.4 }] }; let s = E.newGame(start('balm', 4).cfg, { KR: sig, US: G.US }, 4); s = E.step(s, planOf(s)); const t = String(F.rankCard({ game: s, plan: { ...planOf(s), focus: ['public'] } }, 'KR')); ok('순위전도 같은 두 곳', t.includes('기업·개인 사이트, 포털') && !t.includes('포털, 커뮤니티'), t.slice(-700));
 }
+{ // 결과창의 매출은 언제나 장부의 합과 같은 글자로 보인다. 한 달씩, 석 달씩 모두
+  const { revenueSince } = await load('month'); let pend = 0;
+  for (const item of ['balm', 'socks', 'shoot']) for (let seed = 1; seed <= 12; seed++) { let g = start(item, seed); const p = planOf(g, REELS), size = seed % 2 ? 3 : 1;
+    while (!g.over) { const w = before(g); for (let i = 0; i < size && !g.over && !g.pending; i++) g = E.step(g, p); const t = String(monthBox({ me: { code: 'TGW' }, plan: p, game: g }, w).html), sum = g.ledger.slice(w.month).reduce((a, x) => a + x.revenue, 0), shown = t.match(/<p class="mo-b">.*?<b[^>]*>([^<]*)<\/b>/s)?.[1];
+      ok('결과창 매출 = 장부 합계', shown === won(Math.round(sum)) && sum === revenueSince(g, w.month), [shown, won(sum)]); ok('현금도 장부와 같음', Math.abs(g.ledger.at(-1).cash - g.cash) < 1); ok('사건 전이면 알려 줌', t.includes('사건을 결정하기 전') === !!g.pending); if (g.pending) pend++;
+      while (g.pending) g = E.applyEvent(g, (seed + g.month) % E.eventOf(g).choices.length); } }
+  ok('사건이 있는 달도 시험함', pend > 20, pend);
+}
 print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);

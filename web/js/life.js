@@ -1,6 +1,5 @@
 // 가게 앞의 생기: 말풍선, 캐릭터의 작은 행동, 떠오르는 숫자. 화면을 새로 그리면 사라지는 장식이라 저장하지 않는다
 import { VOICE, PASS, STATE } from './quips.js';
-import { showN } from './month.js';
 import { openIds } from './state.js';
 import { helped } from './cards.js';
 
@@ -30,7 +29,4 @@ export function wake(st) { // 가끔 혼잣말을 하거나 엉뚱한 행동을 
     if (!document.hidden && !$('#dlg').open && st.screen === 'play') { const pass = $('.scene .walk') && Math.random() < 0.3; if (pass) say(any(PASS), '.walk'); else { say(lineOf(st.game, st.me?.code || 'TGW')); if (Math.random() < 0.6) act(st.game.energy < 32 ? 'nap' : any(ACTS)); } }
     wake(st);
   }, 7000 + Math.random() * 6000);
-}
-export function countUp(root) { // 결과창의 숫자를 0에서 끌어올린다. 0.6초면 끝난다
-  if (calm()) return; for (const e of root.querySelectorAll('[data-n]')) { const n = +e.dataset.n, f = showN(e), end = e.textContent; if (!n) continue; let k = 0; const go = () => { if (!e.isConnected) return; if (++k >= 13) { e.textContent = end; return; } e.textContent = f(n * (1 - (1 - k / 13) ** 2)); setTimeout(go, 45); }; go(); }
 }

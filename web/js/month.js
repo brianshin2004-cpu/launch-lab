@@ -37,16 +37,17 @@ export function quipOf(g, m, code) { // 셋 중 한 번은 캐릭터가 자기 �
 
 const FMT = { won, people: x => `${int(x)}명` };
 const part = (x, f, sign) => { const t = FMT[f](Math.abs(x)); return `${sign ? (Math.round(x) > 0 ? '+' : Math.round(x) < 0 ? '-' : '') : x < 0 ? '-' : ''}${t}`; };
-export const showN = e => (v => part(v, e.dataset.f, e.dataset.s === '1')); // 숫자가 올라가는 연출에서 쓴다
-const num = (x, f, sign) => h`<b class="num ${sign ? Math.round(x) > 0 ? 'up' : Math.round(x) < 0 ? 'dn' : '' : ''}" data-n="${Math.round(x)}" data-f="${f}" data-s="${sign ? 1 : 0}">${part(x, f, sign)}</b>`;
+const num = (x, f, sign) => h`<b class="num ${sign ? Math.round(x) > 0 ? 'up' : Math.round(x) < 0 ? 'dn' : '' : ''}">${part(x, f, sign)}</b>`;
+export const revenueSince = (g, month) => g.ledger.filter(y => y.month > month).reduce((a, y) => a + y.revenue, 0); // 그달 뒤로 장부에 적힌 매출의 합
 export function monthBox(st, was) {
   const g = st.game, L = g.ledger, x = L.at(-1); if (!x) return null; const b = was || { month: x.month - 1, cash: L.at(-2)?.cash ?? g.cfg.founder.capital, customers: L.at(-2)?.customers || 0, fans: L.at(-2)?.fans || 0, rank: placeOf(g, L.at(-2)) };
-  const n = g.month - b.month, m = bestOf(g, b.month), code = st.me?.code || 'TGW', rev = L.filter(y => y.month > b.month).reduce((a, y) => a + y.revenue, 0), rank = placeOf(g, x), q = quipOf(g, m, code), lost = L.filter(y => y.month > b.month).reduce((a, y) => a + (y.lost || 0), 0);
+  const n = g.month - b.month, m = bestOf(g, b.month), code = st.me?.code || 'TGW', rev = revenueSince(g, b.month), rank = placeOf(g, x), q = quipOf(g, m, code), lost = L.filter(y => y.month > b.month).reduce((a, y) => a + (y.lost || 0), 0);
   const row = (icon, t, v) => h`<li>${raw(iconSvg(icon))}<span>${t}</span>${v}</li>`;
   return { m, html: h`<div class="fun pop mo ${m.bad ? 'sad' : m.special ? 'yay' : ''}" data-act="close"><p class="mo-t">${n > 1 ? `${b.month + 1}~${g.month}개월차 결과` : `${g.month}개월차 결과`}</p>
   ${m.k === 'level' ? h`<div class="lvup"><b aria-hidden="true">LEVEL UP</b>${raw(sceneSvg(m.level, g.cfg.look || 0, g.cfg.brand.name, code, 5))}</div>` : ''}<h2>${m.t}</h2>
   <p class="mo-b"><span>${n > 1 ? `${n}달 매출` : '이번 달 매출'}</span>${num(rev, 'won')}</p>
   <ul>${row('people', '고객', num(x.customers - b.customers, 'people', true))}${row('reels', '팔로워', num((x.fans || 0) - b.fans, 'people', true))}${rank && rank !== b.rank ? row('cup', 'AI 추천', h`<b class="${!b.rank || rank < b.rank ? 'up' : 'dn'}">${b.rank ? `${b.rank}위 → ` : ''}${rank}위</b>`) : ''}${lost >= 1 ? row('service', '놓친 주문', h`<b class="dn">${int(lost)}건</b>`) : ''}${row('cash', '현금', num(x.cash - b.cash, 'won', true))}</ul>
+  ${g.pending ? h`<p class="mo-l sub">사건을 결정하기 전의 숫자입니다. 선택에 따라 ${g.month}개월차 장부가 달라질 수 있습니다.</p>` : ''}
   ${q ? h`<div class="mo-q">${raw(animalImg(code))}<p>${q}</p></div>` : ''}
   <button class="pbtn go" data-act="close">${g.pending ? '무슨 일이 생겼습니다' : g.over ? '최종 결과 보기' : '계속하기'}</button>
   <p class="mo-l">${m.special ? h`<button class="link" data-act="brag">이 순간 자랑하기</button>` : h`<button class="link" data-act="brief">평범한 달은 결과창 건너뛰기</button>`}</p></div>` };

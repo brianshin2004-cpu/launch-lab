@@ -14,7 +14,8 @@ import { weigh } from './partner.js';
 import { ownCash, mend } from './state.js';
 import { snap, swings } from './report.js';
 import { sound, mute } from './sound.js';
-import { say, act, floats, wake, countUp } from './life.js';
+import { say, act, floats, wake } from './life.js';
+import { revenueSince } from './month.js';
 import { VOICE } from './quips.js';
 import { buzzOf, canBuzz } from './buzz.js';
 
@@ -127,7 +128,7 @@ function after(was) { // 한 달을 보낸 뒤: 결과창 -> 사건 -> 가게로
   save(); st.tips = null; draw(true); const box = V.monthBox(st, was), m = box.m; st.was = was; st.last = m;
   sound(m.k === 'level' || m.k === 'done' ? 'level' : m.bad ? 'down' : m.special ? 'up' : 'coin');
   if (st.brief && !m.special) return settle();
-  st.then = settle; open(box.html); countUp(dlg); dlg.querySelector('.pbtn').focus({ preventScroll: true });
+  st.then = settle; open(box.html); dlg.querySelector('.pbtn').focus({ preventScroll: true });
 }
 function settle() {
   const g = st.game, e = E.eventOf(g); if (e) { sound('door'); st.then = null; return open(V.eventBox(st, e)); }
@@ -137,7 +138,8 @@ function settle() {
 }
 function react() { // 결과창을 닫으면 가게 앞에서 숫자가 떠오르고 주인이 한마디 한다
   const g = st.game, x = g.ledger.at(-1), w = st.was, m = st.last; st.was = null; st.last = null; if (!w || !m || st.screen !== 'play') return; const f = (x.fans || 0) - w.fans, c = x.cash - w.cash, v = VOICE[st.me?.code] || VOICE.TGW;
-  floats([x.revenue >= 1 && [`매출 +${won(x.revenue)}`, true], Math.round(f) && [`팔로워 ${f > 0 ? '+' : '-'}${Math.round(Math.abs(f)).toLocaleString('ko-KR')}`, f > 0], Math.round(c) && [`현금 ${c > 0 ? '+' : '-'}${won(Math.abs(c))}`, c > 0]]);
+  const rev = revenueSince(g, w.month); // 석 달을 넘겼으면 석 달 치
+  floats([rev >= 1 && [`매출 +${won(rev)}`, true], Math.round(f) && [`팔로워 ${f > 0 ? '+' : '-'}${Math.round(Math.abs(f)).toLocaleString('ko-KR')}`, f > 0], Math.round(c) && [`현금 ${c > 0 ? '+' : '-'}${won(Math.abs(c))}`, c > 0]]);
   act(m.bad ? 'nap' : m.special ? 'dance' : 'jump'); if (m.special) setTimeout(() => st.screen === 'play' && !dlg.open && say(m.k === 'viral' ? v.viral : m.bad ? v.down : v.up), still() ? 0 : 1900);
 }
 // 성적표의 "그때 다르게 골랐다면". 화면을 막지 않게 결정 하나씩 나눠 계산한다
