@@ -1,5 +1,5 @@
 """검색 로봇처럼 자바스크립트 없이 모든 공개 주소를 읽어 본다. 키도 젠랭크 연결도 쓰지 않는다."""
-import copy, datetime, http.client, json, os, re, sys, threading, unittest
+import time, copy, datetime, http.client, json, os, re, sys, threading, unittest
 from html import unescape
 from pathlib import Path
 from urllib.parse import unquote
@@ -102,18 +102,18 @@ class T(unittest.TestCase):
         s.spare = lambda: True
         for _ in range(3): self.assertEqual(s.get(key)["week"], "2020-01-05")  # 기다리지 않고 저장본으로 답한다
         for t in threading.enumerate():
-            if t is not threading.current_thread() and t.name.startswith("Thread") and "renew" in t.name: t.join()
+            if t.name == "renew": t.join()
         self.assertEqual(calls, [key])
         s = market.Store(lambda *a: 1 / 0, lambda: True); s.renew(key); self.assertEqual(s.now[key], s.base[key])  # 실패해도 저장본이 남는다
 
     def test_weekly_ranking_uses_only_measured_ranks(self):
         seat = lambda n, now, was: {"id": n, "slug": f"s{n}", "name": f"이름{n}", "rank": now, "previous_rank": was, "score": 1}  # noqa: E731
         body = {"week_start": "2026-12-27", "previous_week": "2026-12-20", "rankings": [seat(1, 1, 3), seat(2, 2, 1), seat(3, 3, 3 + 9), seat(4, 4, None), seat(5, 11, 2), seat(6, 12, 40)]}
-        m = market.moves("products-home-decor", lambda *a: body); c = market.changes({"moves": m})
+        m = market.moves(body); c = market.changes({"moves": m})
         ids = lambda xs: [x[0] for x in xs]  # noqa: E731
         self.assertEqual([ids(c["up"]), ids(c["down"]), ids(c["new"]), ids(c["out"])], [["s1"], ["s2"], ["s3", "s4"], ["s5"]])
         for bad in ({"previous_week": None}, {"previous_week": "2026-12-27"}, {"rankings": [seat(1, 1, None)]}, {"rankings": []}):
-            self.assertIsNone(market.moves("products-home-decor", lambda *a, b=bad: {**body, **b}))  # noqa: B023
+            self.assertIsNone(market.moves({**body, **bad}))  # noqa: B023
         self.assertIsNone(market.changes({})); self.assertIsNone(market.changes({"moves": None}))
         S, some = market.load(), 0
         for k, c in S.items():
@@ -129,6 +129,35 @@ class T(unittest.TestCase):
         say = text(one(r'(?s)id="ranking">.*?</h2><p>(.*?)</p>', self.html["/market"][2]))
         if most and len(L) == 8:
             for name, n in L: self.assertEqual(name in say.split("분야로 창업")[0].split("입니다.")[0], n == most, name)  # 동점이면 모두 적는다  # noqa: E701
+
+    def test_bars_are_as_long_as_the_number_beside_them(self):
+        seen = 0
+        for u, r in self.html.items():
+            h = r[2]
+            L = re.findall(r'<i style="width:([\d.]+)%"></i></span><span class="n">(.*?)</span>', h) + [(w, n) for n, w in re.findall(r'<b>(\d+/\d+) <i>[\d.]+%</i></b></div><div class="meter[^"]*"><i style="width:([\d.]+)%">', h)]
+            self.assertEqual(len(L), len(re.findall(r'<i style="width:', h)), u)
+            for w, n in L:
+                n = text(n); a = re.fullmatch(r"(\d+)/(\d+)(?: ([\d.]+)%)?", n); v = int(a[1]) / int(a[2]) * 100 if a else float(re.fullmatch(r"([\d.]+)(?:번|%)", n)[1])
+                if a and a[3]: self.assertAlmostEqual(float(a[3]), v, delta=0.06)
+                seen += 1; self.assertAlmostEqual(float(w), v, delta=0.06 if a else 0.51, msg=f"{u} {n}")
+        self.assertGreater(seen, 200)
+
+    def test_new_week_is_read_one_category_at_a_time(self):
+        inside, most, order = [0], [0], []
+        s = market.Store(lambda *a: None, lambda: True)
+        def renew(key):  # noqa: E306
+            inside[0] += 1; most[0] = max(most[0], inside[0]); time.sleep(0.01); order.append(key); inside[0] -= 1
+        s.renew = renew
+        for k in market.CATEGORIES: s.now[k] = {**s.base[k], "week": "2020-01-05"}
+        for _ in range(3): [s.get(k) for k in market.CATEGORIES]
+        for t in threading.enumerate():
+            if t.name == "renew": t.join()
+        self.assertEqual(most[0], 1); self.assertEqual(order, market.CATEGORIES); self.assertFalse(s.busy)
+
+    def test_same_week_costs_one_request(self):
+        key, asked = "products-home-decor", []
+        s = market.Store(lambda path, q: asked.append(path) or {"week_start": "2020-01-05", "previous_week": None, "rankings": []}, lambda: True); s.now[key] = {**s.base[key], "week": "2020-01-05"}
+        s.renew(key); self.assertEqual(asked, [f"/categories/{key}/rankings"]); self.assertEqual(s.now[key]["brands"], s.base[key]["brands"]); self.assertEqual(s.now[key]["week"], "2020-01-05")
 
     def test_missing_last_ranks_are_filled_with_one_request(self):
         key, asked = "products-home-decor", []
@@ -210,6 +239,41 @@ class T(unittest.TestCase):
         t = p.brand(c["brands"][0]["slug"])
         self.assertNotIn("측정. 입니다", t)
         self.assertNotIn("가장 자주 말한 이름은 .", p.question(q["slug"]))
+
+    def test_names_only_abroad_go_to_that_land(self):
+        S = market.load(); ko = {x["slug"] for k, c in S.items() if market.split(k)[0] == "ko" for x in c["brands"] + c["questions"]}; seen = 0
+        for k, c in S.items():
+            lang, key = market.split(k)
+            if lang == "ko": continue  # noqa: E701
+            for kind in ("brands", "questions"):
+                for x in c[kind]:
+                    if x["slug"] in ko: continue  # noqa: E701
+                    st, h, _ = self.get(pages.url(kind, x["slug"])); seen += 1; self.assertEqual(st, 302)
+                    here = self.html[h["Location"]][2]; self.assertRegex(h["Location"], r"^/market/[a-z-]+/(us|jp)$"); self.assertIn(pages.e(x.get("name") or x["text"]), here)
+        self.assertGreater(seen, 10)
+
+    def test_yesterdays_quota_does_not_block_today(self):
+        real, key, quota = server.time.time, server.KEYS.key, dict(server.QUOTA); t0 = real()
+        try:
+            server.KEYS.key = "x"; server.QUOTA.clear()
+            server.remember({"X-Quota-Remaining": "40", "X-Quota-Limit": "100", "X-Quota-Month-Remaining": "900", "X-Quota-Month-Limit": "1000"})
+            self.assertFalse(server.spare())  # 오늘은 절반 넘게 썼다
+            server.time.time = lambda: t0 + 86400
+            self.assertTrue(server.spare())  # 한국 날짜가 바뀌면 어제 숫자로 막지 않는다
+            server.remember({"X-Quota-Remaining": "30", "X-Quota-Limit": "100"}); self.assertFalse(server.spare())  # 새 날의 숫자는 다시 지킨다
+        finally:
+            server.time.time = real; server.KEYS.key = key; server.QUOTA.clear(); server.QUOTA.update(quota)
+
+    def test_answer_survives_a_full_disk(self):
+        import tempfile
+        call, key, cache, budget = server.call, server.KEYS.key, server.CACHE, server.BUDGET
+        with tempfile.NamedTemporaryFile() as f:
+            try:
+                server.KEYS.key, server.BUDGET, server.CACHE = "x", None, Path(f.name) / "no"  # 폴더를 만들 수 없는 곳
+                server.call = lambda *a: (200, {"ok": 1})
+                st, body = server.fetch("/runs", {"language": "ko"}); self.assertEqual((st, body["data"]), (200, {"ok": 1}))
+            finally:
+                server.call, server.KEYS.key, server.CACHE, server.BUDGET = call, key, cache, budget
 
     def test_no_key_and_small_part_of_index(self):
         t = (ROOT / "shared/market.json").read_text("utf8"); self.assertNotIn("grk_", t); self.assertNotIn("response_text", t)

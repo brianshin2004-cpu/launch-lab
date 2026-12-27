@@ -270,3 +270,5 @@ num-b{white-space:nowrap}
 @media(max-width:700px){#ranking thead{display:none}#ranking table,#ranking tbody,#ranking tr{display:block}#ranking tr{border-top:2px solid #1d2b38;padding:9px 0}#ranking td{text-align:left;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;border:0;padding:3px 0;font-size:14.5px}#ranking td:first-child{display:block;font-weight:700;font-size:16px}#ranking td::before{content:attr(data-th);color:var(--sub);font-size:13px}#ranking td:first-child::before{content:none}#ranking td br{display:none}}
 
 .day{white-space:nowrap}
+@media(max-width:700px){#foot .row a,#foot .row button,.doc td:first-child a,.doc ol a{display:inline-block;padding-block:7px}#foot .row{row-gap:2px}.doc a.src{padding-block:7px}}
+.hb .n b{display:block}

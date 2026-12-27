@@ -42,7 +42,7 @@ export function defaultPlan(cfg) {
 export function newGame(cfg, signals, seed = 1, markets = MARKETS) {
   cfg = copy(cfg);
   const s = {
-    v: 1, cfg, seed, rng: seed | 0, month: 0, cash: cfg.founder.capital, energy: 90,
+    v: 1, cfg, ship0: cfg.ship, seed, rng: seed | 0, month: 0, cash: cfg.founder.capital, energy: 90,
     quality: clamp(cfg.product.quality, 5, 100), stock: 0, incoming: [], later: [], mods: [], flags: {},
     params: copy(markets), signals: {}, markets: {}, ledger: [], news: [], pending: null, over: null, extra: 0,
     joy: JOY0, owed: [], story: [], perks: {}, seen: {}, voice: {}, quiet: 0, bond: {},
@@ -59,6 +59,9 @@ export function newGame(cfg, signals, seed = 1, markets = MARKETS) {
   if (s.cash < 0) s.over = { kind: 'bankrupt', month: 0 };
   return s;
 }
+
+// 이 판을 시작할 때의 설정. 배송 방법은 도중에 바뀌므로 처음 것으로 되돌린다
+export const startCfg = s => ({ ...copy(s.cfg), ship: s.ship0 ?? s.cfg.ship });
 
 // 시장 반응: 팔아 보기 전에는 아무도 모르는 운. 시장마다 한 번 정해진다.
 const luck = s => clamp(Math.exp(gauss(s) * 0.32), 0.45, 2);

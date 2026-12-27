@@ -33,7 +33,7 @@ if __name__ == "__main__":
             store[key] = market.collect(key, read)
             market.save(store)
         elif "moves" not in store[key]:  # 지난 측정 순위만 빠진 분야는 그것만 읽는다
-            store[key]["moves"] = market.moves(key, read)
+            store[key]["moves"] = market.moves(market.ranks(key, read))
             market.save(store)
             print(key, "지난 순위", (store[key]["moves"] or {}).get("before"), flush=True)
             continue

@@ -57,9 +57,8 @@ def tag(kind):
 
 
 def bars(items):
-    """(이름 HTML, 횟수, 전체, 오른쪽 글)"""
-    top = max((a / b for _, a, b, _ in items if b), default=0) or 1
-    return "".join(f'<div class="hb"><span>{n}</span><span class="t"><i style="width:{a / b / top * 100 if b else 0:.1f}%"></i></span><span class="n">{t}</span></div>' for n, a, b, t in items)
+    """(이름 HTML, 횟수, 전체, 오른쪽 글). 막대 길이는 적힌 비율 그대로다(꽉 차면 100%)"""
+    return "".join(f'<div class="hb"><span>{n}</span><span class="t"><i style="width:{a / b * 100 if b else 0:.1f}%"></i></span><span class="n">{t}</span></div>' for n, a, b, t in items)
 
 
 def ld(obj):
@@ -117,7 +116,7 @@ class Pages:
             title = f'"{q["text"]}"의 1위는 분야 {f["at"]}위 {f["name"]}' if f["at"] else f'"{q["text"]}"의 1위는 분야 {q["listed"]}위 안에도 없는 {f["name"]}'
             text = f'{e(n)} 순위표 위쪽만 보면 놓치는 이름입니다. 이 질문에서는 {f["n"]}번 중 {f["a"]}번으로 가장 자주 불렸습니다. 분야 1위가 아니어도 질문 하나의 1위는 될 수 있다는 뜻입니다.'
             at = dict(zip([x[0] for x in q["brands"]], q["place"]))
-            rows = [(f'{e(x[1])} <span class="sub tiny">분야 {f"{at[x[0]]}위" if at[x[0]] else "순위 밖"}</span> {gr("e", x[0], "원본")}', x[2], x[3], f"{x[2]}/{x[3]}") for x in q["brands"][:4]]
+            rows = [(f'{e(x[1])} <span class="sub tiny">분야 {f"{at[x[0]]}위" if at[x[0]] else "순위 밖"}</span> {gr("e", x[0], "원본")}', x[2], x[3], f"{x[2]}/{x[3]} <b>{x[2] / x[3] * 100:.1f}%</b>") for x in q["brands"][:4]]
             how = f'막대는 이 질문의 AI 답변 가운데 이름이 나온 비율입니다. {gr("q", q["slug"], "질문 원본")}'
         else:
             q = None
@@ -504,7 +503,8 @@ class Pages:
         if not body and kind in ("brands", "questions"):  # 지난주에는 있었던 이름이면 그 분야로 보낸다
             for k, c in self.store.base.items():
                 if any(x["slug"] == slug for x in c[kind]):
-                    return 302, "", url("market", market.slug_of(k))
+                    lang, key = market.split(k)
+                    return 302, "", url("market", market.slug_of(key)) + ("" if lang == "ko" else "/" + LANDS[lang][0])
         return (200, html, body) if body else (404, html, self.lost())
 
     def body(self, kind, slug):

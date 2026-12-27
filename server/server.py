@@ -55,6 +55,11 @@ class KeyStore:
                 subprocess.run(["security", "delete-generic-password", "-s", SERVICE], capture_output=True)
 
 
+def today():
+    """젠랭크 하루 한도와 같은 한국 날짜"""
+    return int((time.time() + 9 * 3600) // 86400)
+
+
 class Budget:
     """공개 서버에서 한 사람이나 봇이 젠랭크 하루 한도를 다 쓰지 못하게 한다. 저장된 답은 세지 않는다."""
 
@@ -62,7 +67,7 @@ class Budget:
         self.total, self.each, self.lock, self.day, self.used, self.by = total, each, threading.Lock(), None, 0, {}
 
     def take(self, who):
-        day = int((time.time() + 9 * 3600) // 86400)  # 젠랭크 한도와 같은 한국 날짜
+        day = today()
         with self.lock:
             if day != self.day:
                 self.day, self.used, self.by = day, 0, {}
@@ -113,12 +118,15 @@ def call(path, query, key=None):
 
 
 def remember(h):
+    if QUOTA.get("on") != today():
+        QUOTA.clear()
+        QUOTA["on"] = today()
     for name, header in (("day", "X-Quota-Remaining"), ("dayLimit", "X-Quota-Limit"), ("month", "X-Quota-Month-Remaining"), ("monthLimit", "X-Quota-Month-Limit"), ("minute", "X-RateLimit-Remaining")):
         if h.get(header) is not None:
             QUOTA[name] = h.get(header)
 
 
-def fetch(path, query, who=""):
+def fetch(path, query, who="", ttl=TTL):
     """하루 저장. 실패하면 오래된 저장본을 쓰고 stale 로 알린다."""
     name = hashlib.sha256(json.dumps([UPSTREAM, path, sorted(query.items())]).encode()).hexdigest()
     file = CACHE / f"{name}.json"
@@ -126,7 +134,7 @@ def fetch(path, query, who=""):
         old = None
         try:
             old = json.loads(file.read_text("utf8"))
-            if time.time() - old["at"] < TTL:
+            if time.time() - old["at"] < ttl:
                 return 200, {"data": old["data"], "at": old["at"], "stale": False}
         except (OSError, ValueError, KeyError):
             old = None
@@ -136,10 +144,13 @@ def fetch(path, query, who=""):
             return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (429, {"error": "오늘의 조사 횟수를 다 썼습니다", "code": "BUSY"})
         status, body = call(path, query)
         if status == 200:
-            CACHE.mkdir(parents=True, exist_ok=True)
-            tmp = file.with_suffix(f".{threading.get_ident()}")
-            tmp.write_text(json.dumps({"at": time.time(), "data": body}, ensure_ascii=False), "utf8")
-            tmp.replace(file)
+            try:
+                CACHE.mkdir(parents=True, exist_ok=True)
+                tmp = file.with_suffix(f".{threading.get_ident()}")
+                tmp.write_text(json.dumps({"at": time.time(), "data": body}, ensure_ascii=False), "utf8")
+                tmp.replace(file)
+            except OSError:  # 저장하지 못해도 받은 답은 돌려준다
+                pass
             return 200, {"data": body, "at": time.time(), "stale": False}
         if old and status in (0, 429, 500, 503):
             return 200, {"data": old["data"], "at": old["at"], "stale": True}
@@ -147,15 +158,25 @@ def fetch(path, query, who=""):
 
 
 def for_pages(path, query):
-    """자료 페이지를 새 주 측정으로 바꿀 때. 방문자 몫과 같은 하루 한도 안에서만 부른다."""
-    status, body = fetch(path, query, "pages")
-    if status != 200 or body["stale"]:
-        raise RuntimeError(status)
-    return body["data"]
+    """자료 페이지를 새 주 측정으로 바꿀 때. 방문자 몫과 같은 하루 한도 안에서, 1분 제한에 여유를 두고 천천히 부른다."""
+    for _ in range(4):
+        if not spare():
+            break
+        status, body = fetch(path, query, "pages", min(TTL, 5 * 3600))  # 지난주에 저장한 답을 새 주로 착각하지 않게 짧게 둔다
+        if status == 200 and not body["stale"]:
+            if time.time() - body["at"] < 5:  # 방금 젠랭크에 물었다
+                time.sleep(8)
+            return body["data"]
+        if status != 429 or body.get("code") == "BUSY" or "QUOTA" in str(body.get("code")):
+            break
+        time.sleep(min(65, body.get("retry_after_seconds", 30)) + 1)
+    raise RuntimeError(path)
 
 
 def spare():
     """남은 한도가 넉넉할 때만 뒤에서 다시 읽는다. 사람들이 게임에서 쓸 몫을 남긴다."""
+    if QUOTA.get("on") != today():  # 어제 적어 둔 숫자로 오늘을 막지 않는다. 한 번 물으면 새 숫자가 온다
+        return bool(KEYS.key)
     left = lambda a, b: not QUOTA.get(b) or int(QUOTA.get(a, 0)) > int(QUOTA[b]) / 2  # noqa: E731
     return bool(KEYS.key) and left("day", "dayLimit") and left("month", "monthLimit")
 
@@ -201,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         if u.path == "/api/status":
-            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "quota": {} if PUBLIC else QUOTA})
+            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
         if u.path == "/api/me" and PUBLIC:  # 서버가 나를 어떤 주소로 세는지 (배포 확인용, 본인 것만 보임)
             return self.send(200, {"you": self.visitor(), "hops": len([x for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()])})
         if u.path.startswith("/api/gr/"):

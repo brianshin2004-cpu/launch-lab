@@ -60,10 +60,13 @@ def volume(q):
     return sum(int((q.get("signals") or {}).get(k) or 0) for k in ("naver_pc", "naver_mobile", "google"))
 
 
-def moves(key, read):
-    """지난 측정과 견준 상위 10위. 젠랭크가 함께 주는 previous_rank 만 쓰고, 지난 순위가 없으면 만들지 않는다."""
+def ranks(key, read):
     lang, key = split(key)
-    r = read(f"/categories/{key}/rankings", {"language": lang, "limit": "50"})
+    return read(f"/categories/{key}/rankings", {"language": lang, "limit": "50"})
+
+
+def moves(r):
+    """순위 응답에서 지난 측정과 견준 상위 10위. 젠랭크가 함께 주는 previous_rank 만 쓰고, 지난 순위가 없으면 만들지 않는다."""
     rows, before = [x for x in r.get("rankings", []) if x.get("rank")], r.get("previous_week")
     if not before or before >= r["week_start"] or not any(x.get("previous_rank") for x in rows):
         return None
@@ -71,9 +74,13 @@ def moves(key, read):
     return {"week": r["week_start"], "before": before, "top": [seat(x) for x in rows if x["rank"] <= TOP], "out": [seat(x) for x in rows if x["rank"] > TOP and (x.get("previous_rank") or 99) <= TOP]}
 
 
-def collect(key, read):
-    """한 분야를 읽는다. read(path, query) 는 젠랭크 응답 본문을 돌려준다. 요청은 4 + 질문 수."""
-    changed = moves(key, read)
+def collect(key, read, known=""):
+    """한 분야를 읽는다. read(path, query) 는 젠랭크 응답 본문을 돌려준다. 요청은 4 + 질문 수.
+    known(가진 자료의 주)보다 새 측정이 아직 없으면 요청 한 번으로 멈추고 None."""
+    r = ranks(key, read)
+    if known and r["week_start"] <= known:
+        return None
+    changed = moves(r)
     lang, key = split(key)
     m = read(f"/categories/{key}/matrix", {"language": lang, "limit": "50"})
     c = read(f"/categories/{key}/citations", {"language": lang, "limit": "20", "urls": "0"})
@@ -108,7 +115,7 @@ def collect(key, read):
         })
     top5 = rows[:5]
     every = sum(r["total"]["mentions"] for r in rows)
-    return {
+    new = {
         "name": m["category"]["name_ko"], "lang": lang, "from": m["window"]["from_week"], "week": m["window"]["to_week"], "read": int(time.time()),
         "surfaces": names, "brands": brands, "types": sorted(types, key=lambda t: -t[1] / t[2])[:6], "cite_week": c.get("week_start"),
         "moves": changed, "questions": questions, "asked": qs.get("total") or len(live),
@@ -117,6 +124,9 @@ def collect(key, read):
         "top5_share": sum(r["total"]["mentions"] for r in top5) / every if every else 0,
         "last": {"rank": rows[-1]["rank"], "mentions": rows[-1]["total"]["mentions"], "trials": rows[-1]["total"]["trials"]} if rows else None,
     }
+    if changed and changed["week"] != new["week"]:  # 순위와 횟수의 주가 다르면 섞지 않는다. 다음에 순위만 다시 받는다
+        del new["moves"]
+    return new
 
 
 # 같은 회사를 다른 글자로 적은 이름. "이케아는 0번"이라고 말하기 전에 "IKEA 의자"가 나왔는지 본다
@@ -200,29 +210,41 @@ class Store:
     def __init__(self, read=None, spare=lambda: False):
         self.base = load()
         self.now, self.read, self.spare = dict(self.base), read, spare
-        self.tried, self.lock = {}, threading.Lock()
+        self.tried, self.lock, self.line, self.busy = {}, threading.Lock(), [], False
 
     def get(self, key):
         cat = self.now.get(key)
         if self.read and (stale(cat) or "moves" not in cat):
             with self.lock:
-                due = time.time() - self.tried.get(key, 0) > 6 * 3600 and self.spare()
-                if due:
+                if time.time() - self.tried.get(key, 0) > 6 * 3600 and self.spare():
                     self.tried[key] = time.time()
-            if due:
-                threading.Thread(target=self.renew, args=(key,), daemon=True).start()
+                    self.line.append(key)
+                start = self.line and not self.busy
+                self.busy = self.busy or bool(start)
+            if start:
+                threading.Thread(target=self.work, daemon=True, name="renew").start()
         return cat
+
+    def work(self):
+        """한 번에 한 분야씩. 함께 부르면 1분 제한에 서로 걸려 하나도 끝내지 못한다"""
+        while True:
+            with self.lock:
+                if not self.line:
+                    self.busy = False
+                    return
+                key = self.line.pop(0)
+            self.renew(key)
 
     def renew(self, key):
         try:
             cat = self.now.get(key)
             if not stale(cat):  # 이번 주 자료에 지난 순위만 빠졌으면 요청 한 번으로 그것만 채운다
-                m = moves(key, self.read)
+                m = moves(ranks(key, self.read))
                 if not m or m["week"] == cat["week"]:
                     self.now[key] = {**cat, "moves": m}
                 return
-            new = collect(key, self.read)
-            if new["brands"] and all(b["trials"] for b in new["brands"]) and new["week"] >= (self.now.get(key) or {"week": ""})["week"]:
+            new = collect(key, self.read, (cat or {}).get("week", ""))
+            if new and new["brands"] and all(b["trials"] for b in new["brands"]) and new["week"] >= (self.now.get(key) or {"week": ""})["week"]:
                 self.now[key] = new
         except Exception:  # 무엇이 잘못되든 저장본으로 계속 답한다
             pass

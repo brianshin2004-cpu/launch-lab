@@ -121,7 +121,7 @@ function mine() { // 지금까지의 계획을 처음부터 다시 돌릴 수 �
   return { id: 'mine', name: '내 계획', note: `지금의 계획과 진출 시기를 처음부터 그대로 적용합니다.`, plan: { ...copy(st.plan), rest: false, open: [], project: null, buzz: null }, buzz: g.ledger.some(x => x.buzz), openAt: Object.fromEntries(Object.entries(g.markets).filter(([id, m]) => m.open && id !== g.cfg.home).map(([id, m]) => [id, m.openedAt])), reinvest: 0, projects: true };
 }
 function runCompare() {
-  const cfg = st.game?.cfg || st.cfg, sig = st.game?.signals || st.signals, params = st.game?.params || st.params;
+  const cfg = st.game ? E.startCfg(st.game) : st.cfg, sig = st.game?.signals || st.signals, params = st.game?.params || st.params;
   $('#app').innerHTML = V.loading('전략마다 24개월을 200번 돌리는 중', 0.5);
   setTimeout(() => {
     const m = mine(), adv = st.adv && JSON.stringify(st.adv.cfg) === JSON.stringify(cfg) ? [st.adv.strategy] : [], list = [...(m ? [m] : []), ...adv, ...E.strategies(cfg)], s0 = E.newGame(cfg, sig, 1, params);
@@ -176,10 +176,11 @@ function draftCfg() {
   const d = st.draft, t = TYPES[d.kind][d.type], c = Q.quickCfg({ id: d.item, kind: d.kind, type: d.type, name: d.name.trim() || t.eg, line: d.line }, { brand: d.brand.trim() || '내 가게', tone: d.tone, price: t.price[d.price], color: d.look, code: st.me?.code });
   c.product.category = d.category; if (d.clue) c.clue = { slug: d.clue.slug, text: d.clue.text, how: d.how }; if (d.targets) c.targets = [...d.targets]; return c;
 }
+const firstOf = () => ({ plan: Q.tactic(Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code), st.cfg.clue?.how, st.cfg.home, topCites(st.signals[st.cfg.home]).map(t => t.type)) }); // 첫 달 계획: 내 유형, 그다음 시장 탐정에서 고른 전략
 async function openShop() {
   st.cfg = draftCfg(); st.names = null; const real = st.key && !!st.cfg.product.category, app = $('#app'), say = (m, v) => { app.innerHTML = V.loading(m, v); };
   try { say('가게 자리를 알아보는 중', 0); st.signals = await Api.loadSignals(st.cfg, real, say, real ? ['KR'] : undefined); } catch (e) { toast(e.message); st.signals = await Api.loadSignals(st.cfg, false); }
-  st.sigFor = real ? 'quick' : sigKey() + false; st.adv = null; st.road = []; begin({ plan: Q.tactic(Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code), st.cfg.clue?.how, st.cfg.home, topCites(st.signals[st.cfg.home]).map(t => t.type)) }, true); if (real) refresh();
+  st.sigFor = real ? 'quick' : sigKey() + false; st.adv = null; st.road = []; begin(firstOf(), true); if (real) refresh();
 }
 const myBest = () => { const g = st.game, x = standing(g), k = rankOf(g.signals[g.cfg.home], g.markets[g.cfg.home].ai); return { n: st.nick, b: g.cfg.brand.name, i: g.cfg.item || undefined, c: Math.round(ownCash(g)), r: Math.round(g.ledger.reduce((a, x) => a + x.revenue, 0)), k: k && !k.out ? k.rank : undefined, m: g.month, l: levelOf(g.ledger, g.cfg.home).i, t: grown(g, st.me?.code), f: x.fans, j: x.joy, p: x.top ?? undefined }; };
 
@@ -235,10 +236,10 @@ const ACT = {
   toward: d => $(`#${d.id}`)?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }),
   cardimg: async () => { try { if (await drawReport(st) === 'saved') toast('성적표를 이미지로 저장했습니다'); } catch { toast('이미지를 만들지 못했습니다'); } },
   choose: d => { st.game = E.applyEvent(st.game, +d.id); st.weigh = null; save(); st.tips = null; draw(true); st.then = settle; const x = st.game.ledger.at(-1), bad = Object.entries(x[x.now].diff || {}).some(([k, v]) => ['joy', 'trust', 'energy'].includes(k) && v < -8); sound(bad ? 'down' : 'up'); open(V.outcome(st)); dlg.scrollTop = 0; },
-  retry: () => { const g = st.game, q = g.cfg.quick; st.cfg = copy(g.cfg); st.signals = copy(g.signals); begin(q ? { plan: Q.tactic(Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code), st.cfg.clue?.how, st.cfg.home, topCites(st.signals[st.cfg.home]).map(t => t.type)) } : null, q, { seed: g.seed, params: copy(g.params), run: (g.run || 0) + 1, prev: V.brief(g) }); toast('지난 판과 같은 조건으로 시작합니다'); },
+  retry: () => { const g = st.game, q = g.cfg.quick; st.cfg = E.startCfg(g); st.signals = copy(g.signals); begin(q ? firstOf() : null, q, { seed: g.seed, params: copy(g.params), run: (g.run || 0) + 1, prev: V.brief(g) }); toast('지난 판과 같은 조건으로 시작합니다'); },
   noland: () => { delete st.draft.targets; draw(true); },
-  again: () => { const q = st.game.cfg.quick; st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); begin(q ? { plan: Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code) } : null, q); },
-  adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); } begin(s); if (st.screen === 'play') toast(`"${s.name}" 계획으로 시작합니다`); },
+  again: () => { const q = st.game.cfg.quick; st.cfg = E.startCfg(st.game); st.signals = copy(st.game.signals); begin(q ? firstOf() : null, q); },
+  adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = E.startCfg(st.game); st.signals = copy(st.game.signals); } begin(s); if (st.screen === 'play') toast(`"${s.name}" 계획으로 시작합니다`); },
   delkey: async () => { try { await Api.saveKey(''); await refresh(); dlg.close(); draw(true); toast('저장된 키를 지웠습니다'); } catch (e) { toast(e.message); } },
   resetasm: () => { st.params = copy(MARKETS); save(); open(V.assume(st), true); },
   category: d => { st.cfg.product.category = { key: d.id, name: d.name }; save(); draw(true); },

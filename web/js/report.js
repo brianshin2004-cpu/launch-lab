@@ -10,8 +10,8 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), copy = o => JS
 const mark = (v, a, b, c) => v >= a ? 'A' : v >= b ? 'B' : v >= c ? 'C' : 'D';
 
 // 결정 직전의 상태. 무거운 자료(시장 신호, 장부)는 빼고 담는다
-export function snap(g) { const { signals, params, cfg, ledger, ...rest } = g; return copy({ ...rest, row: ledger.at(-1) }); }
-const wake = (g, p) => { const { row, ...rest } = copy(p); return { ...rest, signals: g.signals, params: g.params, cfg: { ...g.cfg }, ledger: [...g.ledger.slice(Math.max(0, p.month - 3), p.month - 1), row] }; };
+export function snap(g) { const { signals, params, cfg, ledger, ...rest } = g; return copy({ ...rest, ship: cfg.ship, row: ledger.at(-1) }); }
+export const wake = (g, p) => { const { row, ship, ...rest } = copy(p); return { ...rest, signals: g.signals, params: g.params, cfg: { ...g.cfg, ship: ship ?? g.cfg.ship }, ledger: [...g.ledger.slice(Math.max(0, p.month - 3), p.month - 1), row] }; };
 
 // 문제가 생긴 뒤 몇 달 만에 계획을 바꿨나. log[m-1] = m개월차의 계획
 export function troubles(g, log) {

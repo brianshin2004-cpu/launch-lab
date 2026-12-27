@@ -82,4 +82,13 @@ const REELS = { buzz: { id: 'reels', opt: 'skit', at: 'KR' } };
 { // 예전 판에서 저장한 가게도 이어서 할 수 있다
   let s = start('balm', 3); const pl = planOf(s); for (let k = 0; k < 5; k++) { s = E.step(s, pl); s.pending = null; } for (const k of ['joy', 'owed', 'story', 'perks', 'seen', 'voice', 'quiet', 'moved']) delete s[k]; s.ledger.forEach(x => { delete x.joy; delete x.funds; delete x.need; }); W.mend(s); delete pl.cover; ok('빈칸을 채움', s.joy === 70 && Array.isArray(s.owed)); while (!s.over) { feedOf(s); M.notes(s, pl); s = E.step(s, pl); if (s.pending) s = E.applyEvent(s, 0); } ok('끝까지 감', Number.isFinite(s.cash) && R.grades(s, null).every(x => !strange(x.t)));
 }
+{ // 사건에서 산 AI 추천 효과가 다음 달 과제에 덮이지 않는다
+  const s0 = start('balm', 3), push = x => { const s = copy(s0); s.markets.KR.aiPush = x; return s; }, pl = planOf(s0), cite = { ...pl, project: { id: 'cite', at: 'KR' } }, ai = (s, p) => E.step(s, p).markets.KR.ai;
+  ok('사건 효과만', ai(push(0.14), pl) > ai(push(0), pl)); ok('과제 효과만', ai(push(0), cite) > ai(push(0), pl)); ok('사건과 과제가 함께 남음', ai(push(0.14), cite) > ai(push(0), cite) + 1e-6, [ai(push(0.14), cite), ai(push(0), cite)]);
+}
+{ // 도중에 배송 방법을 바꿔도 처음 조건과 그때의 형편은 그대로 남는다
+  let s = start('balm', 3); const pl = planOf(s); s = E.step(s, pl); s.pending = 'love'; const was = R.snap(s); s.pending = null; s = E.step(s, { ...pl, ship: 'local' });
+  ok('지금은 바뀐 방법으로 보냄', s.cfg.ship === 'local'); ok('비교할 때는 그달의 방법으로', R.wake(s, was).cfg.ship === 'direct', R.wake(s, was).cfg.ship);
+  const c = E.startCfg(s); ok('다시 시작하면 처음 방법으로', c.ship === 'direct' && s.cfg.ship === 'local'); ok('나머지 설정은 같음', JSON.stringify({ ...c, ship: 0 }) === JSON.stringify({ ...s.cfg, ship: 0 })); const old = copy(s); delete old.ship0; ok('예전 저장도 열림', E.startCfg(old).ship === 'local');
+}
 print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);
