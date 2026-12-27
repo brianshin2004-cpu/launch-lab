@@ -2,6 +2,7 @@
 import { h, won, int, pct, tag, hbars } from './ui.js';
 import { MARKETS, SOURCE_TYPES } from './markets.js';
 import { link, difficultyParts, topCites } from './genrank.js';
+import { josa } from './fmt.js';
 
 export const srcTag = s => ({ genrank: tag('real'), sample: tag('demo'), assume: tag('guess') }[s.source]);
 export const level = d => d > 0.7 ? '매우 어려움' : d > 0.55 ? '어려움' : d > 0.4 ? '보통' : '쉬운 편';

@@ -1,0 +1,31 @@
+// 화면 시험 2: 운영 밖의 모든 화면(첫 화면, 설정, 시장 조사, 전략 비교, 안내창)과 홍보의 역효과
+globalThis.document ||= { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }; globalThis.addEventListener ||= () => {}; globalThis.innerWidth ||= 1200; globalThis.navigator ||= {}; globalThis.matchMedia ||= () => ({ matches: false }); globalThis.location ||= { hostname: 'localhost', origin: 'http://localhost', pathname: '/', host: 'localhost' };
+const V = await import('../web/js/screens.js'), E = await import('../web/js/engine.js'), Q = await import('../web/js/quiz.js'), R = await import('../web/js/report.js'), M = await import('../web/js/partner.js'), W = await import('../web/js/state.js');
+const { sampleSignals } = await import('../web/js/sample.js'), { MARKETS } = await import('../web/js/markets.js'), { planPanel } = await import('../web/js/plan.js');
+let bad = 0, n = 0; const failed = new Set();
+const ok = (name, c, x) => { n++; if (!c) { bad++; if (!failed.has(name)) print('FAIL ' + name + (x !== undefined ? ' ' + JSON.stringify(x) : '')); failed.add(name); } };
+const copy = o => JSON.parse(JSON.stringify(o)), G = { KR: sampleSignals('ko'), US: sampleSignals('en') };
+const look = (name, f) => { let t; try { t = String(f() ?? ''); } catch (e) { return ok(name, false, String(e)); } const m = t.match(/.{40}(undefined|NaN|\[object|Infinity|function ?\(|=&gt;).{30}/s); ok(name, !m, m?.[0]); return t; };
+{ // 운영 밖의 화면도 빠짐없이 그린다: 첫 화면, 테스트, 내 유형, 가게 열기, 창업 설정, 시장 조사, 전략 비교, 안내창
+  const A = await import('../web/js/advice.js'), { PRESETS } = await import('../web/js/sample.js'), { signals: read, assumedSignals } = await import('../web/js/genrank.js'), P0 = copy(MARKETS);
+  const real = read({ rows: Array.from({ length: 40 }, (_, i) => ({ rank: i + 1, name: `브랜드${i}`, slug: `b${i}`, total: { trials: 400, mentions: 200 - i * 4 } })), window: { to_week: '2026-12-21' }, surfaces: [{ name: 'A' }] }, { types: [{ type: 'other', by_model: [{ answers: 100, responses: 63 }] }, { type: 'portal', by_model: [{ answers: 100, responses: 35 }] }], domains: [{ domain: 'x.com', type: 'other', responses: 3 }] }, { questions: [{ text: '질문', slug: 'q', signals: { google: 300 } }], total: 1 });
+  const all = f => Object.fromEntries(Object.keys(MARKETS).map(id => [id, f(id)])), sets = [all(id => MARKETS[id].index ? sampleSignals(MARKETS[id].index) : assumedSignals()), all(id => id === 'KR' ? real : { ...assumedSignals(), missing: true })];
+  const base = { screen: 'home', params: P0, folds: {}, log: [], snaps: [], me: null }, links = [[false, true], [false, false], [true, false], [true, true]], me = { code: 'PCF', stats: [5, 4, 3, 6, 7], likes: ['pet'], style: 'goods' };
+  for (const [key, editable] of links) {
+    const st = { ...base, key, editable }; look('첫 화면', () => V.home(st)); look('첫 화면 초대', () => V.home({ ...st, invite: 'ceo', friend: { name: '가나', code: 'TGW', stats: [1, 2, 3, 4, 5] } })); look('첫 화면 도전장', () => V.home({ ...st, me, invite: 'vs', rival: { name: '가나', brand: '다라', months: 24, cash: 5e6, revenue: 1e7, item: null } })); look('위쪽', () => V.top(st)); look('아래쪽', () => V.foot(st)); look('키 창', () => V.settings({ ...st, quota: { day: '3', month: '9' } })); look('실패 안내', () => V.failed('안 됨', 'NO_KEY', editable));
+    for (const i of [0, 9, 10, 11]) look('테스트 ' + i, () => V.quiz({ ...st, quiz: { i, picks: [], likes: ['pet'], style: null } })); for (const page of [0, 1, 2]) look('내 유형', () => V.me({ ...st, me, page, friend: { name: '가나', code: 'TGW', stats: [1, 2, 3, 4, 5] } })); for (const k of ['ceo', 'vs']) look('보내기 창', () => V.shareBox({ ...st, me }, k));
+    for (const d of [{ item: 'balm', name: '밤', kind: 'goods', type: 'scent' }, { item: null, name: '', kind: 'saas', type: 'shop' }]) for (const cats4 of [null, [], [{ key: 'a', name: '향수', brands: 5 }]]) look('가게 열기', () => V.shopnew({ ...st, cats4, draft: { line: '', brand: '모루', look: 1, price: 1, tone: 'value', category: null, ...d } }));
+    look('가정값 창', () => V.assume(st));
+    for (const p of PRESETS) for (const [i, signals] of sets.entries()) {
+      const cfg = copy(p.cfg); if (i) cfg.product.category = { key: 'a', name: '향수' }; const x = { ...st, cfg, signals }; look('창업 설정', () => V.setup(x)); look('창업 설정 가격', () => V.setup({ ...x, prices: { for: 'a', sum: { lo: 1, mid: 2, hi: 3, n: 9 }, n: 9, questions: [{ text: '질문', slug: 'q' }] } }));
+      for (const name of ['모루', 'Moru', '봄날']) for (const tab of ['KR', 'US', 'EU', 'ID']) { const t = look('시장 조사 계산 전', () => V.research({ ...x, tab, cfg: { ...cfg, brand: { ...cfg.brand, name } } })); ok('이름 확인이 있음', /비슷한 이름이 이미 AI 답변에/.test(t || '')); }
+      if (key === editable) continue; const adv = A.advise(cfg, signals, P0, 6); adv.tweaks = A.tweaks(cfg, signals, P0, adv, 6); adv.unlock = null; for (const tab of Object.keys(MARKETS)) look('시장 조사', () => V.research({ ...x, adv, tab, names: { for: cfg.brand.name, hits: [{ name: '비슷', market: 'KR' }] } }));
+      if (key) continue; const s0 = E.newGame(cfg, signals, 1, P0), strats = E.strategies(cfg).map(z => ({ ...z, mc: E.monteCarlo(s0, z, 5) })); for (const z of strats) look('전략 비교', () => V.compare({ ...x, strats, a: z.id, b: strats[0].id }));
+    }
+  }
+}
+{ // 완성도가 낮을 때 전문 리뷰를 부르면 실제로 역효과가 난다 (화면의 설명과 같게)
+  const { runBuzz } = await import('../web/js/buzz.js'), go = (q, opt, id) => { let bad = 0; for (let i = 0; i < 300; i++) { const s = E.newGame(Q.quickCfg(Q.itemOf('balm'), { brand: '모루', code: 'TGW' }), G, i); s.quality = q; const was = s.markets.KR.trust; let k = i * 7919 + 5; const r = () => { k = (k + 0x6D2B79F5) | 0; let t = Math.imul(k ^ (k >>> 15), 1 | k); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const o = runBuzz(s, { id, opt, at: 'KR' }, r, () => r() * 4 - 2); if (o.flop) { bad++; if (id === 'collab') ok('역효과면 신뢰가 내려감', s.markets.KR.trust < was && /아직 아쉽다/.test(o.text), o.text); } } return bad / 300; };
+  const low = go(40, 'micro', 'collab'); ok('낮은 완성도의 역효과', low > 0.35 && low < 0.7, low); ok('높은 완성도는 괜찮음', go(80, 'micro', 'collab') === 0); ok('동네 친구형은 역효과 없음', go(40, 'nano', 'collab') < 0.1); ok('릴스는 가끔 외면받음', go(60, 'skit', 'reels') > 0.05);
+}
+print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);

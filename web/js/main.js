@@ -23,7 +23,10 @@ const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), 
 const dlg = $('#dlg');
 
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief })); } catch { /* 저장 공간이 없어도 계속 */ } }
-function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; mend(st.game); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; } catch { localStorage.removeItem(SAVE); } }
+function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; mend(st.game); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
+// 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
+function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [] }, all ? { me: null, friend: null, rival: null, invite: null, album: null } : {}); if (all) localStorage.removeItem(SAVE); else save(); }
+function first() { try { if (st.game) V.play(st); draw(); } catch { wipe(false); try { draw(); } catch { wipe(true); draw(); } toast('저장된 판을 읽지 못해 새로 시작합니다'); } }
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
 
 // 휴대폰의 뒤로 가기로 앞 화면(테스트에서는 앞 질문)에 돌아가게 한다
@@ -33,8 +36,8 @@ addEventListener('popstate', e => {
   if (e.state === null && readLink()) return draw();
   if (dlg.open && !dlg.querySelector('.choice')) dlg.close();
   if (st.screen === 'quiz' && st.quiz.i > 0) { st.quiz.i--; history.pushState({ s: 'quiz' }, ''); return draw(); }
-  const s = e.state?.s || 'home', can = { home: true, me: !!st.me, shopnew: !!st.draft, setup: !!st.cfg, research: !!st.signals, play: !!st.game, result: !!st.game?.ledger.length, compare: !!st.strats };
-  st.screen = shown = can[s] ? s : 'home'; draw();
+  const s = e.state?.s || 'home', can = { home: true, me: !!st.me, shopnew: !!st.draft, setup: !!st.cfg, research: !!st.signals && sameSig(), play: !!st.game, result: !!st.game?.ledger.length, compare: !!st.strats };
+  st.screen = shown = can[s] ? s : 'home'; if (st.screen === 'research') advice(); draw();
 });
 function readLink() { // 친구가 보낸 링크
   const x = Q.unpack(location.hash); if (location.hash) history.replaceState({ s: 'home' }, '', location.pathname + location.search);
@@ -66,8 +69,10 @@ function advice() { // 화면을 먼저 보여 주고 계산한다
     setTimeout(() => { if (st.advFor !== key) return; a.tweaks = A.tweaks(st.cfg, st.signals, st.params, a); a.unlock = A.unlock(st.cfg, st.signals, st.params, a, a.tweaks); show(); }, 60);
   }, 60);
 }
-function go(s) { if (s === 'research') advice();
-  if (s === 'research' && st.sigFor === 'quick') { st.cfg = copy(st.game?.cfg || st.cfg); return research(); }
+// 지금 설정의 분야와 나라로 읽어 둔 자료인가. 가볍게 시작한 판은 한국만 읽었으므로 새로 읽는다
+function sameSig() { try { const [, k, home] = JSON.parse(st.sigFor.replace(/(true|false)$/, '')); return k === (st.cfg.product.category?.key ?? null) && home === st.cfg.home; } catch { return false; } }
+function go(s) {
+  if (s === 'research') { if (!sameSig()) return research(); advice(); }
   if (s === 'compare') return runCompare(); st.screen = s; draw(); if (s === 'result') review(); }
 function open(html, big) { dlg.className = big ? 'big' : ''; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
 
@@ -92,6 +97,8 @@ async function research(useReal = st.key) {
   st.strats = null; st.tab = c.home; st.screen = 'research'; advice(); save(); draw(); refresh();
 }
 function begin(strategy, quick) {
+  const c = st.cfg, first = c.product.kind === 'goods' ? c.product.firstBatch * c.product.cost : 0; // 첫 생산비를 못 내면 문을 열기도 전에 끝난다
+  if (first > c.founder.capital) { st.screen = 'setup'; draw(); toast(`첫 생산비 ${won(first)}이 자본금보다 많습니다. 첫 생산 수량을 줄여 주세요`); return $('[id="product.firstBatch"]')?.focus(); }
   st.cfg.quick = !!quick;
   // 다른 나라도 나중에 열 수 있게, 읽지 않은 시장은 엔진이 가정값으로 채운다
   st.game = E.newGame(st.cfg, st.signals, (Date.now() ^ (Math.random() * 1e9)) | 0, st.params);
@@ -217,7 +224,7 @@ const ACT = {
   cardimg: async () => { try { if (await drawReport(st) === 'saved') toast('성적표를 이미지로 저장했습니다'); } catch { toast('이미지를 만들지 못했습니다'); } },
   choose: d => { st.game = E.applyEvent(st.game, +d.id); st.weigh = null; save(); st.tips = null; draw(true); st.then = settle; const x = st.game.ledger.at(-1), bad = Object.entries(x[x.now].diff || {}).some(([k, v]) => ['joy', 'trust', 'energy'].includes(k) && v < -8); sound(bad ? 'down' : 'up'); open(V.outcome(st)); dlg.scrollTop = 0; },
   again: () => { const q = st.game.cfg.quick; st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); begin(q ? { plan: Q.firstPlan(E.defaultPlan(st.cfg), st.me?.code) } : null, q); },
-  adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); } begin(s); toast(`"${s.name}" 계획으로 시작합니다`); },
+  adopt: d => { const s = st.strats.find(x => x.id === d.id); if (st.game) { st.cfg = copy(st.game.cfg); st.signals = copy(st.game.signals); } begin(s); if (st.screen === 'play') toast(`"${s.name}" 계획으로 시작합니다`); },
   delkey: async () => { try { await Api.saveKey(''); await refresh(); dlg.close(); draw(true); toast('저장된 키를 지웠습니다'); } catch (e) { toast(e.message); } },
   resetasm: () => { st.params = copy(MARKETS); save(); open(V.assume(st), true); },
   category: d => { st.cfg.product.category = { key: d.id, name: d.name }; save(); draw(true); },
@@ -246,7 +253,7 @@ document.addEventListener('click', e => {
   if (b.closest('form')) e.preventDefault();
   ACT[b.dataset.act]?.(b.dataset);
 });
-dlg.addEventListener('close', () => { const f = st.then; st.then = null; f?.(); });
+dlg.addEventListener('close', () => { const f = st.then; st.then = null; f?.(); if (st.screen === 'setup') draw(true); else if (st.screen === 'research' && st.advFor !== advKey()) { advice(); draw(true); } }); // 가정값을 고쳤으면 다시 계산한다
 dlg.addEventListener('cancel', e => { if (dlg.querySelector('.choice')) e.preventDefault(); });
 let cats;
 document.addEventListener('input', async e => {
@@ -286,17 +293,17 @@ document.addEventListener('submit', async e => {
   if (id === 'shopform') { if (!st.draft.name.trim()) { toast('첫 제품 이름을 적어 주세요'); return $('#d-name').focus(); } return openShop(); }
   if (id === 'shareform') {
     st.nick = $('#nick').value.trim().slice(0, 10); save(); const kind = e.target.dataset.id, url = shareUrl(kind, kind === 'ceo' ? { n: st.nick, t: st.me.code, s: st.me.stats } : myBest()), text = shareText(kind, st);
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: '나도 CEO 재질일까?', text, url }); dlg.close(); } catch { /* 보내기를 닫은 경우 */ } return; }
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: '나도 CEO 재질일까?', text, url }); return dlg.close(); } catch (err) { if (err.name === 'AbortError') return; /* 보내기를 닫은 경우. 공유 창이 막힌 앱에서는 아래에서 복사한다 */ } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했습니다. 친구에게 붙여 넣으세요'); dlg.close(); } catch { $('#sharemsg').textContent = url; } return;
   }
   if (id !== 'keyform') return;
-  const i = $('#key'), m = $('#keymsg'), b = e.target.querySelector('.go'); m.className = ''; m.textContent = '젠랭크에 확인하는 중'; b.disabled = true;
+  const i = $('#key'), m = $('#keymsg'), b = e.target.querySelector('.go'); if (!i.value.trim()) { m.className = 'err'; m.textContent = '키를 넣어 주세요.'; return i.focus(); } /* 빈칸을 보내면 저장된 키가 지워진다 */ m.className = ''; m.textContent = '젠랭크에 확인하는 중'; b.disabled = true;
   try {
-    const r = await Api.saveKey(i.value); if (!i.value.trim()) throw new Error('키를 넣어 주세요.');
-    i.value = ''; cats = null; st.sigFor = null; await refresh(); dlg.close(); draw(true); toast(r.saved ? '젠랭크에 연결했습니다' : '연결했습니다. 서버를 끄면 키를 다시 넣어야 합니다');
+    const r = await Api.saveKey(i.value);
+    i.value = ''; cats = null; st.sigFor = null; await refresh(); dlg.close(); draw(true); if (st.screen === 'shopnew') findCat(); toast(r.saved ? '젠랭크에 연결했습니다' : '연결했습니다. 서버를 끄면 키를 다시 넣어야 합니다');
   } catch (err) { m.className = 'err'; m.textContent = err.message; b.disabled = false; }
 });
 
 matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
-restore(); mute(st.mute); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); draw();
+restore(); mute(st.mute); history.replaceState({ s: 'home' }, '', location.href); readLink(); await refresh(true); first();
 addEventListener('hashchange', () => { if (readLink()) draw(); });

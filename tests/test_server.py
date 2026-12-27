@@ -107,6 +107,15 @@ class T(unittest.TestCase):
         s, b = self.req(a); self.assertEqual(s, 200); self.assertTrue(json.loads(b)["stale"])
         s, b = self.req("/api/gr/runs?language=en"); self.assertEqual(s, 429); self.assertEqual(json.loads(b)["retry_after_seconds"], 17)
 
+    def test_broken_requests(self):  # 잘못된 요청에도 답을 하고 서버는 계속 돈다
+        import socket
+        def raw(text):
+            with socket.create_connection(("127.0.0.1", self.p), 5) as c:
+                c.sendall(text.encode()); return c.recv(200).split(b"\r\n")[0]
+        for head, want in (("GET /%00 HTTP/1.1\r\n", b"404"), ("GET /" + "a" * 5000 + " HTTP/1.1\r\n", b"404"), ("POST /api/key HTTP/1.1\r\nContent-Length: abc\r\n", b"400"), ("POST /api/key HTTP/1.1\r\nContent-Length: -5\r\n", b"400")):
+            self.assertIn(want, raw(head + "Host: localhost\r\nConnection: close\r\n\r\n"), head[:40])
+        self.assertEqual(self.req("/api/status")[0], 200)
+
     def test_paths(self):
         self.req("/api/key", {"key": GOOD}); HITS.clear()
         for x in ("/api/gr/questions/results?language=ko&slugs=a", "/api/gr/categories/../runs?language=ko", "/api/gr/categories?language=xx", "/api/gr/categories?language=ko&evil=1", "/api/gr/categories"):

@@ -33,7 +33,8 @@ export function runBuzz(s, plan, rnd, gauss) { // 결과 {views, visits, fans, v
   if (b.live) { out.views = Math.round(fans * b.live * luck); out.visits = out.views * 0.9; out.fans = out.views * 0.04; if (b.sale) s.mods.push({ k: 'price', v: 0.9, left: 1 }, { k: 'conv', v: 1.3, left: 1 }); }
   else if (b.meet) { out.views = Math.round(b.meet * luck); out.visits = out.views; out.fans = b.fanAdd * luck; }
   else {
-    const boom = hit ? 14 * (1 + 2 * rnd() ** 2) : 1; out.viral = hit; // 터지면 보통의 14~42배 out.flop = b.strict ? !hit && q < 0.55 && rnd() < 0.55 : !hit && luck < 0.4;
+    const boom = hit ? 14 * (1 + 2 * rnd() ** 2) : 1; // 터지면 보통의 14~42배
+    out.viral = hit; out.flop = b.strict ? !hit && q < 0.55 && rnd() < 0.55 : !hit && luck < 0.4; // 완성도가 낮은데 전문 리뷰나 유명인을 부르면 역효과
     out.views = Math.round(b.views * luck * boom * tired * loc * (0.7 + 0.6 * q) * Math.sqrt(1 + fans / 3000));
     out.visits = out.views * b.rate * (hit ? 0.8 : 1) * (b.strict && out.flop ? 0.4 : 1); out.fans = out.views * b.fan * (hit ? 0.5 : 1);
   }

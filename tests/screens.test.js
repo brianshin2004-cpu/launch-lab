@@ -1,5 +1,5 @@
 // 화면 시험: 여러 판을 달마다 그려 보고 빠진 값이나 오류가 없는지 본다
-globalThis.document ||= { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }; globalThis.addEventListener ||= () => {}; globalThis.innerWidth ||= 1200; globalThis.matchMedia ||= () => ({ matches: false }); globalThis.location ||= { hostname: 'localhost', origin: 'http://localhost', pathname: '/', host: 'localhost' };
+globalThis.document ||= { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }; globalThis.addEventListener ||= () => {}; globalThis.innerWidth ||= 1200; globalThis.navigator ||= {}; globalThis.matchMedia ||= () => ({ matches: false }); globalThis.location ||= { hostname: 'localhost', origin: 'http://localhost', pathname: '/', host: 'localhost' };
 const V = await import('../web/js/screens.js'), E = await import('../web/js/engine.js'), Q = await import('../web/js/quiz.js'), R = await import('../web/js/report.js'), M = await import('../web/js/partner.js'), W = await import('../web/js/state.js');
 const { sampleSignals } = await import('../web/js/sample.js'), { MARKETS } = await import('../web/js/markets.js'), { planPanel } = await import('../web/js/plan.js');
 let bad = 0, n = 0; const failed = new Set();

@@ -192,16 +192,23 @@ class Handler(BaseHTTPRequestHandler):
         self.file(urllib.parse.unquote(u.path))
 
     def file(self, path):
-        f = (WEB / path.lstrip("/")).resolve()
-        if f.is_dir():
-            f = f / "index.html"
+        try:
+            f = (WEB / path.lstrip("/")).resolve()
+            if f.is_dir():
+                f = f / "index.html"
+        except (OSError, ValueError):  # 널 문자나 너무 긴 이름
+            return self.send(404, b"Not found", "text/plain")
         if WEB.resolve() not in f.parents or not f.is_file():
             return self.send(404, b"Not found", "text/plain")
         kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
         self.send(200, f.read_bytes(), kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=86400" if kind.startswith("image/") else "no-cache")
 
     def do_POST(self):
-        size = int(self.headers.get("Content-Length") or 0)
+        n = self.headers.get("Content-Length") or "0"
+        size = int(n) if n.isascii() and n.isdigit() else -1
+        if size < 0:
+            self.close_connection = True
+            return self.send(400, {"error": "잘못된 요청"})
         if size > 2000:
             self.close_connection = True
             return self.send(413, {"error": "너무 큽니다"})
