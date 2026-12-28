@@ -14,6 +14,8 @@ CATEGORIES = [
 # 북미와 일본은 게임이 진출 시장으로 쓰는 나라다. "언어:분야" 로 적는다. 이 두 지수는 한 달에 한 번 잰다
 ABROAD = ["en:products-home-decor", "ja:products-home-decor"]
 TOP, ASKED = 10, 3
+NEEDS = json.loads((FILE.parent / "needs.json").read_text("utf8"))
+WORDS, CHECKED = NEEDS["words"], NEEDS.get("checked")  # 질문마다 [조건, 찾는 말, 공급처에 물을 말]
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 
@@ -109,7 +111,7 @@ def collect(key, read, known=""):
         # 답변에 한 번이라도 나온 이름은 모두 found 에 있다. 분야 상위권 이름이 여기 없으면 그 이름으로는 0번이다
         said, asked = {e["slug"]: a for e, a, _ in found}, max((b for _, _, b in found), default=0)
         questions.append({
-            "slug": q["slug"], "text": q["text"], "volume": volume(q), "week": r["cells_4w"]["to_week"], "from": r["cells_4w"]["from_week"],
+            "slug": q["slug"], "text": q["text"], "volume": volume(q), "needs": needs(q["slug"], r.get("responses"), r.get("week_start")), "week": r["cells_4w"]["to_week"], "from": r["cells_4w"]["from_week"],
             "found": len(found), "brands": [[e["slug"], e["name"], a, b] for e, a, b in found[:TOP]],
             "top": [[b["slug"], said.get(b["slug"], 0), asked, sum(e["slug"] != b["slug"] and kin(b["name"], e["name"]) for e, _, _ in found)] for b in brands], "place": [place.get(e["slug"]) for e, _, _ in found[:TOP]], "listed": len(rows),
         })
@@ -141,6 +143,47 @@ def kin(a, b):
     if a in b or b in a or (len(first) > 1 and first in b):
         return True
     return any(any(x in a for x in g) and any(x in b for x in g) for g in SAME)
+
+
+def needs(slug, answers, week):
+    """AI 답변 원문에서 센 것: 이름은 몇 곳이 함께 불렀고, 조건은 몇 곳이 함께 말했나. 원문은 남기지 않는다. 낱말표에 없는 질문은 None
+
+    names  [서로 다른 이름, AI 한 곳만 부른 이름, 가장 많이 겹친 이름을 부른 AI 수]. 같은 회사로 보이면 하나로 묶는다
+    said   조건마다 그 말이 나온 답변 수. 좋다고 했는지 나쁘다고 했는지는 가리지 않는다
+    """
+    # 빠지거나 이상한 칸은 건너뛴다. 여기서 멈추면 그 분야의 주간 갱신이 통째로 멈춘다
+    L = [r for r in (answers if isinstance(answers, list) else []) if isinstance(r, dict) and r.get("model_id") and r.get("status") in (None, "ok") and isinstance(r.get("response_text"), str) and r["response_text"].strip()]
+    if slug not in WORDS or not L or not week or len({r["model_id"] for r in L}) < len(L):
+        return None
+    texts, who = [re.sub(r"https?://[^\s)\]]+", "", r["response_text"]) for r in L], {}
+    for r in L:
+        for x in r.get("entities") or []:
+            name = x.get("name") if isinstance(x, dict) else None
+            if isinstance(name, str) and name.strip():
+                who.setdefault(name.strip(), set()).add(r["model_id"])
+    groups = []
+    for name, by in who.items():
+        same = [g for g in groups if any(kin(name, x) or kin(x, name) for x in g[0])]
+        groups = [g for g in groups if g not in same] + [([name] + [x for g in same for x in g[0]], by.union(*(g[1] for g in same)))]
+    return {"week": week, "asked": len(L), "names": [len(groups), sum(len(g[1]) == 1 for g in groups), max((len(g[1]) for g in groups), default=0)],
+            "said": [[t, sum(bool(re.search(rx, x)) for x in texts)] for t, rx, _ in WORDS[slug]]}
+
+
+def wants(q, most=3):
+    """공급처에 확인할 조건: 답변 셋 중 둘 이상이 함께 말한 것만, 많은 순서로. [조건, 나온 답변 수, 물을 말]"""
+    x = q.get("needs")
+    if not x or x["asked"] < 4 or not CHECKED:
+        return []
+    ask = {t: a for t, _, a in WORDS.get(q["slug"], [])}
+    return [[t, n, ask[t]] for t, n in sorted(x["said"], key=lambda y: -y[1]) if t in ask and n * 3 >= x["asked"] * 2][:most]
+
+
+def agree(cats):
+    """AI들은 이름에 합의하는가, 조건에 합의하는가. 답한 AI가 넷이 안 되는 질문은 뺀다"""
+    rows = [{"key": k, "cat": c["name"], "q": q, "x": q["needs"], "wants": wants(q, 9)} for k, c in cats for q in c["questions"] if q.get("needs") and q["needs"]["asked"] >= 4]
+    every = [r for r in rows if max((n for _, n in r["x"]["said"]), default=0) == r["x"]["asked"]]
+    return {"rows": sorted(rows, key=lambda r: -r["q"]["volume"]), "names": sum(r["x"]["names"][0] for r in rows), "alone": sum(r["x"]["names"][1] for r in rows),
+            "same_name": [r for r in rows if r["x"]["names"][2] == r["x"]["asked"]], "same_need": every}
 
 
 ENOUGH = 20  # 질문 하나에 답변이 이보다 적으면 차이를 발견이라고 부르지 않고 참고로만 보인다
@@ -209,7 +252,7 @@ def seats(cats):
     return [{
         "key": k, "name": c["name"], "week": c["week"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
         "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
-        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None} for q in c["questions"] if q["brands"]],
+        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": q["needs"]["names"][::2]} if (w := wants(q)) else {})} for q in c["questions"] if q["brands"]],
     } for k, c in cats if any(q["brands"] for q in c["questions"])]
 
 

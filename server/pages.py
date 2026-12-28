@@ -20,7 +20,7 @@ GAME = {
     "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
     "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og.png"),
 }
-NAV = [("", "창업 게임"), ("empty-seats", "주인 없는 질문"), ("market", "시장 탐정"), ("test", "유형 테스트")]
+NAV = [("", "창업 게임", "게임"), ("empty-seats", "주인 없는 질문", "빈자리"), ("market", "시장 탐정", "탐정"), ("test", "유형 테스트", "유형")]  # 끝은 휴대폰에서 쓰는 짧은 이름
 
 
 def url(kind, slug=""):
@@ -240,7 +240,7 @@ class Pages:
 <ol class="rk">{rows}</ol>{f'<h3>10위 밖으로 내려간 이름</h3><ul>{out}</ul>' if out else ''}{f'<p class="sub tiny">10위 밖으로 내려간 이름 가운데 {gone}개는 지금 50위 안에 없어 적지 않았습니다.</p>' if out and gone > 0 else ''}</section>"""
 
     def rankings(self):
-        """여덟 분야를 한눈에: 어디가 가장 많이 움직였나"""
+        """여덟 분야 가운데 어디가 가장 많이 움직였나"""
         L = [(k, c, m) for k, c in self.cats() if (m := market.changes(c))]
         if not L:
             return ""
@@ -329,7 +329,8 @@ class Pages:
         say = f"가장 많이 찾는 질문 {len(top)}개에서 1위 이름은 AI 답변 " + (f"{top[0]['n']}번 중 {min(r['a'] for r in top)}번에서 {max(r['a'] for r in top)}번" if len({r["n"] for r in top}) == 1 else f"100번 중 {lo * 100:.0f}번에서 {hi * 100:.0f}번") + ("만 나옵니다." if loose else " 나옵니다.")
         if held:
             q = held["q"]
-            say += f" 반대로 {f'한 달에 {q["volume"]:,}번 찾는 ' if q['volume'] else ''}\"{e(q['text'])}\"에서는 {e(held['name'])} 하나가 {held['a']}번을 차지합니다."
+            often = f"한 달에 {q['volume']:,}번 찾는 " if q['volume'] else ''
+            say += f" 반대로 {often}\"{e(q['text'])}\"에서는 {e(held['name'])} 하나가 {held['a']}번을 차지합니다."
         if rho is not None:
             word = "거의 관계가 없었습니다" if abs(rho) < .3 else "함께 가는 편이었습니다" if rho > 0 else "거꾸로 가는 편이었습니다"
             say += f" 검색량이 잡힌 질문 {len(x['seen'])}개를 모두 견주니, 많이 찾는 것과 1위가 굳은 것은 {word}(순위 상관 {rho:.2f})."
@@ -348,6 +349,36 @@ class Pages:
 <section class="card"><h2>이미 답이 굳은 질문</h2><p class="sub">답변의 절반 이상에 같은 이름이 나왔습니다. 새 가게라면 이 말로 겨루기보다 위의 질문을 노리는 편이 낫습니다.</p><ul>{held}</ul></section>
 <section class="gocard"><div><h2>고른 물건, 내일 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
         return self.doc("/empty-seats", "주인 없는 질문: 많이 찾는데 AI 답이 갈리는 물건 | Launch Lab", f"\"{x['free'][0]['q']['text']}\" 등 많이 찾지만 AI가 아직 한 이름으로 답하지 않는 질문 {len(x['free'])}개. 지금 1위가 몇 번 불렸는지 셌습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="empty-seats")
+
+    # ---- 공급처에 물어볼 조건
+    def common(self, page=False):
+        """AI들은 이름에는 갈리고 조건에는 모인다. 답변 원문을 세어야 보인다. 시장 탐정에는 세 줄, 제 페이지에는 모두"""
+        x = market.agree(self.cats())
+        rows = [r for r in x["rows"] if r["wants"]]
+        if not rows or (len(rows) < 10 and not page):
+            return ""
+        n, name, need = len(x["rows"]), len(x["same_name"]), len(x["same_need"])
+        split = n >= 10 and need >= 2 * max(1, name)  # 그렇지 않은 주에는 이 말을 하지 않는다
+        title = "AI들은 이름에는 갈리고, 조건에는 모였습니다" if split else "AI들이 함께 말한 조건"
+        chk, h = market.CHECKED, "h1" if page else "h2"
+        body = "".join(f"""<tr><td data-th="질문"><span><a href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a>{f" <small>월 검색 {r['q']['volume']:,}</small>" if r['q']['volume'] else ''}</span></td><td data-th="가장 많이 겹친 이름"><span>{r['x']['asked']}곳 중 <b class="num">{r['x']['names'][2]}곳</b> <small>이름 {r['x']['names'][0]}가지</small></span></td><td data-th="함께 말한 조건"><span>{', '.join(f'{e(t)} <b class="num">{a}/{r["x"]["asked"]}</b>' for t, a, _ in r['wants'][:99 if page else 3])} {gr('q', r['q']['slug'], '원본')}</span></td><td><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}#needs" data-act="askpick" data-id="{e(r['q']['slug'])}">물어볼 글 만들기</a></td></tr>""" for r in (rows if page else rows[:3]))
+        more = "" if page else f'<p><a href="{self.links}/supplier-questions">물건 {len(rows)}개의 조건표 모두 보기</a></p>'
+        week, by = max(r["x"]["week"] for r in rows), sorted({r["x"]["asked"] for r in x["rows"]})
+        where = f"{by[0]}곳" if len(by) == 1 else f"{by[0]}~{by[-1]}곳"
+        say = f"답한 곳이 모두 부른 이름이 하나라도 있는 질문은 {n}개 중 {name}개였지만, 모두 말한 조건이 있는 질문은 {need}개였습니다. 나온 이름 {x['names']:,}가지 가운데 {x['alone'] / max(1, x['names']) * 100:.0f}%는 한 곳만 불렀습니다. " if split else ""
+        return f"""<section class="{'' if page else 'card '}leads" id="common"><{h}>{title}</{h}><p class="lead1">같은 질문을 AI 서비스 {where}에 하고 답변 원문을 세었습니다. {say}유명한 이름은 하루 만에 될 수 없지만, 조건은 주문하기 전에 공급처에 물어 맞출 수 있습니다.</p>
+<div class="scroll"><table><thead><tr><th>손님의 질문</th><th>가장 많이 겹친 이름</th><th>함께 말한 조건</th><th>해 보기</th></tr></thead><tbody>{body}</tbody></table></div><p class="tiny sub">AI마다 답변 하나씩, 질문마다 가장 최근 한 주의 답변입니다(가장 새것은 {day(week)} 주) {tag('real')}. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 원문에서 센 것은 Launch Lab입니다 {tag('calc')}. 같은 회사로 보이는 이름은 하나로 묶었고, 조건은 셋 중 둘 이상이 말한 것만 실었습니다. 조건은 이름보다 넓은 말이라 겹치기 쉽습니다. 그래서 같은 낱말을 다른 분야 답변에도 대 보았더니, 제 질문에서는 여섯 곳 중 평균 {chk['own']}곳, 다른 분야에서는 {chk['else']}곳에 나왔습니다({day(chk['week'])} 주). 낱말은 Launch Lab이 답변을 읽고 골랐습니다(<a href="https://github.com/brianshin2004-cpu/launch-lab/blob/main/shared/needs.json" target="_blank" rel="noopener">낱말표</a>). 좋다는 말인지 아쉽다는 말인지는 가리지 않았습니다. 조건을 갖추면 추천되거나 더 팔린다는 뜻은 아니며, 질문 수가 적어 다른 물건까지 넓혀 말할 수 없습니다.</p>{more}</section>"""
+
+    def supplier(self):
+        L, body = self.cats(), self.common(True)
+        if not body:
+            return None
+        rows = [r for r in market.agree(L)["rows"] if r["wants"]]
+        asks = "".join(f"<details><summary>{e(r['q']['text'])}</summary><ol>{''.join(f'<li>{e(a)}</li>' for _, _, a in r['wants'])}</ol></details>" for r in rows)
+        body += f"""
+<section class="card"><h2>물건마다 공급처에 이렇게 물어보세요</h2><p class="sub">위 표의 조건을 질문으로 바꾼 것입니다. 최소 수량, 납기, 불량 교환을 함께 묻는 글은 첫 주문 계산서에서 복사할 수 있습니다.</p>{asks}</section>
+<section class="gocard"><div><h2>조건을 확인했다면, 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
+        return self.doc("/supplier-questions", "공급처에 물어볼 조건표: AI가 함께 말한 것 | Launch Lab", f"\"{rows[0]['q']['text']}\" 등 질문 {len(rows)}개에서 서로 다른 AI가 함께 말한 조건을 세어, 첫 발주 전에 공급처에 물을 말로 바꿨습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="market", trail=[("market", "시장 탐정")])
 
     def ics(self, now=None):
         """새 측정이 나오는 다음 일요일 오전 10시(한국 시간)를 달력에 넣는 파일"""
@@ -402,7 +433,7 @@ class Pages:
     # ---- 자료 페이지
     def doc(self, path, title, desc, body, image="og-market.png", trail=(), here="", read=None):
         crumbs = [("", "Launch Lab"), *trail]
-        nav = "".join(f'<a href="{url(p)}"{" aria-current=page" if p and p == here else ""}>{t}</a>' for p, t in NAV)
+        nav = "".join(f'<a href="{url(p)}"{" aria-current=page" if p and p == here else ""}><span class="lg">{t}</span><span class="sm">{s}</span></a>' for p, t, s in NAV)
         road = " / ".join([f'<a href="/{p}">{e(t)}</a>' for p, t in crumbs])
         info = {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{p}"} for i, (p, t) in enumerate([*crumbs, (path[1:], title.split(" | ")[0])])]}
         page = {"@type": "WebPage", "url": SITE + path, "name": title.split(" | ")[0], "description": desc, "inLanguage": "ko", "isPartOf": {"@id": f"{SITE}/#website"}}
@@ -414,7 +445,7 @@ class Pages:
 {head(path, title, desc, image, PRELOAD["detective.js"] + chr(10) + ld({"@graph": [page, info]}), '/')}
 </head>
 <body>
-<header id="top"><div class="bar"><a class="logo" href="/">Launch Lab</a><nav aria-label="페이지">{nav}</nav></div></header>
+<header id="top"><div class="bar slim"><a class="logo" href="/">Launch Lab</a><nav aria-label="페이지">{nav}</nav></div></header>
 <main class="doc"><p class="tiny sub road">{road}</p>
 {body}
 </main>
@@ -448,6 +479,7 @@ class Pages:
         star = next((f["key"] for f, _ in top if f["kind"] == "gap"), L[0][0])
         finds = "".join(self.find(f, x) for f, x in top if f["key"] != star)
         body = f"""{self.desk(star, self.store.get(star), '시장 탐정', 'AI 추천 데이터 속 숨은 차이를 찾아, 나만의 창업 전략을 실험해 보세요.')}
+{self.common()}
 {self.lead(99, True)}
 {self.rankings()}
 <section class="stack"><h2>다른 분야에서 찾은 것</h2><div class="finds">{finds}</div></section>
@@ -534,10 +566,15 @@ class Pages:
             if new:
                 facts.append(f"{e(c['name'])} 분야 상위 {len(c['brands'])}위에는 없지만 이 질문에서는 자주 불린 이름: {e(', '.join(new[:4]))}. 질문을 좁히면 순위가 달라집니다.")
         rows = bars([((f'<a href="{url("brands", s)}">{e(n)}</a>' if s in known else f'{e(n)}') + " " + gr("e", s, "원본"), a, t, f"{a}/{t}") for s, n, a, t in L])
+        need, w = "", market.wants(q, 9)
+        if w:
+            x = q["needs"]
+            need = f"""<section class="card"><h2>AI들이 함께 말한 조건 {tag('calc')}</h2><p class="sub">{day(x['week'])} 주 답변 {x['asked']}개에 나온 이름은 {x['names'][0]}가지였고, 셋 중 둘 이상이 함께 말한 조건은 아래와 같습니다. 주문하기 전에 공급처에 물어보세요.</p><ul class="why">{''.join(f'<li><b>{e(t)}</b> <span class="num">{a}/{x["asked"]}</span> {e(ask)}</li>' for t, a, ask in w)}</ul><p class="tiny sub"><a href="/supplier-questions">세는 방법과 다른 물건의 조건표</a></p></section>"""
         others = "".join(f'<li><a href="{url("questions", x["slug"])}">{e(x["text"])}</a></li>' for x in c["questions"] if x is not q)
         body = f"""<h1>"{e(q['text'])}"</h1><p class="lead">손님이 AI에게 이렇게 물으면 어떤 이름이 나올까요? {period(q)} 측정{f", 월 검색 {q['volume']:,}번" if q['volume'] else ''}. {gr('q', slug)}</p>
 <div class="grid2"><section class="card"><h2>AI가 말한 이름 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">답변 가운데 이름이 나온 횟수, 많은 순서로 {len(L)}개</p>{rows}</section>
 <section class="card"><h2>새 가게가 볼 점 {tag('calc')}</h2><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section></div>
+{need}
 {self.go(k, c['name'], slug)}
 <section class="card"><h2><a href="{url('market', market.slug_of(k))}">{e(c['name'])}</a>의 다른 질문</h2><ul>{others}</ul></section>"""
         return self.doc(url("questions", slug), f"{q['text']} AI 답변 분석 | Launch Lab", f"\"{q['text']}\" AI 답변에 {'가장 자주 나온 이름: ' + names([x[1] for x in L], max(14, 42 - len(q['text']))) if L else '나온 이름이 아직 없습니다'}. {day(q['week'])} 주 측정, 출처: GenRank.com", body, read=c["read"], trail=[("market", "시장 탐정"), (url("market", market.slug_of(k))[1:], c["name"])], here="market")
@@ -547,7 +584,8 @@ class Pages:
         """사이트맵에 싣는 주소: (주소, 자료를 읽은 날)"""
         when = lambda c: datetime.datetime.fromtimestamp(c["read"], market.KST).date().isoformat()  # noqa: E731
         L, out, seen = self.cats(), [("/", None), ("/test", None), ("/types", None), ("/simulation", None)], set()
-        out += [(p, max((when(c) for _, c in L), default=None)) for p in ("/market", "/empty-seats")]
+        has = {"/market": L, "/empty-seats": market.empty(L)["free"], "/supplier-questions": self.common(True)}  # 이번 주에 할 말이 없는 페이지는 싣지 않는다
+        out += [(p, max((when(c) for _, c in L), default=None)) for p, x in has.items() if x]
         out += [(url("market", market.slug_of(k)), when(c)) for k, c in L]
         for x in market.ABROAD:
             lang, k = market.split(x)
@@ -594,9 +632,9 @@ class Pages:
         if name in GAME:
             return 200, html, self.shell(name)
         kind, _, slug = name.partition("/")
-        if kind not in ("test", "simulation", "types", "market", "brands", "questions", "empty-seats"):
+        if kind not in ("test", "simulation", "types", "market", "brands", "questions", "empty-seats", "supplier-questions"):
             return None
-        if name in ("test/", "simulation/", "types/", "market/", "empty-seats/"):
+        if name in ("test/", "simulation/", "types/", "market/", "empty-seats/", "supplier-questions/"):
             return 301, "", f"/{kind}"
         if slug.endswith("/"):
             slug = slug[:-1]
@@ -615,6 +653,8 @@ class Pages:
             return self.types()
         if kind == "empty-seats" and not slug:
             return self.empties()
+        if kind == "supplier-questions" and not slug:
+            return self.supplier()
         if kind == "market":
             if not slug:
                 return self.markets()

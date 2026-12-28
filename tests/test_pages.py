@@ -348,6 +348,60 @@ class T(unittest.TestCase):
                 q["brands"][0][:2] = [c["brands"][0]["slug"], c["brands"][0]["name"]]
         self.assertEqual(pages.Pages(s).lead(3), "")
 
+    def test_conditions_are_counted_from_answers(self):
+        slug = "home-lighting-best-mood-light"; say = lambda m, t, *names: {"model_id": m, "response_text": t, "entities": [{"name": x} for x in names]}  # noqa: E731
+        L = [say("a", "밝기 조절이 됩니다 https://x.kr/터치", "이케아 파도"), say("b", "무선, 3단계 밝기 조절", "IKEA 스탠드", "루메나"), say("c", "무선이고 밝기 5단계", "요펜스"), say("d", "전구색 무선, 밝기 조절", "헤이홈"), say("e", "", "빈 답")]
+        x = market.needs(slug, L, "2026-12-27"); said = dict(x["said"]); self.assertEqual((x["asked"], x["names"]), (4, [4, 3, 2])); self.assertEqual((said["밝기 조절"], said["무선 충전식"], said["따뜻한 빛"], said["터치로 켜기"]), (4, 3, 1, 0))
+        self.assertNotIn("전구색 무선", json.dumps(x, ensure_ascii=False)); self.assertIsNone(market.needs("없는-질문", L, "2026-12-27")); self.assertIsNone(market.needs(slug, [], "2026-12-27")); self.assertIsNone(market.needs(slug, None, None)); self.assertIsNone(market.needs(slug, [L[0], L[0]], "2026-12-27"))
+        self.assertEqual([w[:2] for w in market.wants({"slug": slug, "needs": x})], [["밝기 조절", 4], ["무선 충전식", 3]]); self.assertEqual(market.wants({"slug": slug}), []); self.assertEqual(market.wants({"slug": slug, "needs": {**x, "asked": 3}}), [])
+        for k, v in market.WORDS.items():  # 이름이 겹치지 않고, 물을 말이 모두 질문이어야 글에 넣을 수 있다
+            self.assertEqual(len({t for t, _, _ in v}), len(v), k); self.assertTrue(all(re.compile(rx) and ("?" in ask) for _, rx, ask in v), k)
+
+    def test_condition_pages_say_only_what_was_counted(self):
+        cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]; x = market.agree(cats); rows = x["rows"]
+        self.assertEqual(len(x["same_need"]), sum(max(n for _, n in r["x"]["said"]) == r["x"]["asked"] for r in rows)); self.assertEqual(len(x["same_name"]), sum(r["x"]["names"][2] == r["x"]["asked"] for r in rows))
+        for u in ("/supplier-questions", "/market"):
+            t = self.html[u][2]; self.assertIn(f'질문은 {len(rows)}개 중 {len(x["same_name"])}개였지만', t); self.assertIn(f'조건이 있는 질문은 {len(x["same_need"])}개였습니다', t)
+            for w in ("더 팔린다는 뜻은 아니며", "넓혀 말할 수 없습니다", "GenRank.com", "낱말은 Launch Lab이", "겹치기 쉽습니다"):
+                self.assertIn(w, t)
+        self.assertEqual(self.html["/supplier-questions"][2].count('data-act="askpick"'), sum(bool(r["wants"]) for r in rows)); self.assertEqual(pages.Pages().route("/supplier-questions/")[0], 301)
+        s = market.Store(); s.now = copy.deepcopy(s.base)  # 이름에도 모인 주라면 "갈렸다"고 말하지 않고, 센 것이 없으면 아무 말도 하지 않는다
+        for c in s.now.values():
+            for q in c["questions"]:
+                if q.get("needs"):
+                    q["needs"]["names"][2] = q["needs"]["asked"]
+        self.assertNotIn("이름에는 갈리고", pages.Pages(s).common())
+        for c in s.now.values():
+            for q in c["questions"]:
+                q.pop("needs", None)
+        P = pages.Pages(s); self.assertEqual(P.common(), ""); self.assertIsNone(P.supplier()); self.assertEqual(P.route("/supplier-questions")[0], 404); self.assertNotIn('"nn"', json.dumps(market.seats(P.cats()))); self.assertEqual(P.route("/market")[0], 200)
+
+    def test_odd_answers_do_not_stop_the_weekly_read(self):
+        slug = "home-lighting-best-mood-light"; one = {"model_id": "a", "status": "ok", "response_text": "밝기 조절", "entities": [{"name": "가나"}]}  # noqa: E702
+        odd = [{**one, "entities": [{"slug": "x"}, {"name": None}, {"name": ""}, None, {"name": "가나"}, {"name": "다라"}]}, {**one, "model_id": "b", "status": "error"}, {**one, "model_id": None}, {**one, "model_id": "c", "response_text": ["밝기"]}, None, {**one, "model_id": "d", "entities": None}]
+        x = market.needs(slug, odd, "2026-12-27"); self.assertEqual((x["asked"], x["names"], dict(x["said"])["밝기 조절"]), (2, [2, 2, 1], 2)); self.assertIsNone(market.needs(slug, {"a": 1}, "2026-12-27"))
+
+    def test_one_silent_ai_does_not_break_links(self):
+        s = market.Store(); s.now = copy.deepcopy(s.base); P = pages.Pages(s)
+        def look():
+            in_map = "/supplier-questions" in [u for u, _ in P.all()]; linked = '"nn"' in json.dumps(market.seats(P.cats())) or any("/supplier-questions" in P.route(u)[2] for u in ("/market", "/questions/home-lighting-best-mood-light")); return P.route("/supplier-questions")[0], in_map, linked  # noqa: E702
+        for c in s.now.values():
+            for q in c["questions"]:
+                if q.get("needs"):
+                    q["needs"]["asked"] = 5; q["needs"]["said"] = [[t, min(n, 5)] for t, n in q["needs"]["said"]]; q["needs"]["names"][2] = min(5, q["needs"]["names"][2])  # noqa: E702
+        self.assertEqual(look(), (200, True, True)); self.assertNotIn("여섯 곳이 모두", P.route("/supplier-questions")[2])
+        kept = 0
+        for c in s.now.values():  # 센 질문이 셋뿐이어도 페이지는 열리고, 견준 말은 하지 않는다
+            for q in c["questions"]:
+                kept += bool(q.get("needs"))
+                if kept > 3:
+                    q.pop("needs", None)
+        self.assertEqual(look(), (200, True, True)); self.assertNotIn("이름에는 갈리고", P.route("/supplier-questions")[2]); self.assertEqual(P.common(), "")
+        for c in s.now.values():
+            for q in c["questions"]:
+                q.pop("needs", None)
+        self.assertEqual(look(), (404, False, False))
+
     def test_order_sheet_reads_what_was_measured(self):
         for u in ("/", "/simulation"):
             d = json.loads(re.search(r'<script type="application/json" id="seats">(.*?)</script>', self.html[u][2], re.S)[1]); self.assertEqual(len(d), 8)

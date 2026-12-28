@@ -33,14 +33,14 @@ const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.order, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
-function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.order, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.game && !['cash', 'month', 'energy', 'quality', 'stock'].every(k => Number.isFinite(st.game[k]))) wipe(); /* 숫자가 망가진 판은 이어 갈 수 없다 */ if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
 // 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
 function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [], fork: null }, all ? { me: null, friend: null, rival: null, invite: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
 // 서버가 HTML에 넣어 둔 젠랭크 자료. 따로 받지 않으므로 첫 계산이 바로 나온다
 function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } if (st.seats.length) st.order = O.mend(st.order, st.seats); /* 첫 그림을 그리기 전에 값을 고쳐도 받을 수 있게 */ st.sheets = O.sheets(); st.mail = F.mails(); }
 function reslip() { // 적는 칸은 두고 계산서만 바꾼다. 달라진 것이 없으면 그대로 둔다
-  const box = $('#slip'), t = String(V.slip(st)); save(); repost(); const hb = $('#heard'), ht = hb && String(V.heard(st)); if (hb && (ht !== reslip.heard || hb !== reslip.hb)) { hb.innerHTML = reslip.heard = ht; reslip.hb = hb; } if (!box || t === reslip.last && box === reslip.box) return; Object.assign(reslip, { last: t, box });
+  const box = $('#slip'), t = String(V.slip(st)), qk = $('#quick'), qt = qk && String(V.quick(st)); if (qk && (qt !== reslip.quick || qk !== reslip.qb)) { qk.innerHTML = reslip.quick = qt; reslip.qb = qk; } save(); repost(); const hb = $('#heard'), ht = hb && String(V.heard(st)); if (hb && (ht !== reslip.heard || hb !== reslip.hb)) { hb.innerHTML = reslip.heard = ht; reslip.hb = hb; } if (!box || t === reslip.last && box === reslip.box) return; Object.assign(reslip, { last: t, box });
   const f = box.contains(document.activeElement) ? document.activeElement.dataset.act : ''; box.innerHTML = t; if (f) box.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
 }
 // ---- 미래 우체국 (post.js). 계산은 모두 이 브라우저에서 하고 서버나 젠랭크를 부르지 않는다
@@ -98,7 +98,7 @@ function notes() { // 첫 화면과 결과 화면에 창업 노트를 붙인다
 function put(html) { const spot = $('#spot'), app = $('#app'); if (app.contains(spot)) app.after(spot); app.innerHTML = html; return spot; }
 // 오래 걸리는 일. 그 사이 다른 화면으로 갔으면 진행 표시로 덮지 않고, 끝나도 끌고 오지 않는다
 let trips = 0;
-function job() { const at = ++trips, gone = () => at !== trips; setTimeout(() => { const e = !gone() && $('#app .load'); if (e && !e.querySelector('.late')) e.insertAdjacentHTML('beforeend', '<p class="late sub" role="status">응답이 늦습니다. 무료 서버가 깨어나거나 젠랭크의 1분 제한을 기다리는 중일 수 있습니다. 이 화면을 그대로 두면 이어집니다.</p>'); }, 5000); return { gone, say: (m, v) => { if (!gone()) { put(V.loading(m, v)).hidden = true; } } }; }
+function job() { const at = ++trips, gone = () => at !== trips; setTimeout(() => { const e = !gone() && $('#app .load'); if (e && !e.querySelector('.late')) e.insertAdjacentHTML('beforeend', '<p class="late sub" role="status">응답이 늦습니다. 서버가 깨어나거나 젠랭크의 1분 제한을 기다리는 중일 수 있습니다. 이 화면을 그대로 두면 이어집니다.</p>'); }, 5000); return { gone, say: (m, v) => { if (!gone()) { put(V.loading(m, v)).hidden = true; } } }; }
 function draw(keep) {
   drawn++; clearTimeout(st.typing);
   if (!keep) { trips++; trail(); }
@@ -215,7 +215,8 @@ function review() {
   const show = () => { const e = $('#swing'); if (e && st.swing === job) e.outerHTML = V.swingCard(st); const m = job.done && st.swing === job && $('#missed'); if (m) m.outerHTML = V.chanceCard(st); }, one = () => { if (st.swing !== job) return; job.list.push(...swings(g, [st.snaps[job.at]], st.log)); job.at++; if (job.at >= job.all) job.done = true; show(); if (!job.done) setTimeout(one, 10); };
   draw(true); setTimeout(one, 60);
 }
-async function refresh(first) { if (st.demo) return; try { const s = await Api.status(first); const ch = s.key !== st.key; Object.assign(st, { key: s.key, editable: s.editable, quota: s.quota, demo: !!s.demo }); $('#top').innerHTML = V.top(st); return ch; } catch (e) { toast(e.message); } }
+Api.onKept(() => { if (!st.kept) { st.kept = true; $('#top').innerHTML = V.top(st); } });
+async function refresh(first) { if (st.demo) return; try { const s = await Api.status(first); const ch = s.key !== st.key; Object.assign(st, { key: s.key, editable: s.editable, quota: s.quota, demo: !!s.demo, kept: !!s.saved }); $('#top').innerHTML = V.top(st); return ch; } catch (e) { toast(e.message); } }
 
 // 가볍게 시작하기: 추천값으로 채운 초안 -> 가게 열기
 function draftOf(item, custom) {
@@ -275,7 +276,7 @@ const ACT = {
   letter: async () => { const { o, seat } = V.solve(st), t = O.letter(o, seat), ok = keepOrder(); try { await navigator.clipboard.writeText(t); toast(ok ? '글을 복사하고 계산서를 저장했습니다' : '글을 복사했습니다. 계산서는 이 브라우저에 저장하지 못했습니다'); } catch { open(h2p('공급처에 물어볼 글', t)); } },
   keeporder: () => { const old = st.sheets.at(-1), full = st.sheets.length === O.MOST; if (keepOrder()) toast(full && !st.sheets.some(x => O.idOf(x) === O.idOf(old)) ? `저장했습니다. ${O.MOST}개까지 보관해서 가장 오래된 ${old.name} 계산서는 지웠습니다` : `저장했습니다. ${O.said(O.sunday(O.today()))}에 새 측정이 나오면 다시 견줘 보세요`); else toast('이 브라우저에 저장하지 못했습니다. 비공개 창이거나 저장 공간이 없을 수 있습니다'); },
   droporder: d => confirmed({ title: '이 계산서를 지울까요?', gone: '계산서와 적어 둔 팔린 수', yes: '지우기' }, () => { O.drop(d.id); st.sheets = O.sheets(); draw(true); toast('계산서를 지웠습니다'); }),
-  reorder: d => { const x = st.sheets.find(y => O.idOf(y) === d.id), t = O.track(x); st.order = O.mend({ ...x, n: t.next }, st.seats); save(); draw(true); toOrder(); },
+  reorder: d => { const x = st.sheets.find(y => O.idOf(y) === d.id), t = x && O.track(x); if (!t) return draw(true); st.order = O.mend({ ...x, n: t.next }, st.seats); save(); draw(true); toOrder(); },
   askpick: d => { const x = st.seats.find(y => y.slug === d.id); if (!x) return; st.order = O.fresh(x); save(); if (st.screen !== 'home') return go('home'); reorder(); toOrder(); },
   orderplay: async e => { const r = st.mail.find(x => x.id === e.id); if (r) { if (!asked(r)) return toast(GONE); bring(r); } const { o, seat } = V.solve(st), d = st.draft = draftOf(null, O.thing(seat.text)); Object.assign(d, { kind: 'goods', type: seat.type, category: { key: seat.key, name: seat.cat }, order: { ...o }, ask: { slug: seat.slug, text: seat.text } }); const at = trips; if (st.key) await take(seat.slug); if (at !== trips) return; delete d.how; /* 광고비는 계산서에 적은 값으로 */ st.screen = 'shopnew'; draw(); findCat(); },
   noorder: () => { delete st.draft.order; if (st.draft.clue) st.draft.how = 'write'; draw(true); },
@@ -414,7 +415,9 @@ document.addEventListener('input', async e => {
   }
 });
 document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; }, true);
-document.addEventListener('change', e => { if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st.order); return later(reslip); }
+document.addEventListener('change', e => { if (e.target.dataset.need) { // 공급처가 된다고 한 조건
+    const { seat } = V.solve(st), t = e.target.dataset.need, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug].filter(x => x !== t) : []; st.had = { ...(st.had || {}), [seat.slug]: e.target.checked ? [...L, t] : L }; save(); $('#hadsay').textContent = V.hadSay(st, seat); return; }
+  if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st.order); return later(reslip); }
   if (e.target.dataset.cap != null) { e.target.value = V.capOf(st); save(); return later(() => repost()); }
   if (e.target.dataset.voice) { st.mail = F.touch(e.target.dataset.voice, { code: e.target.value }, undefined, st.mail); return repost(); }
   if (e.target.id === 'd-name' && !st.draft.item) { const [k, y] = Q.guessKind(e.target.value); Object.assign(st.draft, { kind: k, type: y }); return later(() => { draw(true); findCat(); }); }
@@ -441,7 +444,7 @@ document.addEventListener('submit', async e => {
 });
 
 matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
-keepNumbers(document.body); restore(); seats(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'); if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.draft) findCat();
+keepNumbers(document.body); restore(); seats(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'), spot = location.hash === '#needs'; if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.draft) findCat(); if (spot) $('#needs')?.scrollIntoView(); // 조건표에서 왔으면 조건 칸으로
 async function take(slug) { // 시장 탐정에서 고른 질문. 못 읽어도 가게는 열 수 있다
   try { const r = await fetch(`/clue/${encodeURIComponent(slug)}.json`), c = r.ok ? await r.json() : null, d = st.draft; if (!c || c.key !== d.category?.key) return;
     const name = Q.askName(c.text); Object.assign(d, { clue: c, how: 'write' }, name ? { item: null, name, line: '' } : {});

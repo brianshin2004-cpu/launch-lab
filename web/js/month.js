@@ -1,4 +1,4 @@
-// 한 달 결과창: 무슨 일이 있었는지 한눈에. 장부의 값만 쓰고, 자세한 이유는 원래 있던 화면에 맡긴다
+// 한 달 결과창: 무슨 일이 있었는지. 장부의 값만 쓰고, 자세한 이유는 원래 있던 화면에 맡긴다
 import { h, raw, won, int, pct, tag } from './ui.js';
 import { LEVELS, levelOf, bestMonth, rankOf } from './game.js';
 import { sceneSvg, iconSvg, emoSvg } from './pixel.js';

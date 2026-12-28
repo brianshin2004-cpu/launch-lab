@@ -5,7 +5,7 @@
 공개 서버:  GENRANK_API_KEY=... PUBLIC=1 PORT=8080 python3 server/server.py  (키 입력 주소가 꺼짐)
 """
 import hashlib, json, mimetypes, os, re, signal, subprocess, sys, threading, time, traceback, weakref
-import urllib.error, urllib.parse, urllib.request
+import http.client, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -72,12 +72,23 @@ class Budget:
     def __init__(self, total, each):
         self.total, self.each, self.lock, self.day, self.used, self.by = total, each, threading.Lock(), None, 0, {}
 
+    def most(self):
+        """오늘 쓸 몫. 젠랭크가 알려 준 한도가 크면(공모전 키는 하루 1,000번, 한 달 10,000번) 그에 맞춰 늘린다. 적어 둔 값보다 줄이지는 않는다"""
+        try:
+            return max(self.total, min(int(QUOTA["dayLimit"]) * 8 // 10, int(QUOTA["monthLimit"]) // 30)) if self.total else 0
+        except (KeyError, ValueError):
+            return self.total
+
+    def full(self):
+        with self.lock:
+            return self.day == today() and self.used >= self.most()
+
     def take(self, who):
         day = today()
         with self.lock:
             if day != self.day:
                 self.day, self.used, self.by = day, 0, {}
-            if self.used >= self.total or self.by.get(who, 0) >= self.each:
+            if self.used >= self.most() or self.by.get(who, 0) >= self.each:
                 return False
             self.used += 1
             self.by[who] = self.by.get(who, 0) + 1
@@ -89,6 +100,7 @@ BUDGET = Budget(int(os.environ.get("DAILY_LIMIT", "90")), int(os.environ.get("VI
 QUOTA = {}
 LOCKS, LOCKS_GUARD = weakref.WeakValueDictionary(), threading.Lock()  # 다 쓴 자물쇠는 저절로 사라져 메모리가 늘지 않는다
 SPENT = {"until": 0.0}  # 젠랭크가 하루나 한 달 한도를 다 썼다고 하면 이때까지는 묻지 않는다. 거절당할 요청에 방문자 몫을 쓰지 않는다
+SICK = {"until": 0.0}  # 젠랭크가 오류로 답해 보관본을 내준 뒤 10분. 새 답을 받으면 바로 끝난다
 REST = {"until": 0.0}  # 젠랭크에 연결되지 않으면 이때까지는 다시 묻지 않는다. 방문자마다 25초씩 기다리지 않게 한다
 
 
@@ -113,18 +125,21 @@ def call(path, query, key=None):
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
             remember(r.headers)
-            return 200, json.loads(r.read())
+            body = json.loads(r.read())
+            if not isinstance(body, dict):  # 젠랭크의 답은 늘 {...} 모양이다. 다른 것이 오면 받지 못한 것으로 친다
+                raise ValueError("자료가 아닌 답")
+            return 200, body
     except urllib.error.HTTPError as e:
         remember(e.headers)
         try:
             body = dict(json.loads(e.read()))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OSError, http.client.HTTPException):
             body = {"error": "읽을 수 없는 응답", "code": "BAD_RESPONSE"}
         if e.code in (429, 503):
             wait = e.headers.get("Retry-After") or ""  # 초가 아니라 날짜로 올 수도 있다
             body.setdefault("retry_after_seconds", int(wait) if wait.isdecimal() else 30)
         return e.code, body
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):  # 마지막 것은 답이 중간에 끊겼을 때
         return 0, {"error": "젠랭크에 연결하지 못했습니다", "code": "OFFLINE"}
 
 
@@ -133,8 +148,13 @@ def remember(h):
         QUOTA.clear()
         QUOTA["on"] = today()
     for name, header in (("day", "X-Quota-Remaining"), ("dayLimit", "X-Quota-Limit"), ("month", "X-Quota-Month-Remaining"), ("monthLimit", "X-Quota-Month-Limit"), ("minute", "X-RateLimit-Remaining")):
-        if h.get(header) is not None:
+        if (h.get(header) or "").isdecimal():  # 숫자가 아니면 한도를 모르는 것으로 둔다
             QUOTA[name] = h.get(header)
+
+
+def resting():
+    """지금 젠랭크에 새로 묻지 못하는 동안인가. 그동안은 보관본으로 답하므로 화면이 "연결됨"이라고 하지 않게 한다"""
+    return bool(KEYS.key) and (time.time() < max(SPENT["until"], REST["until"], SICK["until"]) or bool(BUDGET and BUDGET.full()))
 
 
 def fetch(path, query, who="", ttl=TTL):
@@ -160,10 +180,12 @@ def fetch(path, query, who="", ttl=TTL):
         status, body = call(path, query)
         if body.get("code") == "QUOTA_EXCEEDED":
             wait = body.get("retry_after_seconds")
+            print("젠랭크 한도 끝:", {k: v for k, v in QUOTA.items() if k != "on"}, "다시 되는 때(초):", wait, flush=True)  # 하루 몫인지 한 달 몫인지 운영자가 로그에서 본다
             SPENT["until"] = time.time() + min(wait if isinstance(wait, int) and wait > 0 else 600, to_midnight())  # 하루에 한 번은 다시 물어본다
         if status == 0:
             REST["until"] = time.time() + 20
         if status == 200:
+            SICK["until"] = 0.0
             try:
                 CACHE.mkdir(parents=True, exist_ok=True)
                 tmp = file.with_suffix(f".{threading.get_ident()}")
@@ -172,7 +194,7 @@ def fetch(path, query, who="", ttl=TTL):
             except OSError:  # 저장하지 못해도 받은 답은 돌려준다
                 pass
             return 200, {"data": body, "at": time.time(), "stale": False}
-        if old and status in (0, 429, 500, 503):
+        if old and (status in (0, 429) or status >= 500 or KEYS.fixed and status in (401, 403)):
             return 200, {"data": old["data"], "at": old["at"], "stale": True}
         return status or 502, {k: body[k] for k in ("error", "code", "retry_after_seconds") if k in body}
 
@@ -180,9 +202,15 @@ def fetch(path, query, who="", ttl=TTL):
 def for_game(path, query, who):
     """한도가 끝났거나 젠랭크가 답하지 않으면, 자료 페이지에 쓰는 실제 자료로 잇는다. 화면은 saved 를 보고 보관본이라고 밝힌다"""
     status, body = fetch(path, query, who)
+    if status in (401, 403) and KEYS.fixed:  # 운영하는 서버의 키를 젠랭크가 거절했다. 방문자가 고칠 수 없으니 잠시 답이 없는 것과 같게 다룬다
+        print("젠랭크가 서버의 키를 거절했습니다:", status, body.get("code"), flush=True)
+        SICK["until"] = time.time() + 600
+        status, body = 503, {"error": "젠랭크가 잠시 응답하지 않습니다", "code": "UNAVAILABLE"}
     if status >= 500 or body.get("code") in ("QUOTA_EXCEEDED", "BUSY"):
         kept = market.saved(PAGES.store.now, path, query)
         if kept:
+            if status >= 500:
+                SICK["until"] = time.time() + 600
             return 200, {"data": kept, "at": 0, "stale": True, "saved": True}
     return status, body
 
@@ -263,6 +291,9 @@ class Handler(BaseHTTPRequestHandler):
     def guard(self, work):
         """무엇이 잘못되어도 답을 하나 보내고, 끄는 중에는 하던 답을 마치게 센다"""
         self.begun = False
+        size = self.headers.get_all("Content-Length") or ["0"]
+        if "Transfer-Encoding" in self.headers or len(size) > 1 or self.command != "POST" and size != ["0"]:
+            self.close_connection = True  # 읽지 않은 본문이 다음 요청으로 읽히지 않게, 답하고 끊는다
         with WORK_LOCK:
             WORK["now"] += 1
         try:
@@ -326,9 +357,12 @@ class Handler(BaseHTTPRequestHandler):
         self.guard(self.receive)
 
     def answer(self):
-        u = urllib.parse.urlsplit(self.path)
+        try:
+            u = urllib.parse.urlsplit(self.path)
+        except ValueError:
+            return self.send(400, {"error": "잘못된 요청"})
         if u.path == "/api/status":
-            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
+            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "saved": resting(), "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
         if u.path == "/api/me" and PUBLIC:  # 서버가 나를 어떤 주소로 세는지 (배포 확인용, 본인 것만 보임)
             return self.send(200, {"you": self.visitor(), "hops": len([x for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()])})
         if u.path.startswith("/api/gr/"):
@@ -351,6 +385,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Location", to)
         self.send_header("Content-Length", "0")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
 
     def file(self, path):
@@ -376,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def receive(self):
         n = self.headers.get("Content-Length") or "0"
-        size = int(n) if n.isascii() and n.isdigit() else -1
+        size = (int(n) if len(n) < 10 else 10 ** 9) if n.isascii() and n.isdigit() else -1
         if size < 0:
             self.close_connection = True
             return self.send(400, {"error": "잘못된 요청"})

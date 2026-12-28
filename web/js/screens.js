@@ -18,7 +18,7 @@ export { scoutBox } from './scout.js';
 import { tally, whyText, wayCard } from './scout.js';
 import { endingOf } from './ending.js';
 const newsCount = g => newsOf(g).length > 0;
-export { solve, slip, heard, book, orderSum } from './sheet.js';
+export { solve, slip, quick, hadSay, heard, book, orderSum } from './sheet.js';
 import { gameLetter } from './post.js';
 export { post, two, where, capOf, kindred, arrived, gameLetter } from './post.js';
 export { home, quiz, me, shopnew, preview, shareBox, friendBox } from './fun.js';
@@ -34,7 +34,7 @@ const S1 = '#257de0', S2 = '#f47230';
 const short = (t, s) => { if (s) return h`<span class="lg">${t}</span><span class="sm">${s}</span>`; const i = t.lastIndexOf(' '); return i < 0 ? t : h`<span class="lg">${t.slice(0, i + 1)}</span>${t.slice(i + 1)}`; }; // 휴대폰에서는 뒤 낱말만 보여 메뉴가 한 줄에 든다
 export function top(st) {
   const g = st.game, ways = ['home', 'me'].includes(st.screen), tabs = [...(st.me ? [['me', '내 유형', true]] : []), ['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]].filter(([id, , on]) => ways ? on && ['me', 'play'].includes(id) : on || !['quiz', 'shopnew'].includes(st.screen)); // 첫 화면에서는 하던 가게와 내 유형만
-  return h`<div class="bar ${ways && !tabs.length ? 'slim' : ''}"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${short(t)}</button>`)}${ways ? h`<a href="${page('empty-seats')}">${short('주인 없는 질문', '빈자리')}</a><a href="${page('market')}">${short('시장 탐정')}</a><button data-act="friend">${short('친구와 대결')}</button>` : ''}</nav><button class="mute" data-act="mute" aria-pressed="${!!st.mute}" aria-label="효과음 끄기" title="${st.mute ? '효과음 꺼짐' : '효과음 켜짐'}"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2v3H1zM3 3h2v5H3zM5 1h2v9H5z" fill="currentColor"/>${st.mute ? h`<path d="M9 4h1v1H9zM12 4h1v1h-1zM10 5h2v1h-2zM9 6h1v1H9zM12 6h1v1h-1z" fill="#ff9d80"/>` : h`<path d="M8 4h1v3H8zM10 2h1v7h-1zM12 1h1v9h-1z" fill="currentColor"/>`}</svg></button><button class="menu1" data-act="menu" aria-label="게임 메뉴"><svg viewBox="0 0 12 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h12v2H0zM0 4h12v2H0zM0 8h12v2H0z" fill="currentColor"/></svg></button><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? h`젠랭크<span class="lg"> 연결됨</span>` : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
+  return h`<div class="bar ${ways ? 'slim' : ''}"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${ways ? h`class="wide"` : ''} ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${short(t)}</button>`)}${ways ? h`<a href="${page('empty-seats')}">${short('주인 없는 질문', '빈자리')}</a><a href="${page('market')}">${short('시장 탐정')}</a><button data-act="friend">${short('친구와 대결')}</button>` : ''}</nav><button class="mute" data-act="mute" aria-pressed="${!!st.mute}" aria-label="효과음 끄기" title="${st.mute ? '효과음 꺼짐' : '효과음 켜짐'}"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2v3H1zM3 3h2v5H3zM5 1h2v9H5z" fill="currentColor"/>${st.mute ? h`<path d="M9 4h1v1H9zM12 4h1v1h-1zM10 5h2v1h-2zM9 6h1v1H9zM12 6h1v1h-1z" fill="#ff9d80"/>` : h`<path d="M8 4h1v3H8zM10 2h1v7h-1zM12 1h1v9h-1z" fill="currentColor"/>`}</svg></button><button class="menu1" data-act="menu" aria-label="게임 메뉴"><svg viewBox="0 0 12 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h12v2H0zM0 4h12v2H0zM0 8h12v2H0z" fill="currentColor"/></svg></button><button class="key ${st.key && !st.kept ? 'on' : ''}" data-act="settings"><i></i>${st.key ? st.kept ? h`<span class="lg">젠랭크 </span>저장본` : h`젠랭크<span class="lg"> 연결됨</span>` : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
 }
 export function foot(st) {
   const week = st.signals && Object.values(st.signals).find(s => s.source === 'genrank')?.week;
@@ -132,7 +132,7 @@ export function compare(st) {
   ${A.id !== 'mine' || B.id !== 'mine' ? h`<div class="row">${[A, B].filter(x => x.id !== 'mine').map(x => h`<button class="btn" data-act="adopt" data-id="${x.id}">"${josa(x.name, '"으로', '"로')} 새로 시작</button>`)}</div>` : ''}</div>`;
 }
 
-export const settings = st => h`<h2>${st.editable ? '젠랭크 키 연결' : '젠랭크 데이터'}</h2>${st.editable === false ? h`<p style="margin-top:8px">${st.key ? '이 사이트는 운영자의 젠랭크 키로 연결되어 있습니다.' : '이 주소는 체험판이라 젠랭크에 연결되어 있지 않습니다. 모든 경쟁 브랜드와 숫자는 지어낸 예시입니다.'}</p>` : h`<p class="sub" style="margin:8px 0 16px">키는 이 맥의 키체인에 저장되고 화면에 다시 나타나지 않습니다. 키가 없다면 <a href="https://www.genrank.com/api-key" target="_blank" rel="noopener">젠랭크에서 무료로 발급</a>받을 수 있습니다.</p>
+export const settings = st => h`<h2>${st.editable ? '젠랭크 키 연결' : '젠랭크 데이터'}</h2>${st.editable === false ? h`<p style="margin-top:8px">${st.key ? st.kept ? '지금은 젠랭크에 새로 묻지 못해, 저장해 둔 실제 측정값으로 답합니다. 사용량이 다시 차거나 연결이 돌아오면 새 조사로 바뀝니다. 지어낸 숫자는 넣지 않습니다.' : '이 사이트는 운영자의 젠랭크 키로 연결되어 있습니다.' : '이 주소는 체험판이라 젠랭크에 연결되어 있지 않습니다. 모든 경쟁 브랜드와 숫자는 지어낸 예시입니다.'}</p>` : h`<p class="sub" style="margin:8px 0 16px">키는 이 맥의 키체인에 저장되고 화면에 다시 나타나지 않습니다. 키가 없다면 <a href="https://www.genrank.com/api-key" target="_blank" rel="noopener">젠랭크에서 무료로 발급</a>받을 수 있습니다.</p>
   <form id="keyform"><div class="f"><label for="key">API 키</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="grk_로 시작하는 키"></div><p id="keymsg" role="alert" style="margin:10px 0"></p><div class="row"><button class="btn go">확인하고 저장</button>${st.key ? h`<button type="button" class="btn" data-act="delkey">저장된 키 지우기</button>` : ''}</div></form>`}
   ${st.key && st.quota?.day ? h`<p class="sub tiny" style="margin-top:14px">오늘 남은 요청 ${st.quota.day}회${st.quota.month ? `, 이번 달 ${st.quota.month}회` : ''}. 받은 데이터는 하루 동안 다시 씁니다.</p>` : ''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn small" data-act="close">닫기</button></div>`;
 
@@ -147,7 +147,7 @@ export function menu(st) {
   return h`<div class="menub"><h2>게임 메뉴</h2>${live ? h`<button class="mi" data-act="resume"><b>이어하기</b><span>${g.cfg.brand.name} ${g.month}개월차. 고를 때마다 이 브라우저에 저장됩니다.</span></button>` : ''}
   ${item('retour', '온보딩 다시 보기', live ? '지금 가게에서 첫 달 안내와 처음 한 번만 나오는 도움말을 다시 켭니다.' : '다음에 가게를 열 때 첫 달 안내부터 다시 나옵니다.')}
   ${item('mute', st.mute ? '효과음 켜기' : '효과음 끄기', st.mute ? '지금은 꺼져 있습니다.' : '지금은 켜져 있습니다.')}
-  ${item('settings', '젠랭크 데이터', st.key ? '연결되어 있습니다.' : '예시 데이터로 하는 중입니다.')}
+  ${item('settings', '젠랭크 데이터', st.key ? st.kept ? '지금은 저장해 둔 실제 자료로 답합니다.' : '연결되어 있습니다.' : '예시 데이터로 하는 중입니다.')}
   <h3>초기화</h3>${g ? item('resetgame', '현재 게임만 초기화', `${g.cfg.brand.name} ${g.month}개월차를 지우고 새 게임을 시작합니다. 엔딩 도감과 최고 기록은 남습니다.`, 'warn2') : ''}
   ${item('resetall', '전체 게임 데이터 초기화', `성향 테스트, 경영 기록${A?.runs?.length ? ` ${A.runs.length}개` : ''}, 편지, 계산서, 창업 노트까지 모두 지웁니다.`, 'warn2')}
   <p class="tiny sub">로그인 없이 이 브라우저에만 저장합니다. 다른 기기와는 이어지지 않습니다.</p><button class="btn" data-act="close">닫기</button></div>`;

@@ -12,7 +12,7 @@ ok('질문마다 한 자리', seats.length === 3 && s.type === 'home' && seats[2
   const C = O.curves(o, s), again = O.curves(o, s); ok('같은 조건이면 같은 답', JSON.stringify(C) === JSON.stringify(again)); ok('100번, 열두 달', C.length === O.RUNS && C.every(c => c.length === O.SPAN && c.every((x, i) => Number.isInteger(x) && x >= (c[i - 1] || 0))));
   ok('판마다 운이 다름', new Set(C.map(c => c[2])).size > 10); const sure = C.filter(c => c[O.SOON - 1] >= a.best).length; ok('권하는 수량은 100번 중 80번 안에 다 나감', sure >= 80, sure); ok('조금만 더 늘려도 80번 아래', C.filter(c => c[O.SOON - 1] >= a.best + 15).length < 80);
   ok('많이 주문할수록 오래 걸림', a.row(30).months <= a.row(100).months && a.row(100).months <= a.row(300).months && a.row(300).left > a.row(100).left); ok('내일 낼 돈', a.row(40).pay === 40 * o.cost);
-  const best = x => O.answer({ ...o, ...x }, s).best; ok('광고를 줄이면 덜 팔림', best({ ads: 0 }) < a.best && a.best < best({ ads: 900000 })); ok('비싸면 덜 팔림', best({ price: 40000 }) < a.best && a.best < best({ price: 20000 }));
+  const best = x => O.answer({ ...o, ...x }, s).best; ok('광고를 늘리면 더 팔림', o.ads === 0 && a.best < best({ ads: 300000 }) && best({ ads: 300000 }) < best({ ads: 900000 })); ok('비싸면 덜 팔림', best({ price: 40000 }) < a.best && a.best < best({ price: 20000 }));
   const u = a.unit; ok('한 개 남는 돈', Math.abs(u.price - u.tax - u.fee - u.back - o.cost - u.ship - a.margin) < 1e-6); ok('물건값이 돌아오는 개수', a.back * (a.margin + o.cost) >= o.n * o.cost && (a.back - 1) * (a.margin + o.cost) < o.n * o.cost);
   const x = O.answer({ ...o, cost: 19000, price: 20000 }, s), y = O.answer({ ...o, cost: 19000, price: x.floor }, s); ok('손해면 손해라고 함', x.loss && x.margin < 0 && !y.loss); ok('백 원만 내려도 손해', O.answer({ ...o, cost: 19000, price: x.floor - 100 }, s).loss);
   const sold = Math.min(40, [...C.map(c => Math.min(40, c[2]))].sort((p, q) => p - q)[50]); ok('석 달 뒤 남는 돈', Math.abs(a.row(40).money - (sold * (a.margin + o.cost) - 40 * o.cost - 3 * o.ads)) < 1e-6);
@@ -47,6 +47,23 @@ ok('질문마다 한 자리', seats.length === 3 && s.type === 'home' && seats[2
   O.keep(small, s, r, box, '2026-12-28'); O.mark(id, 19, '2026-12-14', box, '2026-12-28'); x = O.sheets(box)[0]; ok('떨어질 날이 지났으면 지났다고 함', !O.track(x, '2026-12-28').late && O.track(x, '2027-02-01').late && O.track(x, '2027-02-01').again); O.mark(id, 0, '2026-12-14', box, '2026-12-28'); ok('안 팔렸으면 늦었다고 하지 않음', !O.track(O.sheets(box)[0], '2028-01-01').late);
   O.mark(id, 19, O.plus(O.today(), -14), box); ok('질문이 있으면 새 계산서', /data-act="reorder"/.test(view(box))); ok('질문이 사라지면 엉뚱한 물건으로 열지 않음', !/data-act="reorder"/.test(view(box, seats.slice(1))));
   const many = mk({}); for (let i = 1; i <= O.MOST; i++) O.keep(small, s, r, many, `2026-12-0${i}`); ok('저장한 것은 모두 볼 수 있음', view(many).split('class="kept"').length - 1 === O.MOST);
+  { const one = mk({}); O.keep(small, s, r, one, '2026-12-01'); const y = O.sheets(one)[0], put = k => { one.setItem(O.KEY, JSON.stringify([{ ...y, ...k }])); return O.sheets(one).length; }; ok('쓴 그대로는 남김', put({}) === 1 && put({ sold: 3, seen: '2026-12-05' }) === 1); for (const k of [{ sold: 3, seen: 'x' }, { sold: -2, seen: '2026-12-05' }, { top: ['가', {}, 24] }, { top: [] }]) ok('망가진 칸이 있으면 버림 ' + JSON.stringify(k), put(k) === 0); }
   many.setItem(O.KEY, JSON.stringify(O.sheets(many).map((y, i) => i ? y : { ...y, from: '2026-13-99' }))); ok('없는 날짜는 버림', O.sheets(many).length === O.MOST - 1);
+}
+{ // 처음 보이는 답: 저장한 물건 모두 권하는 수량이 있고 돈이 남는다. 월 30만원 광고를 넣으면 모두 적자가 된다
+  const all = O.seatsOf(JSON.parse(read('web/index.html').match(/<script[^>]*id="?seats"?[^>]*>([\s\S]*?)<\/script>/)[1])), money = (x, ads) => { const p = { ...O.fresh(x), ads }, r = O.answer(p, x); return r.best >= 5 && r.row(r.best).money; };
+  ok('물건 스물네 개', all.length === 24, all.length); ok('처음 값이면 모두 남음', all.every(x => money(x, O.fresh(x).ads) > 0)); ok('광고 30만원이면 모두 적자', all.every(x => money(x, 300000) < 0));
+  const q = x => String(H.quick({ seats, order: { ...o, ...x } })); ok('짧은 답: 수량, 근거, 다음 할 일', new RegExp(`aria-label="${a.best}"`).test(q({})) && /답변 24번 중/.test(q({})) && /출처 GenRank\.com/.test(q({})) && /data-act="tomail"/.test(q({})) && !q({}).includes('<b>가</b></b>'));
+  ok('짧은 답도 손해면 권하지 않음', /팔수록 손해/.test(q({ cost: 19000, price: 20000 })) && !/개까지/.test(q({ cost: 19000, price: 20000 }))); for (const x of [{}, { n: 1 }, { n: 5000 }, { cost: 0 }, { price: 100 }, { ask: 'q2' }, { ask: 'q3' }]) ok('짧은 답에 빈 값이 없음', !/undefined|NaN|Infinity|null/.test(q(x)));
+  const T = k => String(V.top({ key: true, screen: 'home', ...k })); ok('연결 표시', /연결됨/.test(T({})) && !/연결됨/.test(T({ kept: true })) && /저장본/.test(T({ kept: true })) && /class="key "/.test(T({ kept: true })));
+}
+{ // 공급처에 확인할 조건: 화면, 보낼 글, 표시한 것. 판매량 계산은 그대로다
+  const all = O.seatsOf(JSON.parse(read('web/index.html').match(/<script[^>]*id="?seats"?[^>]*>([\s\S]*?)<\/script>/)[1])), has = all.filter(x => x.needs);
+  ok('조건이 있는 물건', has.length >= 20 && has.every(x => x.needs.length <= 3 && x.needs.every(([t, c, ask]) => t && ask && c * 3 >= x.of * 2 && c <= x.of)), has.length);
+  for (const x of has) { const p = O.fresh(x), st = { seats: all, order: p }, t = String(H.slip(st)), L = O.letter(p, x), lines = L.split('\n').filter(y => /^\d+\. /.test(y));
+    ok(`${x.text}: 조건과 글`, (t.match(/data-need=/g) || []).length === x.needs.length && (t.match(/data-act="letter"/g) || []).length === 1 && /더 팔린다는 뜻은 아니/.test(t) && lines.length === 4 + x.needs.length && lines.every((y, i) => y.startsWith(`${i + 1}. `)) && x.needs.every(y => L.includes(y[2])) && L.includes(`아래 ${['다섯', '여섯', '일곱'][x.needs.length - 1]} 가지`) && !/undefined|NaN|null/.test(t + L));
+    const { needs, of, nw, nn, ...bare } = x; ok('조건이 계산을 바꾸지 않음', JSON.stringify(O.answer(p, x)) === JSON.stringify(O.answer(p, bare))); }
+  const x = has[0], [t0] = x.needs[0], V1 = st => String(H.slip({ seats: all, order: O.fresh(x), ...st })); ok('표시한 조건이 남음', /checked/.test(V1({ had: { [x.slug]: [t0, '없어진 조건'] } })) && V1({ had: { [x.slug]: [t0, '없어진 조건'] } }).includes(`${x.needs.length}개 중 1개 확인`)); for (const had of [null, {}, 3, { [x.slug]: 'x' }, { [x.slug]: null }]) ok('깨진 표시도 열림', !/checked/.test(V1({ had })));
+  const none = String(H.slip({ seats, order: O.fresh(seats[0]) })); ok('조건이 없으면 말하지 않고 글 단추는 남음', !/class="needs"/.test(none) && /data-act="letter"/.test(none) && /아래 네 가지/.test(O.letter(o, s)));
 }
 print(`order.js ${n}개 검사, 실패 ${bad}`); if (bad) throw new Error('실패');

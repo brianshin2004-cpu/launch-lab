@@ -28,4 +28,9 @@ const pick = Q.pickCats({ name: '향수', kind: 'goods', type: 'scent' }, list);
 const st = { screen: 'shopnew', key: true, cats4: pick, catsSaved: true, me: null, draft: { brand: '모루', name: '향수', line: '', kind: 'goods', type: 'scent', look: 0, price: 1, tone: 'value', category: pick[0], item: null } };
 const t = String(V.shopnew(st)); ok('지어낸 브랜드 수를 적지 않음', !/undefined|null개|NaN/.test(t), t.match(/.{20}(undefined|null개|NaN)/)?.[0]); ok('보관한 자료라고 밝힘', /저장해 둔 분야/.test(t));
 const c = { ...Q.quickCfg(Q.itemOf('balm'), { brand: '모루', code: 'TGW' }) }; c.product.category = cfg.product.category; let g = E.newGame(c, s, 1); for (let i = 0; i < 3 && !g.over; i++) { g = E.step(g, E.defaultPlan(c)); if (g.pending) g.pending = null; } ok('보관한 자료로 게임이 돔', Number.isFinite(g.cash), g.cash);
+{ // 첫 접속: 잠깐 끊긴 서버는 다시 물어보고, 서버가 없는 곳(404)에서만 예시로 돈다
+  const was = globalThis.fetch; let hits = 0; const run = async f => { hits = 0; globalThis.fetch = async () => { hits++; return f(hits); }; return Api.status(true, 1); }, html = status => ({ ok: false, status, json: async () => { throw new Error('html'); } }), live = { ok: true, status: 200, json: async () => ({ key: true, editable: false, quota: {} }) };
+  let x = await run(k => k < 3 ? html(502) : live); ok('두 번 끊겨도 실제 자료로', x.key && !x.demo && hits === 3, [x, hits]); x = await run(k => { if (k < 2) throw new Error('끊김'); return live; }); ok('연결이 한 번 끊겨도 실제 자료로', x.key && hits === 2);
+  x = await run(() => html(404)); ok('서버가 없는 곳은 바로 예시', x.demo && hits === 1, hits); x = await run(() => html(503)); ok('계속 안 되면 예시', x.demo && hits === 4, hits); globalThis.fetch = was;
+}
 print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);

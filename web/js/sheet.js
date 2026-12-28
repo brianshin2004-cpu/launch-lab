@@ -31,21 +31,44 @@ const src = (k, slug, t) => h`<a class="src" href="${link('ko', k, slug)}" targe
 
 export function slip(st) {
   const s = solve(st); if (!s) return ''; const { o, seat, a } = s, m = a.mine, over = o.n > a.best, cols = [...new Set([a.loss ? 0 : a.best, o.n, Math.max(a.best, o.n) * 2])].filter(x => x >= 1).sort((x, y) => x - y).map(a.row);
-  const none = a.loss || a.best < 5, n100 = Math.round(m.soon * 100), b = a.row(Math.max(1, a.best)), sunk = !none && o.ads > 0 && b.money < 0 && b.money + O.SOON * o.ads >= 0, head = a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : a.best < 5 ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span></p>`;
+  const none = a.loss || a.best < 5, b = a.row(Math.max(1, a.best)), sunk = !none && o.ads > 0 && b.money < 0 && b.money + O.SOON * o.ads >= 0, head = a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : a.best < 5 ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span></p>`;
   return h`<div class="slip-h"><b>첫 주문 계산서</b><span>${O.thing(seat.text)}</span></div>
-  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`100번 돌려 80번은 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 100번 중 <b>${n100}번</b>${n100 < 80 ? '만' : ''} 석 달 안에 다 나갑니다.`}`}</dd></div>
+  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`100번 돌려 80번은 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
   <div><dt>수익성</dt><dd>${a.loss ? h`<b class="neg">팔수록 적자, 주문 보류</b>. 수량을 줄여도 해결되지 않습니다.` : none ? h`<b class="neg">판단 보류</b>. 팔리는 수가 너무 적습니다.` : b.money < 0 ? h`<b class="neg">적자 위험, 주문 보류 검토</b>. ${int(b.n)}개를 다 팔아도 ${won(-b.money)}이 빕니다. ${sunk ? h`석 달 광고비 ${won(O.SOON * o.ads)}이 남는 돈보다 큽니다. <button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}` : h`<b class="pos">석 달 안에 돈이 남는 주문</b>. ${int(b.n)}개 기준으로 ${won(b.money)}이 손에 남습니다.`}</dd></div></dl>
   ${a.loss ? h`<button type="button" class="btn fixn" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로</button>` : !none && o.n !== a.best ? h`<button type="button" class="btn fixn" data-act="setn" data-id="${a.best}">${int(a.best)}개로 ${over ? '줄이기' : '늘리기'}</button>` : ''}
-  <table class="cols"><thead><tr><th scope="col">주문 수량</th>${cols.map(c => h`<th scope="col" class="${c.n === o.n ? 'me' : ''}">${int(c.n)}개${c.n === o.n ? h`<small>내 수량</small>` : c.n === a.best && !none ? h`<small>권하는 수량</small>` : ''}</th>`)}</tr></thead><tbody>
+  <div class="slip-a next1"><button type="button" class="pbtn go" data-act="tomail">2년 뒤의 나에게서 편지 받기<small>이 주문으로 24개월을 살아 본 결과</small></button><button type="button" class="pbtn" data-act="orderplay">이 주문으로 가게 열기<small>24개월 생존 게임 시작</small></button></div>
+  ${needs(st, seat)}<table class="cols"><thead><tr><th scope="col">주문 수량</th>${cols.map(c => h`<th scope="col" class="${c.n === o.n ? 'me' : ''}">${int(c.n)}개${c.n === o.n ? h`<small>내 수량</small>` : c.n === a.best && !none ? h`<small>권하는 수량</small>` : ''}</th>`)}</tr></thead><tbody>
   <tr><th scope="row">내일 낼 돈</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${won(c.pay)}</td>`)}</tr>
   <tr><th scope="row">다 나가는 데 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${span(c.months)}${c.late > c.months ? h`<small>늦으면 ${span(c.late)}</small>` : ''}</td>`)}</tr>
   <tr><th scope="row">석 달 뒤 남는 수 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${int(c.left)}개</td>`)}</tr>
   <tr><th scope="row">석 달 뒤 손에 남는 돈 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}"><b class="${c.money < 0 ? 'neg' : 'pos'}">${won(c.money)}</b></td>`)}</tr></tbody></table>
-  <div class="slip-a"><button type="button" class="pbtn go" data-act="orderplay">이 주문으로 가게 열기<small>24개월 생존 게임 시작</small></button><button type="button" class="pbtn" data-act="tomail">2년 뒤의 나에게서 편지 받기</button><button type="button" class="pbtn" data-act="letter">공급처에 물어볼 글 복사</button><button type="button" class="pbtn" data-act="keeporder">계산서 저장</button></div>
+  <div class="slip-a">${seat.needs ? '' : h`<button type="button" class="pbtn" data-act="letter">공급처에 물어볼 글 복사</button>`}<button type="button" class="pbtn" data-act="keeporder">계산서 저장</button></div>
   ${shelf(o.n, a.mid)}
   <ul class="lines"><li>${a.back === Infinity ? '한 개에서 수수료, 세금, 배송비를 빼면 물건값으로 돌아오는 돈이 없습니다.' : a.back > o.n ? h`<b class="neg">다 팔아도 물건값 ${won(o.n * o.cost)}을 못 건집니다.</b> 파는 값을 올리거나 더 싸게 사 와야 합니다.` : h`물건값은 <b>${int(a.back)}개째</b>에 돌아옵니다. 한 개를 팔면 수수료, 세금, 배송비, 물건값을 빼고 ${won(a.margin)}이 남습니다.`}</li>
   ${!o.ads ? h`<li>광고비 없이 글과 아는 사람 소개로만 파는 계산입니다. <button type="button" class="link" data-act="setads" data-id="300000">월 30만원 넣어 보기</button></li>` : a.margin > 0 ? h`<li>광고비 ${won(o.ads)}을 메우려면 한 달에 ${int(a.adsNeed)}개를 팔아야 합니다. 지금 조건이면 보통 <b class="${a.pace < a.adsNeed ? 'neg' : ''}">${int(a.pace)}개</b> 나갑니다. ${a.pace < a.adsNeed && !sunk ? h`<button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}</li>` : ''}</ul>
   <p class="tiny sub">혼자 주 35시간 일하는 새 가게가 한국에서 파는 경우를 게임과 같은 식으로 계산했습니다. 실제 판매를 보장하지 않습니다. <button type="button" class="link" data-act="assume">쓰인 가정값</button></p>`;
+}
+
+// 주문하기 전에 공급처에 확인할 조건: 서로 다른 AI가 이름은 달리 불러도 함께 말한 것. 판매량 계산에는 넣지 않는다
+export const hadOf = (st, seat) => { const L = st.had?.[seat.slug]; return Array.isArray(L) ? (seat.needs || []).filter(([t]) => L.includes(t)).length : 0; };
+export const hadSay = (st, seat) => { const n = hadOf(st, seat), all = seat.needs.length; return n ? `${all}개 중 ${n}개 확인` : '된다는 답을 받으면 표시하세요'; };
+const apart = s => s.nn[1] * 3 < s.of * 2; // 조건과 같은 잣대: 셋 중 둘이 함께 부른 이름이 없으면 갈렸다고 한다
+function needs(st, seat) {
+  if (!seat.needs?.length) return ''; const [names] = seat.nn, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug] : [];
+  return h`<section class="needs" id="needs" aria-labelledby="needs-t"><h2 id="needs-t">주문 전에 공급처에 확인할 조건 ${tag('calc')}</h2><p>AI ${seat.of}곳이 부른 이름은 ${names}가지${apart(seat) ? '로 갈렸지만' : '였고'}, 이 조건은 함께 말했습니다.</p>
+  <ul>${seat.needs.map(([t, n]) => h`<li><label><input type="checkbox" data-need="${t}" ${L.includes(t) ? 'checked' : ''}><b>${t}</b><span class="num">${seat.of}곳 중 ${n}곳</span></label></li>`)}</ul><p class="tiny sub" id="hadsay">${hadSay(st, seat)}</p>
+  <button type="button" class="pbtn" data-act="letter">조건까지 물어볼 글 복사<small>공급처에 그대로 보내는 질문 ${4 + seat.needs.length}개</small></button>
+  <p class="tiny sub">${O.said(seat.nw)} 주 AI 답변을 Launch Lab이 셌습니다. 많이 말한 조건일 뿐, 갖추면 추천되거나 더 팔린다는 뜻은 아니어서 위 계산에는 넣지 않았습니다. <a href="${page('supplier-questions')}">물건별 조건표</a> ${src('q', seat.slug, '답변 원본')}</p></section>`;
+}
+
+// 휴대폰에서 물건과 수량 바로 아래에 놓는 짧은 답: 몇 개, 왜, AI가 부르는 이름, 다음에 할 일. 넓은 화면에서는 계산서가 바로 옆에 있어 숨긴다
+const sells = a => { const n = Math.round(a.mine.soon * 100); return n ? h`석 달 안에 100번 중 <b>${n}번</b>${n < 80 ? '만' : ''} 다 나갑니다.` : h`<b>100번 모두</b> 석 달 넘게 걸립니다.`; };
+export function quick(st) {
+  const s = solve(st); if (!s) return ''; const { o, seat, a } = s, none = a.loss || a.best < 5, b = a.row(Math.max(1, a.best)), [top, slug, said, asked] = seat.top[0] || [], [one] = seat.field[0] || [], lead = seat.lead;
+  return h`${a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : none ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span>${o.n === a.best ? '' : h`<button type="button" class="btn small" data-act="setn" data-id="${a.best}" aria-label="${int(a.best)}개로 바꾸기">바꾸기</button>`}</p>`}
+  <p>${a.loss ? `적어도 ${won(a.floor)}에는 팔아야 합니다.` : none ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다.' : h`${int(o.n)}개는 ${sells(a)}`}</p>
+  ${top ? h`<p class="q-ai">AI에게 물으면 1위는 <b>${top}</b>, 답변 ${asked}번 중 <b>${said}번</b>.${seat.needs ? h` ${apart(seat) ? '이름은 갈려도 조건은 겹칩니다' : '함께 말한 조건'}: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : lead && one && one !== top && lead[1] >= 20 && !lead[2] ? h` 분야 1위 ${josa(one, '은', '는')} ${lead[0] ? `${lead[0]}번뿐` : '한 번도 안 나옵니다'}.` : ''} <span class="tiny">출처 GenRank.com ${src('q', seat.slug, '원본')}</span></p>` : ''}
+  <button type="button" class="pbtn go" data-act="tomail">2년 뒤의 나에게서 편지 받기<small>이 주문으로 24개월을 살아 본 내가 보냅니다</small></button>`;
 }
 
 // 고른 질문에서 실제로 잰 것: 이 질문의 1위와, 분야 1위가 여기서는 몇 번 나왔나
@@ -54,15 +77,15 @@ export function heard(st) {
   const bar = (t, name, a, n, cls) => h`<div class="ask1"><span>${t} <strong>${name}</strong></span><b>${a}/${n}</b></div><div class="meter ${cls}"><i style="width:${(a / n * 100).toFixed(1)}%"></i></div>`, twin = lead && one && one !== top && lead[1] >= 20 && !lead[2];
   return h`<h2>손님이 AI에게 물으면 ${tag('real')}</h2><p>"${seat.text}"</p>${bar('이 질문의 1위', top, said, asked, '')}${twin ? bar(`${seat.cat} 분야 1위`, one, lead[0], lead[1], 'low') : ''}
   <p>${twin ? h`<b>${!lead[0] ? '분야 1위가 이 질문에서는 한 번도 나오지 않았습니다.' : lead[0] * 4 < said ? '분야 1위가 이 질문에서는 거의 안 보입니다.' : '분야 1위와 이 질문의 1위가 다릅니다.'}</b> 겨룰 상대는 ${top}입니다. ` : ''}${said * 2 < asked ? `현재 비교 대상의 언급 횟수보다 1회 많은 것은 ${said + 1}번입니다.` : '이미 답이 굳은 질문이라, AI 추천보다 다른 길로 팔 계획이 필요합니다.'}</p>
-  <p class="tiny sub">AI 답변 ${asked}번 가운데 이름이 나온 횟수. ${O.said(seat.week)} 주까지 4주 측정, 출처 GenRank.com ${src('q', seat.slug, '질문 원본')} ${src('c', seat.key, '분야 원본')} <a href="${page('market')}#leaders">다른 질문도 보기</a></p>`;
+  <p class="tiny sub">AI 답변 ${asked}번 가운데 이름이 나온 횟수. ${O.said(seat.week)} 주까지 4주 측정, 출처 GenRank.com ${src('q', seat.slug, '질문 원본')} ${src('c', seat.key, '분야 원본')} <a href="${page('market')}#leaders">다른 질문도 보기</a><br>측정은 일요일마다 새로 나옵니다. <a href="${page('sunday.ics')}">달력에 넣기</a></p>`;
 }
 
 const field = (o, k, t, unit, step) => h`<div class="f"><label for="o-${k}">${t}</label><div class="unit"><input id="o-${k}" data-ord="${k}" type="number" inputmode="numeric" min="${O.LIMIT[k][0]}" max="${O.LIMIT[k][1]}" step="${step}" value="${o[k]}"><span>${unit}</span></div></div>`;
-export const orderSum = o => `광고비 월 ${won(o.ads)}, 비슷한 물건 ${won(o.ref)}으로 계산 중. 바꾸기`;
+export const orderSum = o => `${o.ads ? `광고비 월 ${won(o.ads)}` : '광고 없이'}, 비슷한 물건 ${won(o.ref)}으로 계산 중. 바꾸기`;
 export function form(st) {
   const s = solve(st); if (!s) return ''; const { o } = s, cats = [...new Map(st.seats.map(x => [x.key, x.cat]))];
   return h`<form class="ord-f" id="orderform" novalidate><div class="f"><label for="o-ask">무엇을 주문하나요?</label><select id="o-ask" data-ord="ask">${cats.map(([k, name]) => h`<optgroup label="${name}">${st.seats.filter(x => x.key === k).map(x => h`<option value="${x.slug}" ${x.slug === o.ask ? 'selected' : ''}>${O.thing(x.text)}</option>`)}</optgroup>`)}</select></div>
-  <div class="f"><label for="o-n">몇 개를 생각하고 있나요?</label><div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}"><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div></div>
+  <div class="f"><label for="o-n">몇 개를 생각하고 있나요?</label><div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}"><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div></div><div class="quick" id="quick">${quick(st)}</div>
   <div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p>
   <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(o)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div></details></form>`;
 }

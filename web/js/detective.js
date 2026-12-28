@@ -10,7 +10,7 @@ function notes(r) {
 let turn = 0;
 async function jump(to, focus) { // 고른 시장으로. 늦거나 끊겨도 지금 보던 분석은 남겨 둔다
   const my = ++turn, say = t => { const s = $('#state'); if (s) s.textContent = t; }, desk = $('.desk'); desk?.setAttribute('aria-busy', 'true'); say('고른 시장의 측정값을 불러오는 중입니다.');
-  const slow = setTimeout(() => my === turn && say('응답이 늦습니다. 무료 서버가 깨어나는 데 1분쯤 걸릴 수 있습니다. 그대로 기다려 주세요.'), 4000);
+  const slow = setTimeout(() => my === turn && say('응답이 늦습니다. 서버가 깨어나는 데 1분쯤 걸릴 수 있습니다. 그대로 기다려 주세요.'), 4000);
   try {
     const r = await fetch(to), next = r.ok && new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('main'); if (my !== turn) return; if (!next?.querySelector('.desk')) throw 0;
     const title = next.querySelector('h1').textContent; $('main').replaceWith(document.importNode(next, true)); document.title = `${title} | Launch Lab`; if (location.pathname !== to) history.pushState(null, '', to); notes(); document.getElementById(focus)?.focus({ preventScroll: true });

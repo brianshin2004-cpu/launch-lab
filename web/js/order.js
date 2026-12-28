@@ -14,7 +14,7 @@ export const LIMIT = { n: [1, 5000], cost: [0, 1e7], price: [100, 2e7], ads: [0,
 export const thing = t => String(t).replace(/[?\s]+$/, '').replace(/\s*(추천해 줘|추천해줘|뭐 있어|알려 줘)$/, '').replace(/\s*(브랜드|괜찮은 거|제품)$/, '').replace(/\s+(예쁜|좋은)$/, '').replace(/(은|는)$/, m => /[가-힣]/.test(m) ? '' : m).trim() || String(t);
 
 export function fresh(seat) { // 고른 질문의 출발값
-  const t = TYPES.goods[seat.type]; return { ask: seat.slug, n: 100, cost: t.cost[1], price: t.price[1], ads: 300000, ref: t.price[1] };
+  const t = TYPES.goods[seat.type]; return { ask: seat.slug, n: 100, cost: t.cost[1], price: t.price[1], ads: 0, ref: t.price[1] }; // 첫 발주는 광고 없이 시작한다. 월 30만원을 넣으면 저장한 스물네 물건 모두 석 달 안에 적자다 (tests/order.test.js)
 }
 export const fix = (k, v) => clamp(Math.round(+v || 0), ...LIMIT[k]);
 
@@ -62,12 +62,12 @@ export function answer(o, seat, params = MARKETS, C = curves(o, seat, params)) {
   return { row, mid, floor, loss: u.margin <= 0, mine: row(o.n), best: tidy(at(C.map(c => c[SOON - 1]), 1 - SURE)), pace: at(C.map(c => c[SOON - 1] / SOON), 0.5), margin: u.margin, back: keep > 0 ? Math.ceil(o.n * o.cost / keep) : Infinity, adsNeed: u.margin > 0 ? Math.ceil(o.ads / u.margin) : Infinity, unit: u };
 }
 
-// 공급처에 보낼 글. 결정은 답을 받은 뒤에 한다
-export const letter = (o, seat) => { const n = o.n.toLocaleString('ko-KR'); return `안녕하세요. ${thing(seat.text)} ${n}개를 주문하려고 합니다. 아래 네 가지를 알려 주세요.\n1. ${n}개일 때 한 개 값이 ${o.cost.toLocaleString('ko-KR')}원이 맞나요?\n2. 더 적게 주문할 수 있는 최소 수량은 몇 개인가요?\n3. 내일 주문하면 언제 받을 수 있나요?\n4. 불량이 있으면 어떻게 바꿔 주시나요?\n답을 받고 수량을 정하겠습니다.`; };
+// 공급처에 보낼 글. AI들이 함께 말한 조건(server/market.py wants)도 묻는다. 결정은 답을 받은 뒤에 한다
+export const letter = (o, seat) => { const n = o.n.toLocaleString('ko-KR'), more = (seat.needs || []).map(([, , ask], i) => `\n${i + 5}. ${ask}`).join(''); return `안녕하세요. ${thing(seat.text)} ${n}개를 주문하려고 합니다. 아래 ${['네', '다섯', '여섯', '일곱'][seat.needs?.length || 0]} 가지를 알려 주세요.\n1. ${n}개일 때 한 개 값이 ${o.cost.toLocaleString('ko-KR')}원이 맞나요?\n2. 더 적게 주문할 수 있는 최소 수량은 몇 개인가요?\n3. 내일 주문하면 언제 받을 수 있나요?\n4. 불량이 있으면 어떻게 바꿔 주시나요?${more}\n답을 받고 수량을 정하겠습니다.`; };
 
 // ---- 계산서 보관: 이 브라우저에만 남는다. 주문한 뒤 팔린 수를 적으면 재고가 떨어질 날을 다시 센다
 export const KEY = 'launchlab.orders', MOST = 6, DAY = 864e5;
-const isDay = x => /^\d{4}-\d\d-\d\d$/.test(x) && Number.isFinite(Date.parse(x)), good = x => x && isDay(x.at) && isDay(x.from) && typeof x.ask === 'string' && typeof x.name === 'string' && Object.keys(LIMIT).every(k => Number.isFinite(x[k])) && Array.isArray(x.mid) && x.mid.length === SPAN && x.mid.every(Number.isFinite) && isDay(x.week) && Array.isArray(x.top) && (x.sold == null || Number.isFinite(x.sold));
+const isDay = x => /^\d{4}-\d\d-\d\d$/.test(x) && Number.isFinite(Date.parse(x)), good = x => x && isDay(x.at) && isDay(x.from) && typeof x.ask === 'string' && typeof x.name === 'string' && Object.keys(LIMIT).every(k => Number.isFinite(x[k])) && Array.isArray(x.mid) && x.mid.length === SPAN && x.mid.every(Number.isFinite) && isDay(x.week) && Array.isArray(x.top) && typeof x.top[0] === 'string' && Number.isFinite(x.top[1]) && Number.isFinite(x.top[2]) && (x.sold == null || Number.isFinite(x.sold) && x.sold >= 0 && isDay(x.seen));
 export const today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10); // 한국 날짜
 export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 export const plus = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);

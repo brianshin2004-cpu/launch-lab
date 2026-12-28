@@ -10,20 +10,26 @@ const TEXT = {
   RATE_LIMITED: '1분에 보낼 수 있는 요청을 넘었습니다.', OFFLINE: '젠랭크에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.',
   NOT_FOUND: '이 시장에는 이 분야 측정이 없습니다.', UNAVAILABLE: '젠랭크가 잠시 응답하지 않습니다.',
 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const SPENT = ['QUOTA_EXCEEDED', 'BUSY']; // 오늘은 다시 눌러도 같은 답이 온다
 const when = s => (s > 100000 ? `${Math.round(s / 86400)}일 뒤` : s > 5400 ? `약 ${Math.round(s / 3600)}시간 뒤` : s > 0 ? '1시간쯤 뒤' : '한국 시간 밤 12시가 지나면');
 const spent = (code, wait) => `${TEXT[code]} ${when(wait)}에 다시 받을 수 있습니다. 그때까지는 저장해 둔 분야만 실제 자료로 볼 수 있습니다.`.replace('지나면에', '지나면');
 async function get(url) {
   let r, b;
-  try { r = await fetch(url); b = await r.json(); } catch { throw new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다. 서버를 다시 켜 주세요.'); }
+  try { r = await fetch(url); b = await r.json(); } catch { const e = new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다. 서버를 다시 켜 주세요.'); e.none = r?.status === 404; throw e; }
   if (!r.ok) throw new ApiError(b.code || 'ERROR', SPENT.includes(b.code) ? spent(b.code, b.retry_after_seconds) : TEXT[b.code] || b.error || '알 수 없는 오류', b.retry_after_seconds);
   return b;
 }
-// 서버 없이 화면만 올린 곳(GitHub Pages)에서는 예시 데이터로만 돈다
-export async function status(first) {
-  try { return await get('api/status'); } catch (e) { if (first) return { key: false, editable: false, demo: true, quota: {} }; throw e; }
+// 서버 없이 화면만 올린 곳(GitHub Pages)은 이 주소가 없다고(404) 답한다. 그때는 예시 데이터로만 돈다.
+// 서버가 있는데 잠깐 끊긴 것이면 몇 번 더 물어본다. 한 번 놓쳤다고 실제 자료를 두고 예시로 돌지 않게 한다
+export async function status(first, wait = 700) {
+  for (let n = 1; ; n++) {
+    try { return await get('api/status'); } catch (e) { if (!first) throw e; if (e.none || n > 3) return { key: false, editable: false, demo: true, quota: {} }; await sleep(wait * n); }
+  }
 }
-const gr = (path, language, q = {}) => get(`api/gr${path}?${new URLSearchParams({ language, ...q })}`);
+let kept = () => {};
+export const onKept = fn => { kept = fn; }; // 서버가 보관본으로 답하기 시작하면 화면의 연결 표시도 바꾼다
+const gr = async (path, language, q = {}) => { const b = await get(`api/gr${path}?${new URLSearchParams({ language, ...q })}`); if (b.saved) kept(); return b; };
 export async function saveKey(key) {
   let r, b;
   try { r = await fetch('api/key', { method: 'POST', body: JSON.stringify({ key }) }); b = await r.json(); } catch { throw new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다.'); }
@@ -33,7 +39,6 @@ export async function saveKey(key) {
 export const categories = async () => { const r = await gr('/categories', 'ko'), L = r.data.categories || []; L.saved = !!r.saved; return L; };
 export const findBrand = async (name, language) => (await gr('/entities/search', language, { q: name, limit: 5 })).data.entities || [];
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function patient(fn, say) { // 1분 제한은 기다렸다가 다시. 여러 사람이 함께 쓰면 몇 번 걸릴 수 있다
   for (let n = 0; ; n++) {
     try { return await fn(); } catch (e) {

@@ -13,10 +13,11 @@ class Fake(BaseHTTPRequestHandler):
     def do_GET(self):
         HITS.append((self.path, self.headers.get("Authorization")))
         st = MODE["status"] if self.headers.get("Authorization") == f"Bearer {GOOD}" else 401
-        b = json.dumps({"ok": 1, "path": self.path} if st == 200 else {"error": "x", "code": MODE.get("code", "Y")}).encode()
+        b = json.dumps({"ok": 1, "path": self.path} if st == 200 else {"error": "x", "code": MODE.get("code", "Y")}).encode() if "raw" not in MODE else MODE["raw"]
         self.send_response(st); self.send_header("X-Quota-Remaining", "87")
+        for k, v in MODE.get("limits", {}).items(): self.send_header(k, v)
         if st == 429: self.send_header("Retry-After", MODE.get("wait", "17"))
-        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_header("Content-Length", str(len(b) + MODE.get("cut", 0))); self.end_headers(); self.wfile.write(b)
 
 
 def port():
@@ -34,7 +35,7 @@ class T(unittest.TestCase):
     def start(self, **env):
         p = port()
         e = {k: v for k, v in os.environ.items() if k != "GENRANK_API_KEY"}
-        e.update(PORT=str(p), CACHE_DIR=self.tmp.name, NO_KEYCHAIN="1", GENRANK_BASE=f"http://127.0.0.1:{self.fake.server_port}", **env)
+        e.update({"PORT": str(p), "CACHE_DIR": self.tmp.name, "NO_KEYCHAIN": "1", "GENRANK_BASE": f"http://127.0.0.1:{self.fake.server_port}", **env})
         self.procs.append(subprocess.Popen([sys.executable, str(ROOT / "server/server.py")], env=e, stdout=subprocess.DEVNULL))
         for _ in range(100):
             try: urllib.request.urlopen(f"http://127.0.0.1:{p}/api/status"); return p
@@ -91,6 +92,17 @@ class T(unittest.TestCase):
         self.assertEqual(go("cc", "2")[0], 200)
         self.assertEqual(go("dd", "3"), (429, "BUSY"))
         self.assertEqual(json.loads(self.req("/api/status", p=p)[1])["quota"], {})
+
+    def test_budget_follows_key(self):
+        """젠랭크가 알려 준 한도가 크면 하루 몫을 늘리고, 작으면 적어 둔 값을 그대로 쓴다"""
+        self.addCleanup(MODE.pop, "limits")
+        for day, month, want in (("1000", "10000", 333), ("100", "1000", 60), ("x", "10000", 60)):
+            MODE["limits"] = {"X-Quota-Limit": day, "X-Quota-Month-Limit": month}
+            p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, DAILY_LIMIT="60", VISITOR_LIMIT="9999"); HITS.clear()
+            self.assertIs(json.loads(self.req("/api/status", p=p)[1])["saved"], False)
+            got = [self.req(f"/api/gr/categories/k{day}-{i}/matrix?language=ko", p=p)[0] for i in range(want + 1)]
+            self.assertEqual((got.count(200), got[-1], len(HITS)), (want, 429, want), day)
+            self.assertIs(json.loads(self.req("/api/status", p=p)[1])["saved"], True)
 
     def test_visitor_address(self):
         for hops, want in (("1", "2.2.2.2"), ("2", "1.1.1.1"), ("5", "1.1.1.1")):
@@ -168,7 +180,60 @@ class T(unittest.TestCase):
         self.assertEqual(get("/categories/products-home-decor/matrix?language=ja&limit=50")[1]["data"]["window"]["to_week"], kept["ja:products-home-decor"]["week"])
         for a in ("/categories/products-pets-toys/matrix?language=en", "/categories/software-education/matrix?language=ko", "/questions/a-b/results?language=ko"):
             s, b = get(a); self.assertEqual((s, b["code"]), (429, "QUOTA_EXCEEDED"), a); self.assertTrue(0 < b["retry_after_seconds"] <= 3600)
+        self.assertIs(json.loads(self.req("/api/status", p=p)[1])["saved"], True)  # 화면이 "연결됨"이라고 하지 않는다
         self.assertEqual(len(HITS), 1)  # 한 번 거절당하면 끝날 때까지 다시 묻지 않는다
+
+    def test_upstream_error_shows_saved_until_it_answers(self):
+        saved = lambda p: json.loads(self.req("/api/status", p=p)[1])["saved"]  # noqa: E731
+        p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD); a = "/api/gr/categories/products-home-decor/matrix?language=ko"
+        MODE["status"] = 500; self.assertTrue(json.loads(self.req(a, p=p)[1])["saved"]); self.assertIs(saved(p), True)
+        MODE["status"] = 200; self.assertNotIn("saved", json.loads(self.req(a, p=p)[1])); self.assertIs(saved(p), False)
+
+    def test_broken_answers_fall_back(self):  # 답이 중간에 끊기거나, 자료가 아닌 것이 오거나, 한도가 숫자가 아니어도 방문자에게 오류를 보내지 않는다
+        for x in ("raw", "cut", "limits"): self.addCleanup(MODE.pop, x, None)
+        p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, VISITOR_LIMIT="90")
+        for i, m in enumerate(({"cut": 500}, {"raw": b"[1, 2]"}, {"raw": b"null"}, {"raw": b"<html>"})):
+            for x in ("raw", "cut"): MODE.pop(x, None)
+            MODE.update(m); q = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, CACHE_DIR=tempfile.mkdtemp(dir=self.tmp.name))
+            s, b = self.req("/api/gr/categories/products-home-lighting/matrix?language=ko&limit=50", p=q); self.assertEqual((s, json.loads(b).get("saved")), (200, True), m)
+            s, b = self.req("/api/gr/categories/a-b/matrix?language=ko&limit=50", p=q); self.assertEqual((s, json.loads(b)["code"]), (502, "OFFLINE"), m)
+        for x in ("raw", "cut"): MODE.pop(x, None)
+        MODE["limits"] = {"X-Quota-Limit": "none", "X-Quota-Month-Limit": "unlimited"}
+        self.assertEqual(self.req("/api/gr/categories/a-b/matrix?language=ko&limit=50", p=p)[0], 200)
+        self.assertEqual(self.req("/market/home-lighting", p=p)[0], 200); self.assertEqual(self.req("/api/status", p=p)[0], 200)
+
+    def test_refused_key_shows_saved_real_data(self):  # 운영하는 서버의 키가 막히면 방문자는 고칠 수 없다. 보관본으로 잇고 키 이야기를 하지 않는다
+        c = "/api/gr/categories/products-home-lighting/matrix?language=ko&limit=50"; other = "/api/gr/categories/a-b/matrix?language=ko&limit=50"
+        for code in (401, 403):
+            p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, CACHE_DIR=tempfile.mkdtemp(dir=self.tmp.name)); MODE["status"] = code
+            s, b = self.req(c, p=p); self.assertEqual((s, json.loads(b).get("saved")), (200, True)); self.assertTrue(json.loads(self.req("/api/status", p=p)[1])["saved"])
+            s, b = self.req(other, p=p); self.assertEqual((s, json.loads(b)["code"]), (503, "UNAVAILABLE")); MODE["status"] = 200
+        self.req("/api/key", {"key": GOOD}); MODE["status"] = 401  # 내 컴퓨터에서는 키를 다시 넣을 수 있게 그대로 알린다
+        self.assertEqual(self.req(other)[0], 401)
+
+    def test_old_answer_used_for_any_server_error(self):
+        c = "/api/gr/categories/a-b/matrix?language=ko&limit=50"; self.req("/api/key", {"key": GOOD}); self.assertEqual(self.req(c)[0], 200)
+        for f in Path(self.tmp.name).glob("*.json"): d = json.loads(f.read_text()); d["at"] = 1; f.write_text(json.dumps(d))
+        for code in (500, 502, 503, 504): MODE["status"] = code; s, b = self.req(c); self.assertEqual((s, json.loads(b).get("stale")), (200, True), code)
+
+    def test_hidden_body_is_not_a_second_request(self):  # 본문에 숨긴 글이 다음 사람의 요청처럼 처리되면 안 된다
+        inner = b"GET /robots.txt HTTP/1.1\r\nHost: x\r\n\r\n"; n = str(len(inner)).encode()
+        for head in (b"GET / HTTP/1.1\r\nHost: x\r\nContent-Length: " + n, b"HEAD / HTTP/1.1\r\nHost: x\r\nContent-Length: " + n, b"GET /index.html HTTP/1.1\r\nHost: x\r\nContent-Length: " + n,
+                     b"GET / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked", b"POST /api/key HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked"):
+            with socket.create_connection(("127.0.0.1", self.p), timeout=5) as s:
+                s.sendall(head + b"\r\n\r\n" + inner); out = b""
+                try:
+                    while x := s.recv(65536): out += x
+                except ConnectionError: pass
+            self.assertEqual(out.count(b"HTTP/1.1 "), 1, head); self.assertIn(b"Connection: close", out)
+        for line, want in ((b"GET http://[ HTTP/1.1\r\nHost: x", b" 400 "), (b"POST /api/key HTTP/1.1\r\nHost: x\r\nContent-Length: " + b"9" * 5000, b" 413 ")):
+            with socket.create_connection(("127.0.0.1", self.p), timeout=5) as s: s.sendall(line + b"\r\n\r\n"); self.assertIn(want, s.recv(200).split(b"\r\n")[0])
+
+    def test_runs_on_the_mac_python(self):  # README는 "Python 3만 있으면 됩니다"라고 한다. 맥에 들어 있는 3.9에서도 읽혀야 한다
+        old = "/usr/bin/python3"
+        if not os.path.exists(old): self.skipTest("다른 파이썬이 없음")
+        for f in [*(ROOT / "server").glob("*.py"), *(ROOT / "tools").glob("*.py")]:
+            r = subprocess.run([old, "-c", "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf8').read())", str(f)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, f"{f.name} {r.stderr[-200:]}")
 
     def test_visitor_limit_shows_saved_real_data(self):
         p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, DAILY_LIMIT="0")
