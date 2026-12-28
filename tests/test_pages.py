@@ -72,6 +72,46 @@ class T(unittest.TestCase):
         bad = [a for a in seen if self.get(a, "HEAD")[0] != 200]
         self.assertEqual(bad, [])
 
+    def test_search_result_look(self):
+        """검색 결과에 보이는 것: 잘리지 않는 설명, 받을 수 있는 아이콘, 사이트 이름"""
+        linked = {unescape(a).split("?")[0] for u, (_, _, h) in self.html.items() for a in re.findall(r'<a [^>]*href="(/[^"#]*)', h) if unescape(a) != u}
+        for u, (_, _, h) in self.html.items():
+            with self.subTest(u):
+                d, t = unescape(one(r'name="description" content="([^"]+)"', h)), unescape(one("<title>([^<]+)", h))
+                self.assertTrue(40 <= len(d) <= 105, (len(d), d)); self.assertLessEqual(len(t), 58, t)
+                self.assertIn("favicon.ico", h); self.assertIn("icon-192.png", h); self.assertIn(u, linked)  # 어디에서도 잇지 않는 페이지가 없다
+                g = json.loads(one(r'(?s)ld\+json">(.*?)</script>', h))["@graph"]
+                self.assertEqual("WebSite" in [x["@type"] for x in g], u == "/")
+                if u.count("/") >= 2: self.assertRegex(next(x for x in g if x["@type"] == "WebPage")["dateModified"], r"^20\d\d-\d\d-\d\d$")
+        w = ROOT / "web"; self.assertEqual(w.joinpath("favicon.ico").read_bytes()[:4], b"\0\0\1\0"); self.assertEqual(w.joinpath("icon-192.png").read_bytes()[1:4], b"PNG")
+        self.assertEqual([pages.names(["가" * 50]), pages.names(["가", "나", "다", "라"]), pages.names(["가" * 20, "나" * 20])], ["가" * 35 + "…", "가, 나, 다", "가" * 20])
+
+    def test_scripts_are_announced(self):
+        for u, root in (("/", "main.js"), ("/market", "detective.js")):
+            got = {x.lstrip("/") for x in re.findall(r'modulepreload" href="([^"]+)"', self.html[u][2])}
+            self.assertEqual(got, {"js/" + x for x in pages.scripts(root)}); self.assertGreater(len(got), 4)
+
+    def test_owner_mark_only_when_given(self):
+        self.assertNotIn("site-verification", self.html["/"][2]); old = pages.OWNER
+        try:
+            pages.OWNER = [("google-site-verification", 'a"b'), ("naver-site-verification", "")]
+            self.assertIn('<meta name="google-site-verification" content="a&quot;b">', pages.head("/", "가", "나")); self.assertNotIn("naver-site", pages.head("/", "가", "나")); self.assertNotIn("google-site", pages.head("/market", "가", "나"))
+        finally: pages.OWNER = old
+
+    def test_broken_page_falls_back(self):
+        """그리다 실패하면 마지막으로 잘 나온 페이지를, 그것도 없으면 500을 보내고 서버는 계속 돈다"""
+        import contextlib, io
+        good, route = self.get("/types")[2], server.PAGES.route
+        try:
+            server.KEPT["/types"] = (0, server.KEPT["/types"][1]); server.PAGES.route = lambda p: 1 / 0
+            with contextlib.redirect_stderr(io.StringIO()) as log:
+                self.assertEqual(self.get("/types")[::2], (200, good)); server.KEPT.pop("/test", None)
+                st, h, t = self.get("/test"); self.assertEqual(st, 500); self.assertNotIn("Error", t)
+            self.assertEqual(log.getvalue().count("ZeroDivisionError"), 2)
+        finally: server.PAGES.route = route
+        self.assertEqual(self.get("/test")[0], 200)
+        n = len(server.KEPT); [self.get(f"/brands/x{i}") for i in range(20)]; self.assertEqual(len(server.KEPT), n)  # 없는 주소로 메모리를 채울 수 없다
+
     def test_robots_and_sitemap(self):
         st, h, t = self.get("/robots.txt")
         self.assertEqual((st, h["Content-Type"]), (200, "text/plain; charset=utf-8"))
@@ -217,7 +257,7 @@ class T(unittest.TestCase):
         self.assertFalse(market.kin("헤이", "양키캔들"))
 
     def test_every_find_has_ground_and_a_way_into_the_game(self):
-        for u in ("/", "/market", *[x for x in self.urls if x.startswith("/market/") and x.count("/") == 2]):
+        for u in ("/market", *[x for x in self.urls if x.startswith("/market/") and x.count("/") == 2]):
             cards = re.findall(r'(?s)<article class="find">.*?</article>', self.html[u][2]); self.assertGreater(len(cards) + self.html[u][2].count('class="desk"'), 1, u)
             for h in cards:
                 self.assertIn(pages.GENRANK + "/", h); self.assertRegex(text(h), r"20\d\d년 \d+월 \d+일 주까지 4주 측정"); self.assertIn("계산", text(h)); self.assertRegex(h, r'href="/simulation\?cat=products-')
@@ -274,6 +314,33 @@ class T(unittest.TestCase):
                 st, body = server.fetch("/runs", {"language": "ko"}); self.assertEqual((st, body["data"]), (200, {"ok": 1}))
             finally:
                 server.call, server.KEYS.key, server.CACHE, server.BUDGET = call, key, cache, budget
+
+    def test_empty_seats_are_counted_not_claimed(self):
+        cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]; x = market.empty(cats)
+        every = [q for _, c in cats for q in c["questions"] if q["brands"] and q["brands"][0][3] >= market.ENOUGH]
+        self.assertEqual(len(x["free"]) + len(x["held"]), len(every)); self.assertTrue(all(r["a"] * 2 < r["n"] and r["need"] == r["a"] + 1 for r in x["free"])); self.assertTrue(all(r["a"] * 2 >= r["n"] for r in x["held"]))
+        self.assertEqual([r["q"]["volume"] for r in x["free"]], sorted((r["q"]["volume"] for r in x["free"]), reverse=True))
+        self.assertAlmostEqual(market.tie([1, 2, 3, 4], [2, 4, 6, 8]), 1); self.assertAlmostEqual(market.tie([1, 2, 3, 4], [9, 7, 5, 1]), -1); self.assertIsNone(market.tie([1, 2], [3, 3])); self.assertEqual(market.order([5, 1, 5]), [2.5, 1, 2.5])
+        for u in ("/", "/empty-seats"):
+            t = self.html[u][2]; self.assertIn(f"순위 상관 {x['tie']:.2f}", t); self.assertIn("넓혀 말할 수는 없습니다", t)
+            for r in x["free"][:6]:
+                self.assertIn(f'답변 {r["n"]}번 중 1위 이름이 나온 것은 {r["a"]}번', t); self.assertIn(f'<b>{r["need"]}번</b> 불리면 1위', t)
+        s = market.Store(); s.now = copy.deepcopy(s.base)  # 많이 찾는 질문마다 1위가 굳은 주라면 말도 뒤집혀야 한다
+        for c in s.now.values():
+            for q in c["questions"]:
+                q["brands"][0][2] = max(1, min(q["brands"][0][3], round(q["volume"] / 226 * q["brands"][0][3])))
+        t = pages.Pages(s).free(6); self.assertIn("함께 가는 편", t); self.assertNotIn("이미 늦은 건 아니었습니다", t)
+
+    def test_order_sheet_reads_what_was_measured(self):
+        for u in ("/", "/simulation"):
+            d = json.loads(re.search(r'<script type="application/json" id="seats">(.*?)</script>', self.html[u][2], re.S)[1]); self.assertEqual(len(d), 8)
+            for x in d:
+                c = market.load()[x["key"]]; self.assertAlmostEqual(x["hard"], market.difficulty(c), 3); self.assertEqual(x["field"], [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]]); self.assertEqual([(q["slug"], q["volume"], q["week"]) for q in x["asks"]], [(q["slug"], q["volume"], q["week"]) for q in c["questions"]])
+        asks = {q["slug"] for x in d for q in x["asks"]}; self.assertLessEqual(set(re.findall(r'data-act="askpick" data-id="([^"]+)"', self.html["/"][2])), asks)
+
+    def test_calendar_file_is_next_sunday(self):
+        at = datetime.datetime(2026, 12, 28, 21, 0, tzinfo=market.KST); t = pages.Pages().ics(at); self.assertIn("DTSTART:20270103T010000Z", t); self.assertIn("DTSTAMP:20261228T120000Z", t)
+        self.assertTrue(all(len(x.encode()) <= 200 for x in t.split("\r\n"))); self.assertIn("DTSTART:20270110", pages.Pages().ics(at.replace(year=2027, month=1, day=3))); self.assertEqual(pages.Pages().route("/sunday.ics")[1], "text/calendar; charset=utf-8")
 
     def test_no_key_and_small_part_of_index(self):
         t = (ROOT / "shared/market.json").read_text("utf8"); self.assertNotIn("grk_", t); self.assertNotIn("response_text", t)

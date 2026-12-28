@@ -6,14 +6,19 @@
 
 화면 글이나 첫 화면을 고쳤으면 커밋하기 전에 한 번 돌린다. 서버를 켤 때는 필요 없다.
 """
-import json, subprocess, sys
+import json, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc"
 
-out = subprocess.run([JSC, "-m", "tools/prerender.js"], cwd=ROOT, capture_output=True, encoding="utf8")  # jsc는 한글이 든 전체 경로를 못 연다
+import market  # noqa: E402
+
+with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf8", delete=False) as f:  # 첫 화면의 계산서가 쓸 젠랭크 자료
+    json.dump(market.seats([(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]), f)
+out = subprocess.run([JSC, "-m", "tools/prerender.js", "--", f.name], cwd=ROOT, capture_output=True, encoding="utf8")  # jsc는 한글이 든 전체 경로를 못 연다
+Path(f.name).unlink()
 if out.returncode or not out.stdout.startswith("{"):
     sys.exit(f"화면을 그리지 못했습니다\n{out.stdout[:500]}{out.stderr[:500]}")
 data = ROOT / "shared/screens.json"

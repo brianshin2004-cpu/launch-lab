@@ -4,7 +4,7 @@
 이 맥:      python3 server/server.py            -> http://localhost:4747 (설정 화면에서 키 입력 가능)
 공개 서버:  GENRANK_API_KEY=... PUBLIC=1 PORT=8080 python3 server/server.py  (키 입력 주소가 꺼짐)
 """
-import hashlib, json, mimetypes, os, re, subprocess, sys, threading, time
+import hashlib, json, mimetypes, os, re, signal, subprocess, sys, threading, time, traceback, weakref
 import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -81,18 +81,22 @@ class Budget:
 KEYS = KeyStore()
 BUDGET = Budget(int(os.environ.get("DAILY_LIMIT", "90")), int(os.environ.get("VISITOR_LIMIT", "30"))) if PUBLIC else None
 QUOTA = {}
-LOCKS, LOCKS_GUARD = {}, threading.Lock()
+LOCKS, LOCKS_GUARD = weakref.WeakValueDictionary(), threading.Lock()  # 다 쓴 자물쇠는 저절로 사라져 메모리가 늘지 않는다
+REST = {"until": 0.0}  # 젠랭크에 연결되지 않으면 이때까지는 다시 묻지 않는다. 방문자마다 25초씩 기다리지 않게 한다
 
 
 def lock_for(name):
     with LOCKS_GUARD:
-        return LOCKS.setdefault(name, threading.Lock())
+        lock = LOCKS.get(name)
+        if lock is None:
+            lock = LOCKS[name] = threading.Lock()
+        return lock
 
 
 def allowed(path, query):
     if query.get("language") not in LANGS:
         return False
-    return any(rx.match(path) and set(query) - {"language"} <= names for rx, names in ROUTES)
+    return all(len(v) <= 200 for v in query.values()) and any(rx.match(path) and set(query) - {"language"} <= names for rx, names in ROUTES)
 
 
 def call(path, query, key=None):
@@ -140,9 +144,13 @@ def fetch(path, query, who="", ttl=TTL):
             old = None
         if not KEYS.key:
             return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (401, {"error": "키가 없습니다", "code": "NO_KEY"})
+        if time.time() < REST["until"]:
+            return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (502, {"error": "젠랭크에 연결하지 못했습니다", "code": "OFFLINE"})
         if BUDGET and not BUDGET.take(who):
             return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (429, {"error": "오늘의 조사 횟수를 다 썼습니다", "code": "BUSY"})
         status, body = call(path, query)
+        if status == 0:
+            REST["until"] = time.time() + 20
         if status == 200:
             try:
                 CACHE.mkdir(parents=True, exist_ok=True)
@@ -184,20 +192,88 @@ def spare():
 PAGES = pages.Pages(market.Store(for_pages, spare))
 
 
+KEPT, KEEP = {}, 60  # 그려 둔 페이지를 1분 동안 다시 쓴다. 새로 그리다 실패하면 마지막으로 잘 나온 것을 보낸다
+FILES = {}  # 화면 파일: 고친 시각, 내용, 지문
+WORK, WORK_LOCK = {"now": 0}, threading.Lock()
+
+
+def mark(body):
+    """내용의 지문. 다시 온 브라우저가 같은 지문을 보내면 내용 없이 "그대로"라고만 답한다"""
+    return 'W/"' + hashlib.sha256(body).hexdigest()[:20] + '"'
+
+
+def page(path):
+    """(상태, 종류, 본문이나 옮길 주소, 지문). 이 서버가 그리는 주소가 아니면 None"""
+    old = KEPT.get(path)
+    if old and time.time() - old[0] < KEEP:
+        return old[1]
+    try:
+        found = PAGES.route(path)
+    except Exception:
+        if not old:
+            raise
+        traceback.print_exc()
+        KEPT[path] = (time.time(), old[1])
+        return old[1]
+    if not found:
+        return None
+    status, kind, body = found
+    if status in (301, 302):
+        return status, kind, body, ""
+    body = body.encode()
+    out = status, kind, body, mark(body)
+    if status == 200:  # 없는 주소는 담지 않는다. 아무 주소나 불러 메모리를 채울 수 없다
+        KEPT[path] = (time.time(), out)
+    return out
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "LaunchLab"
     protocol_version = "HTTP/1.1"
+    timeout = 125  # 말없이 붙어만 있는 연결을 끊는다. 앞에 선 프록시가 먼저 끊도록 넉넉히 둔다
+    begun = False
 
     def log_message(self, *a):
         pass
 
-    def send(self, status, body, ctype="application/json; charset=utf-8", cache="no-store"):
+    def guard(self, work):
+        """무엇이 잘못되어도 답을 하나 보내고, 끄는 중에는 하던 답을 마치게 센다"""
+        self.begun = False
+        with WORK_LOCK:
+            WORK["now"] += 1
+        try:
+            work()
+        except (ConnectionError, TimeoutError):  # 방문자가 먼저 떠났다
+            self.close_connection = True
+        except Exception:
+            traceback.print_exc()
+            self.close_connection = True
+            if not self.begun:
+                self.send(500, {"error": "서버에서 문제가 생겼습니다. 잠시 뒤 다시 해 주세요.", "code": "SERVER"}) if self.path.startswith("/api/") else self.send(500, "<!DOCTYPE html><html lang=ko><meta charset=utf-8><title>잠시 뒤 다시 열어 주세요</title><p>서버에서 문제가 생겼습니다. 잠시 뒤 다시 열어 주세요.</p><p><a href=\"/\">처음으로</a></p></html>".encode(), "text/html; charset=utf-8")
+        finally:
+            with WORK_LOCK:
+                WORK["now"] -= 1
+
+    def send(self, status, body, ctype="application/json; charset=utf-8", cache="no-store", tag=""):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
+        same = tag and status == 200 and tag[2:] in (self.headers.get("If-None-Match") or "")
+        self.begun = True
+        self.send_response(304 if same else status)
+        if tag:
+            self.send_header("ETag", tag)
+        if same:
+            body = b""
+        else:
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
+        if self.close_connection:  # 끊는다고 미리 알려야 앞에 선 프록시가 이 연결을 다시 쓰지 않는다
+            self.send_header("Connection", "close")
+        if ctype.startswith("application/json"):  # 게임이 읽는 자료 주소는 검색 결과에 나올 페이지가 아니다
+            self.send_header("X-Robots-Tag", "noindex")
+        if PUBLIC:
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'")
@@ -220,6 +296,12 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        self.guard(self.answer)
+
+    def do_POST(self):
+        self.guard(self.receive)
+
+    def answer(self):
         u = urllib.parse.urlsplit(self.path)
         if u.path == "/api/status":
             return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
@@ -232,15 +314,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, {"error": "허용하지 않는 주소", "code": "NOT_ALLOWED"})
             return self.send(*fetch(path, q, self.visitor()))
         path = urllib.parse.unquote(u.path)
-        found = PAGES.route(path)
+        found = page(path)
         if not found:
             return self.file(path)
-        status, kind, body = found
+        status, kind, body, tag = found
         if status in (301, 302):
             return self.move(status, body)
-        self.send(status, body.encode(), kind, "no-cache")
+        self.send(status, body, kind, "no-cache", tag)
 
     def move(self, status, to):
+        self.begun = True
         self.send_response(status)
         self.send_header("Location", to)
         self.send_header("Content-Length", "0")
@@ -249,16 +332,25 @@ class Handler(BaseHTTPRequestHandler):
     def file(self, path):
         try:
             f = (WEB / path.lstrip("/")).resolve()
-            if f.is_dir():
-                f = f / "index.html"
+            if WEB.resolve() not in f.parents or not f.is_file():
+                return self.none(path)
+            at = f.stat().st_mtime_ns
         except (OSError, ValueError):  # 널 문자나 너무 긴 이름
-            return self.send(404, b"Not found", "text/plain")
-        if WEB.resolve() not in f.parents or not f.is_file():
-            return self.send(404, b"Not found", "text/plain")
+            return self.none(path)
+        kept = FILES.get(f)
+        if not kept or kept[0] != at:
+            body = f.read_bytes()
+            kept = FILES[f] = at, body, mark(body)
         kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-        self.send(200, f.read_bytes(), kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=86400" if kind.startswith("image/") else "no-cache")
+        self.send(200, kept[1], kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=604800" if kind.startswith("image/") else "no-cache", kept[2])
 
-    def do_POST(self):
+    def none(self, path):
+        """없는 주소. 사람이 칠 만한 주소면 갈 곳을 적은 화면을 보낸다"""
+        if path.startswith("/api/") or "." in path.rsplit("/", 1)[-1]:
+            return self.send(404, b"Not found", "text/plain")
+        self.send(404, PAGES.lost().encode(), "text/html; charset=utf-8")
+
+    def receive(self):
         n = self.headers.get("Content-Length") or "0"
         size = int(n) if n.isascii() and n.isdigit() else -1
         if size < 0:
@@ -289,16 +381,26 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    request_queue_size = 128  # 기본값 5로는 여러 사람이 한꺼번에 열 때 CSS나 그림 요청이 거절된다
+    request_queue_size = 512  # 기본값 5로는 여러 사람이 한꺼번에 열 때 CSS나 그림 요청이 거절된다
+
+    def handle_error(self, request, address):
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):  # 방문자가 창을 닫은 것은 오류가 아니다
+            super().handle_error(request, address)
 
 
 def main():
     server = Server(("0.0.0.0" if PUBLIC else "127.0.0.1", PORT), Handler)
+    # 새 버전을 올리면 Render가 이 신호를 보내고 30초를 준다. 새 손님은 받지 않고 하던 답은 마친다
+    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())
     print(f"Launch Lab: http://localhost:{PORT}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    server.server_close()
+    end = time.time() + 26
+    while WORK["now"] and time.time() < end:
+        time.sleep(0.05)
 
 
 if __name__ == "__main__":

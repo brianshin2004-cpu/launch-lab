@@ -13,6 +13,7 @@ import { scene, news, rankCard, badges, versus, finale, shareCards } from './fun
 import { newsOf } from './game.js';
 export { monthBox, before } from './month.js';
 const newsCount = g => newsOf(g).length > 0;
+export { solve, slip, book, orderSum } from './sheet.js';
 export { home, quiz, me, shopnew, preview, shareBox, friendBox } from './fun.js';
 import { josa, recent } from './fmt.js';
 import { ownCash, funds, entryCost } from './state.js';
@@ -22,9 +23,10 @@ export { worst, chanceCard } from './ceo.js';
 export { whyBox, eventBox, outcome, swingCard } from './story.js';
 
 const S1 = '#257de0', S2 = '#f47230';
+const short = (t, s) => { if (s) return h`<span class="lg">${t}</span><span class="sm">${s}</span>`; const i = t.lastIndexOf(' '); return i < 0 ? t : h`<span class="lg">${t.slice(0, i + 1)}</span>${t.slice(i + 1)}`; }; // 휴대폰에서는 뒤 낱말만 보여 메뉴가 한 줄에 든다
 export function top(st) {
-  const g = st.game, ways = ['home', 'me'].includes(st.screen), tabs = [...(st.me ? [['me', '내 유형', true]] : []), ['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]].filter(([id, , on]) => on || !['home', 'quiz', 'me', 'shopnew'].includes(st.screen));
-  return h`<div class="bar"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${t}</button>`)}${ways ? h`<a href="${page('market')}">시장 탐정</a><button data-act="friend">친구와 대결</button>` : ''}</nav><button class="mute" data-act="mute" aria-pressed="${!!st.mute}" aria-label="효과음 끄기" title="${st.mute ? '효과음 꺼짐' : '효과음 켜짐'}"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2v3H1zM3 3h2v5H3zM5 1h2v9H5z" fill="currentColor"/>${st.mute ? h`<path d="M9 4h1v1H9zM12 4h1v1h-1zM10 5h2v1h-2zM9 6h1v1H9zM12 6h1v1h-1z" fill="#ff9d80"/>` : h`<path d="M8 4h1v3H8zM10 2h1v7h-1zM12 1h1v9h-1z" fill="currentColor"/>`}</svg></button><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? '젠랭크 연결됨' : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
+  const g = st.game, ways = ['home', 'me'].includes(st.screen), tabs = [...(st.me ? [['me', '내 유형', true]] : []), ['setup', '창업 설정', !!st.cfg], ['research', '시장 조사', !!st.signals], ['play', '운영', !!g], ['compare', '전략 비교', !!st.signals], ['result', '결과', !!g?.ledger.length]].filter(([id, , on]) => ways ? on && ['me', 'play'].includes(id) : on || !['quiz', 'shopnew'].includes(st.screen)); // 첫 화면에서는 하던 가게와 내 유형만
+  return h`<div class="bar"><button class="logo" data-go="home">Launch Lab</button><nav aria-label="단계">${tabs.map(([id, t, on]) => h`<button data-go="${id}" ${on ? '' : 'disabled'} ${st.screen === id ? h`aria-current="page"` : ''}>${short(t)}</button>`)}${ways ? h`<a href="${page('empty-seats')}">${short('주인 없는 질문', '빈자리')}</a><a href="${page('market')}">${short('시장 탐정')}</a><button data-act="friend">${short('친구와 대결')}</button>` : ''}</nav><button class="mute" data-act="mute" aria-pressed="${!!st.mute}" aria-label="효과음 끄기" title="${st.mute ? '효과음 꺼짐' : '효과음 켜짐'}"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2v3H1zM3 3h2v5H3zM5 1h2v9H5z" fill="currentColor"/>${st.mute ? h`<path d="M9 4h1v1H9zM12 4h1v1h-1zM10 5h2v1h-2zM9 6h1v1H9zM12 6h1v1h-1z" fill="#ff9d80"/>` : h`<path d="M8 4h1v3H8zM10 2h1v7h-1zM12 1h1v9h-1z" fill="currentColor"/>`}</svg></button><button class="key ${st.key ? 'on' : ''}" data-act="settings"><i></i>${st.key ? h`젠랭크<span class="lg"> 연결됨</span>` : st.editable ? '키 연결' : '예시 데이터'}</button></div>`;
 }
 export function foot(st) {
   const week = st.signals && Object.values(st.signals).find(s => s.source === 'genrank')?.week;
@@ -33,6 +35,8 @@ export function foot(st) {
 
 export const loading = (msg, v) => h`<div class="load"><h2>시장을 조사하고 있습니다</h2><progress max="1" value="${v || 0}"></progress><p class="sub" aria-live="polite">${msg}</p></div>`;
 export const failed = (msg, code, editable) => h`<div class="load"><h2>실제 데이터를 받지 못했습니다</h2><p>${msg}</p><div class="row" style="justify-content:center"><button class="btn go" data-act="research">다시 시도</button>${['NO_KEY', 'UNAUTHORIZED'].includes(code) && editable ? h`<button class="btn" data-act="settings">키 연결</button>` : ''}<button class="btn" data-act="usesample">예시 데이터로 계속</button></div></div>`;
+
+export const letterBox = (t, body) => h`<h2>${t}</h2><p class="sub" style="margin:6px 0 10px">이 브라우저에서는 바로 복사하지 못했습니다. 아래 글을 길게 눌러 복사하세요.</p><textarea readonly rows="8" aria-label="${t}">${body}</textarea><div class="row" style="margin-top:12px"><button class="btn go" data-act="close">닫기</button></div>`;
 
 export const VIEWS = { todo: '할 일', news: '소식', market: '시장', books: '장부' };
 export const wide = () => innerWidth > 980;

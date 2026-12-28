@@ -204,6 +204,46 @@ def difficulty(cat):
     return min(0.95, max(0.1, 0.1 + 0.6 * cat["top5_rate"] + 0.3 * cat["top5_share"]))
 
 
+def seats(cats):
+    """첫 주문 계산서(web/js/order.js)가 쓰는 값. 모두 받은 그대로이고 난이도만 우리 계산이다"""
+    return [{
+        "key": k, "name": c["name"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
+        "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
+        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]]} for q in c["questions"] if q["brands"]],
+    } for k, c in cats if any(q["brands"] for q in c["questions"])]
+
+
+def order(v):
+    """작은 것부터 매긴 순위. 같은 값은 가운데 순위를 나눠 갖는다"""
+    return [sum(x < y for x in v) + (sum(x == y for x in v) + 1) / 2 for y in v]
+
+
+def tie(a, b):
+    """두 값이 함께 오르내리는 정도(스피어만 순위 상관, -1부터 1). 셀 수 없으면 None"""
+    a, b = order(a), order(b)
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    var = sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / var ** 0.5 if var else None
+
+
+def empty(cats):
+    """주인 없는 질문: 많이 찾는데 어떤 이름도 답변의 절반에 못 나온 질문. 젠랭크의 검색량과 질문별 추천 횟수를 엮어야 보인다.
+
+    free  그런 질문을 찾는 사람이 많은 순서로. need 는 지금 1위를 넘으려면 불려야 할 횟수
+    held  답변의 절반 이상에 같은 이름이 나온 질문
+    tie   많이 찾는 것과 1위가 굳은 것이 함께 가는지 (검색량이 있는 질문만)
+    """
+    rows = []
+    for k, c in cats:
+        for q in c["questions"]:
+            if q["brands"] and q["brands"][0][3] >= ENOUGH:
+                slug, name, a, n = q["brands"][0]
+                rows.append({"key": k, "cat": c["name"], "q": q, "slug": slug, "name": name, "a": a, "n": n, "need": a + 1, "share": a / n})
+    rows.sort(key=lambda r: (-r["q"]["volume"], r["share"]))
+    seen = [r for r in rows if r["q"]["volume"]]
+    return {"free": [r for r in rows if r["share"] < .5], "held": [r for r in rows if r["share"] >= .5], "seen": seen, "tie": tie([r["q"]["volume"] for r in seen], [r["share"] for r in seen]) if len(seen) >= 10 else None}
+
+
 class Store:
     """저장본으로 바로 답하고, 새 주 측정이 나왔을 만하면 뒤에서 다시 읽는다. 방문자를 기다리게 하지 않는다."""
 

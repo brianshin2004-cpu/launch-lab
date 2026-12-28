@@ -68,4 +68,9 @@ for (const p of PRESETS) { const g4 = { ...G }; for (const k in MARKETS) g4[k] |
   let s = E.newGame(p.cfg, g4, 6); const pl = E.defaultPlan(p.cfg), keep = JSON.stringify(s); A.openCheck(s, pl, 'US'); A.projectChoices(s, pl); A.timeAdvice(s, pl); ok('추천 계산이 진행 상황을 바꾸지 않음', JSON.stringify(s) === keep); pl.open = ['US']; s = E.step(s, pl); s.pending = null; pl.open = []; for (const id of ['KR', 'US']) for (const f of A.improve(s, pl, id)) for (const x of f.tips) if (x.act) ok('고치기 적용 가능', !finite(E.step(s, { ...pl, ...x.act }))); }
 ok('원 가격 읽기', JSON.stringify(pricesIn('3만 5천원, 12,900원, 2~3만원, 1만 2,000원', 'ko').sort((a, b) => a - b)) === '[12000,12900,20000,30000,35000]', pricesIn('3만 5천원, 12,900원, 2~3만원, 1만 2,000원', 'ko'));
 ok('가격이 적으면 말하지 않음', priceSummary([1, 2]) === null && priceSummary([1000, 2000, 3000, 4000, 5000]).mid === 3000);
+for (const k of ['demand', 'priceLevel', 'cpc', 'tax', 'ship']) for (const v of [0, 99999999]) { // 가정값 표에 적을 수 있는 끝값
+  const P = JSON.parse(JSON.stringify(MARKETS)); if (!(k in P.KR)) continue; for (const id in P) P[id][k] = v; const c = PRESETS[0].cfg, G = Object.fromEntries(Object.keys(MARKETS).map(id => [id, sampleSignals('ko')])); let g = E.newGame(c, G, 5, P), miss = null;
+  for (let i = 0; i < 6 && !g.over; i++) { g = g.pending ? E.applyEvent(g, E.eventOf(g).def) : E.step(g, E.defaultPlan(c)); miss ||= finite(g.markets) || (Number.isFinite(g.cash) && Number.isFinite(g.markets[c.home].ai) ? null : 'cash/ai'); } // 복사하면 NaN 이 null 이 되므로 달마다 본다
+  ok(`가정값 ${k} ${v}`, !miss, miss);
+}
 print(bad ? `실패 ${bad}/${n}` : `통과 ${n}개`); if (bad) quit(1);

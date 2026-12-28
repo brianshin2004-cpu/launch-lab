@@ -168,7 +168,7 @@ function advance(s, plan) {
   const want = {}, happy = joyMul(s), img = image(s);
   for (const id of ids) {
     const m = s.markets[id], P = s.params[id], G = s.signals[id], home = id === cfg.home;
-    const share = 0.5 / ids.length + 0.5 * P.demand / demandAll;
+    const share = 0.5 / ids.length + 0.5 * (demandAll ? P.demand / demandAll : 1 / ids.length); // 수요를 모두 0으로 적어도 셀 수 있게
     const ch = h.content * share, sh = h.sales * share;
     m.fx = clamp(m.fx * (1 + (home ? 0 : gauss(s) * P.fxVol)) * (home ? 1 : 1 - (m.fx - 1) * 0.08), 0.7, 1.4);
     if (!home) m.loc = clamp(m.loc + (plan.outsource.local ? 0.1 : 0) + ch * 0.0016, 0, 1);

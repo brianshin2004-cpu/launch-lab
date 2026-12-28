@@ -119,9 +119,55 @@ class T(unittest.TestCase):
             self.assertIn(want, raw(head + "Host: localhost\r\nConnection: close\r\n\r\n"), head[:40])
         self.assertEqual(self.req("/api/status")[0], 200)
 
+    def ask(self, path, p=None, **h):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{p or self.p}{path}", headers={k.replace("_", "-"): v for k, v in h.items()})) as x: return x.status, x.headers, x.read()
+        except urllib.error.HTTPError as x: return x.code, x.headers, x.read()
+
+    def test_same_content_is_not_sent_twice(self):
+        for a in ("/", "/market", "/css/app.css", "/js/main.js", "/img/fox.png", "/robots.txt"):
+            st, h, body = self.ask(a); self.assertEqual(st, 200, a); self.assertTrue(h["ETag"], a); self.assertGreater(len(body), 0)
+            for tag in (h["ETag"], h["ETag"][2:], f'W/"x", {h["ETag"]}'):  # 앞에 선 프록시가 W/ 를 떼거나 여럿을 묶어 보내도 알아본다
+                st, h2, body = self.ask(a, If_None_Match=tag); self.assertEqual((st, body, h2["ETag"]), (304, b"", h["ETag"]), a)
+            self.assertEqual(self.ask(a, If_None_Match='W/"old"')[0], 200)
+        self.assertIsNone(self.ask("/api/status")[1]["ETag"])
+
+    def test_headers(self):
+        self.assertIsNone(self.ask("/")[1]["Strict-Transport-Security"])
+        p = self.start(PUBLIC="1"); h = self.ask("/", p)[1]
+        self.assertTrue(h["Strict-Transport-Security"]); self.assertIsNone(h["X-Robots-Tag"])
+        self.assertEqual(self.ask("/api/status", p)[1]["X-Robots-Tag"], "noindex")
+        st, h, b = self.ask("/nope", p); self.assertEqual((st, h["Content-Type"]), (404, "text/html; charset=utf-8")); self.assertIn("noindex", b.decode())
+        for a in ("/js/nope.js", "/api/nope"): st, h, b = self.ask(a, p); self.assertEqual((st, b), (404, b"Not found"))
+
+    def test_offline_does_not_wait_again(self):
+        """젠랭크가 끊기면 잠시 묻지 않는다. 그동안 저장본은 그대로 나가고 하루 한도도 줄지 않는다"""
+        self.req("/api/key", {"key": GOOD}); a = "/api/gr/categories?language=ko"; self.assertEqual(self.req(a)[0], 200)
+        for f in Path(self.tmp.name).iterdir():
+            d = json.loads(f.read_text()); d["at"] = 1; f.write_text(json.dumps(d))
+        class Cut(BaseHTTPRequestHandler):
+            def log_message(self, *x): pass
+            def do_GET(self): HITS.append(self.path); self.connection.close()
+        self.fake.RequestHandlerClass = Cut; self.fake.handle_error = lambda *x: None; HITS.clear()
+        for x in ("en", "ja", "en"): self.assertEqual(json.loads(self.req(f"/api/gr/runs?language={x}")[1])["code"], "OFFLINE")
+        s, b = self.req(a); self.assertEqual(s, 200); self.assertTrue(json.loads(b)["stale"]); self.assertEqual(len(HITS), 1)
+        self.fake.RequestHandlerClass = Fake
+
+    def test_stop_finishes_open_answers(self):
+        """새 버전을 올릴 때: 답하던 것은 마치고, 새 연결은 받지 않고, 스스로 꺼진다"""
+        import http.client
+        class Slow(Fake):
+            def do_GET(self): time.sleep(1.5); super().do_GET()
+        p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD); self.fake.RequestHandlerClass = Slow
+        c = http.client.HTTPConnection("127.0.0.1", p); c.request("GET", "/api/gr/runs?language=ko"); time.sleep(0.4)
+        self.procs[-1].terminate()
+        self.assertEqual(c.getresponse().status, 200); self.assertEqual(self.procs[-1].wait(5), 0)
+        with self.assertRaises(OSError): socket.create_connection(("127.0.0.1", p), 1)
+        self.fake.RequestHandlerClass = Fake
+
     def test_paths(self):
         self.req("/api/key", {"key": GOOD}); HITS.clear()
-        for x in ("/api/gr/questions/results?language=ko&slugs=a", "/api/gr/categories/../runs?language=ko", "/api/gr/categories?language=xx", "/api/gr/categories?language=ko&evil=1", "/api/gr/categories"):
+        for x in ("/api/gr/questions/results?language=ko&slugs=a", "/api/gr/categories/../runs?language=ko", "/api/gr/categories?language=xx", "/api/gr/categories?language=ko&evil=1", "/api/gr/categories?language=ko&q=" + "a" * 300, "/api/gr/categories"):
             self.assertEqual(self.req(x)[0], 404, x)
         self.assertEqual(HITS, [])
         for x in ("/../server/server.py", "/%2e%2e/server/server.py", "/..%2fshared/routes.json"):
