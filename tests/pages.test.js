@@ -38,7 +38,7 @@ const look = (name, f) => { let t; try { t = String(f() ?? ''); } catch (e) { re
   ok('발견 없이도 열림', !/노리는 질문/.test(String(V.shopnew({ key: false, draft: { ...d, clue: undefined }, me: null }))));
   const st = { key: false, screen: 'home' }, g = E.step(E.newGame(cfg, G, 3), E.defaultPlan(cfg)), H = x => String(V.home({ ...st, ...x })), go = t => (t.match(/<button class="pbtn go"[^>]*>([^<]*)/) || [])[1];
   ok('처음 온 사람은 테스트', /CEO 유형 알아보기/.test(go(H({})))); ok('다시 온 사람은 이어서', /이어서 플레이하기/.test(go(H({ game: g }))) && H({ game: g }).split('class="pbtn go"').length === 2); ok('끝난 판은 지난 결과', /지난 결과 보기/.test(H({ game: { ...g, over: { kind: 'end' } } })) && !/이어서 플레이하기/.test(H({ game: { ...g, over: { kind: 'end' } } })));
-  for (const x of [{}, { game: g }, { me: { code: 'TGW', stats: [5, 5, 5, 5, 5], likes: [] } }]) { const t = H(x), f = String(V.friendBox({ ...st, ...x })); ok('세 갈래 길', /바로 창업하기/.test(t) && /시장 탐정/.test(t) && /친구와 CEO 대결/.test(t) && t.includes('id="slot"')); ok('대결 안내', !/undefined|NaN/.test(f) && /data-act="(share|quiz|own)"/.test(f)); }
+  for (const x of [{}, { game: g }, { me: { code: 'TGW', stats: [5, 5, 5, 5, 5], likes: [] } }]) { const t = H(x), f = String(V.friendBox({ ...st, ...x })); ok('세 갈래 길', /바로 창업하기/.test(t) && /시장 탐정/.test(t) && /친구와 CEO 대결/.test(t) && t.includes('id="slot"')); ok('대결은 기록 비교', !/같은 조건/.test(t + f)); ok('대결 안내', !/undefined|NaN/.test(f) && /data-act="(share|quiz|own)"/.test(f)); }
 }
 { // 창업 노트: 저장, 지우기, 새 측정과 비교
   const N = await import('../web/js/notes.js'), box = (m => ({ getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }))({}), n = { lang: 'ko', key: 'k', cat: '과자', week: '2026-12-20', brand: ['b', '<b>빈츠'], a: ['q1', '질문 하나', 22, 24], b: ['q2', '질문 둘', 0, 24] };

@@ -32,7 +32,7 @@ export function home(st) {
   <section class="case"><p class="case-h"><b>실제 게임 플레이 사례</b><span>12개월차</span></p><h2>조회수 140만인데 현금은 244만원 감소?!</h2><dl><div class="up"><dt>이번 달 매출</dt><dd>893만원</dd></div><div class="down"><dt>이번 달 현금 변화</dt><dd>-244만원</dd></div></dl>
   <div class="fox">${pic(personSvg('TGW', ANIMALS.TGW.name))}<p class="bub">조회수는 터졌는데 통장도 터짐.</p></div><p class="tiny">북미 진출 비용 250만원이 나갔고 주문 252건을 놓친 달입니다.</p><p class="tiny sub">게임 계산값이며 실제 수익을 뜻하지 않습니다.</p></section></section>
   <section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
-  <div class="tiles"><a class="tile owl" href="${page('market')}">${pic(personSvg('PCF', ''))}<span><b>시장 탐정</b>실제 AI 추천 데이터 속 새로운 발견</span></a><button class="tile" data-act="friend">${pic(personSvg('TCF', ''))}<span><b>친구와 CEO 대결</b>같은 조건으로 누가 더 잘할까?</span></button></div>
+  <div class="tiles"><a class="tile owl" href="${page('market')}">${pic(personSvg('PCF', ''))}<span><b>시장 탐정</b>실제 AI 추천 데이터 속 새로운 발견</span></a><button class="tile" data-act="friend">${pic(personSvg('TCF', ''))}<span><b>친구와 CEO 대결</b>서로의 창업 기록, 누가 더 잘했을까?</span></button></div>
   <div class="notebox" data-notes="home"></div>
   <div id="slot"></div>
   <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section>
