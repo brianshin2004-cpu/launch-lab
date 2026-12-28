@@ -53,10 +53,11 @@ export async function mount(el, { at, empty = '', most = MOST, head = '' }) {
   paint(); if (!show.length) return;
   await Promise.all(show.map(async n => got.set(n, compare(n, await facts(n.lang, n.key))))); if (el.turn === turn) paint();
 }
-export function listen(redraw, toast) { // 저장, 지우기 단추. 화면이 몇 번 다시 그려져도 한 번만 건다
+const askFirst = yes => { if (window.confirm('이 분석을 노트에서 지울까요? 지운 뒤에는 되돌릴 수 없습니다.')) yes(); };
+export function listen(redraw, toast, ask = askFirst) { // 저장, 지우기 단추. 화면이 몇 번 다시 그려져도 한 번만 건다
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-note]'), d = e.target.closest('[data-forget]'); if (!s && !d) return;
-    if (d) { toast(drop(d.dataset.forget) ? '노트에서 지웠습니다' : '지우지 못했습니다'); redraw(); return document.querySelector('[data-forget]')?.focus(); }
+    if (d) { const id = d.dataset.forget; return ask(() => { toast(drop(id) ? '노트에서 지웠습니다' : '지우지 못했습니다'); redraw(); document.querySelector('[data-forget]')?.focus(); }); }
     let r = 'fail'; try { r = add(JSON.parse(s.dataset.note)); } catch { /* 읽을 수 없는 값은 담지 않는다 */ } toast(SAID[r]); redraw(r);
   });
 }

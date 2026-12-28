@@ -25,5 +25,13 @@ export function coach(st, id) {
   if (tourAt(st) !== id) return ''; const n = ORDER.indexOf(id) + 1;
   return h`<div class="nudge coach" id="coach" role="note">${raw(faceSvg('mori', 'happy'))}<div><p>${STEPS[id]}</p><div class="row between"><span class="tiny sub" aria-label="${ORDER.length}단계 가운데 ${n}단계">${n} / ${ORDER.length}</span><button class="link" data-act="untour">안내 건너뛰기</button></div></div></div>`;
 }
+// 처음 쓰는 곳에서 한 번만 나오는 말풍선. st.hints: 이미 본 것. all: 안내를 건너뛴 사람에게는 꺼내지 않는다
+export const HINTS = {
+  scout: ['경쟁이 시작되면 저를 부르세요. 실제 AI 추천 횟수를 보고 덜 굳은 시장을 찾고, 옮기면 어떻게 될지 먼저 보여 드립니다.', 'mori'],
+  market: ['지난달에 왜 이만큼 팔렸는지 나옵니다. 구매율을 깎는 것 옆의 단추로 가격이나 글 쓸 곳을 바로 고칠 수 있습니다.', 'mori'],
+  books: ['통장이 어떻게 움직였는지 보는 곳입니다. 업적을 이루면 경영에 쓰이는 보상도 받습니다.', 'mori'],
+};
+export const hinted = (st, id) => !!(st.hints?.all || st.hints?.[id]) || !!tourAt(st) || !st.game?.month || st.game.over;
+export const hint = (st, id) => hinted(st, id) ? '' : h`<div class="nudge coach first1" role="note">${raw(faceSvg('mori', 'happy'))}<div><p>${HINTS[id][0]}</p><div class="row between"><span class="tiny sub">처음 한 번만 나옵니다</span><button class="link" data-act="hint" data-id="${id}">알겠어요</button></div></div></div>`;
 export const here = (st, id) => (tourAt(st) === id ? 'here' : '');
 export const spent = tour => ({ on: 'num', num: 'off' }[tour] || tour); // 한 달을 실행하면 다음으로

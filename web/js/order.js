@@ -40,7 +40,7 @@ export function signalOf(seat) {
 }
 export function cfgOf(o, seat) {
   const c = quickCfg({ id: null, kind: 'goods', type: seat.type, name: thing(seat.text), line: '' }, { brand: '새 가게', price: o.price });
-  Object.assign(c.product, { cost: o.cost, refPrice: o.ref, firstBatch: o.n, category: { key: seat.key, name: seat.cat } }); return c;
+  Object.assign(c.product, { cost: o.cost, refPrice: o.ref, firstBatch: o.n, category: { key: seat.key, name: seat.cat } }); const t = seat.top?.[0]; if (t?.[3]) c.clue = { slug: seat.slug, text: seat.text, share: t[2] / t[3], volume: seat.volume || 0 }; /* 편지도 가게와 같은 질문을 노린다. 빠지면 편지에서만 경쟁이 세다 */ return c;
 }
 export function planOf(cfg, o) { const p = defaultPlan(cfg); p.ads[cfg.home] = o.ads; return p; }
 

@@ -24,7 +24,7 @@ export const ownCash = s => s.cash - funds(s); // 남에게서 받은 돈을 뺀
 export function sell(s, n, { mul = 1, ship = true, make = 0, arrive = true } = {}) {
   n = Math.max(0, Math.round(n)); if (!n) return 0;
   const { cfg } = s, row = last(s), home = cfg.home, goods = cfg.product.kind === 'goods', x = row.markets[home], tax = s.params[home].tax;
-  const rev = n * (x?.price ?? cfg.product.price) * mul;
+  const rev = n * Math.min(x?.price ?? cfg.product.price, 2 * cfg.product.refPrice * s.params[home].priceLevel) * mul; // 단체 주문이나 떨이도 보통 값의 두 배까지만 쳐준다
   const c = { 수수료: rev * CHANNELS[cfg.channel].fee, 세금: rev * tax / (1 + tax), 배송: goods && ship ? n * 3500 * SHIPS[cfg.ship].cost : 0, 원가: n * (goods ? make : make + unitCost(s)) };
   let net = rev; for (const k in c) { net -= c[k]; row.cost[k] = (row.cost[k] || 0) + c[k]; }
   row.revenue += rev; row.orders += n; row.lost = Math.max(0, row.lost - n);

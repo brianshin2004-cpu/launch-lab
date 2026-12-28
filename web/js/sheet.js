@@ -6,6 +6,7 @@ import { MARKETS } from './markets.js';
 import { page } from './places.js';
 import * as O from './order.js';
 import { mailOf } from './post.js';
+import { sceneSvg } from './pixel.js';
 
 // 직접 그린 픽셀 숫자 (한 칸 5 x 7). 글꼴 파일을 받지 않아도 어느 휴대폰에서나 같은 모양이다
 const DIGIT = ['01110100011001110101110011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100011000011110100011000101110', '11111000010001000100001000010000100', '01110100011000101110100011000101110', '01110100011000101111000011000101110'];
@@ -40,7 +41,7 @@ export function slip(st) {
   <tr><th scope="row">다 나가는 데 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${span(c.months)}${c.late > c.months ? h`<small>늦으면 ${span(c.late)}</small>` : ''}</td>`)}</tr>
   <tr><th scope="row">석 달 뒤 남는 수 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${int(c.left)}개</td>`)}</tr>
   <tr><th scope="row">석 달 뒤 손에 남는 돈 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}"><b class="${c.money < 0 ? 'neg' : 'pos'}">${won(c.money)}</b></td>`)}</tr></tbody></table>
-  <div class="slip-a"><button type="button" class="pbtn go" data-act="tomail">2년 뒤의 나에게서 편지 받기</button><button type="button" class="pbtn" data-act="letter">공급처에 물어볼 글 복사</button><button type="button" class="pbtn" data-act="keeporder">계산서 저장</button><button type="button" class="link" data-act="orderplay">이 주문으로 24개월 가게 운영해 보기</button></div>
+  <div class="slip-a"><button type="button" class="pbtn go" data-act="orderplay">이 주문으로 가게 열기<small>24개월 생존 게임 시작</small></button><button type="button" class="pbtn" data-act="tomail">2년 뒤의 나에게서 편지 받기</button><button type="button" class="pbtn" data-act="letter">공급처에 물어볼 글 복사</button><button type="button" class="pbtn" data-act="keeporder">계산서 저장</button></div>
   ${shelf(o.n, a.mid)}
   <ul class="lines"><li>${a.back === Infinity ? '한 개에서 수수료, 세금, 배송비를 빼면 물건값으로 돌아오는 돈이 없습니다.' : a.back > o.n ? h`<b class="neg">다 팔아도 물건값 ${won(o.n * o.cost)}을 못 건집니다.</b> 파는 값을 올리거나 더 싸게 사 와야 합니다.` : h`물건값은 <b>${int(a.back)}개째</b>에 돌아옵니다. 한 개를 팔면 수수료, 세금, 배송비, 물건값을 빼고 ${won(a.margin)}이 남습니다.`}</li>
   ${!o.ads ? h`<li>광고비 없이 글과 아는 사람 소개로만 파는 계산입니다. <button type="button" class="link" data-act="setads" data-id="300000">월 30만원 넣어 보기</button></li>` : a.margin > 0 ? h`<li>광고비 ${won(o.ads)}을 메우려면 한 달에 ${int(a.adsNeed)}개를 팔아야 합니다. 지금 조건이면 보통 <b class="${a.pace < a.adsNeed ? 'neg' : ''}">${int(a.pace)}개</b> 나갑니다. ${a.pace < a.adsNeed && !sunk ? h`<button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}</li>` : ''}</ul>
@@ -78,7 +79,11 @@ function sheet(x, st) {
 }
 export function book(st) { const L = st.sheets || []; return L.length ? h`<section class="book1" id="orders"><h2>내 계산서</h2>${L.slice(0, 3).map(x => sheet(x, st))}${L.length > 3 ? h`<details data-keep="olds" ${st.olds ? 'open' : ''}><summary>지난 계산서 ${L.length - 3}개 더 보기</summary><div class="book1">${L.slice(3).map(x => sheet(x, st))}</div></details>` : ''}</section>` : ''; }
 
+// 첫 화면의 장면: 주문 전날 밤, 공장에서 온 메시지. 이 게임이 시작하는 순간이다
+export const eve = st => { const g = st.game, live = g && !g.over; return h`<section class="start1" aria-label="게임 시작"><div class="eve"><div class="eve-s" aria-hidden="true">${raw(sceneSvg(0, 0, '내 가게', 'TGW', 0))}${raw(sceneSvg(2, 3, '태오네', 'PCW', 0))}</div><div class="eve-f"><p class="eve-n">나도 CEO 재질일까?</p><p>2,000만원으로 버티는 <b>24개월 창업 생존 게임</b></p>${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div><p class="eve-m"><span>박 공장장, 밤 11:40</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>
+  <div class="starts">${live ? h`<button type="button" class="pbtn go" data-go="play">이어하기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : ''}<button type="button" class="pbtn ${live ? '' : 'go'}" data-act="gamestart">${live ? '새 게임 시작' : '게임 시작'}<small>아래 주문 그대로 바로 개업</small></button>${st.me ? h`<button type="button" class="pbtn" data-go="me">내 CEO 유형 보기<small>성향 테스트 결과</small></button>` : h`<button type="button" class="pbtn" data-act="quiz">CEO 성향 테스트<small>질문 10개, 1분</small></button>`}</div>
+  <ol class="path1"><li>첫 주문</li><li>달마다 경영</li><li>위기엔 시장 탐정</li><li>엔딩</li></ol></section>`; };
 export function order(st, main = true) { // main: 이 화면의 제목인가
-  if (!solve(st)) return ''; const t = 'ord-t', head = raw('내일 첫 재고, <br>몇 개 주문할까?');
-  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="ord-l"><div class="ord-h">${main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`}<p>첫 발주를 앞둔 1인 온라인 판매자를 위한 계산서입니다. 석 달 안에 다 나갈 수량을 보고, 2년 뒤의 내가 보낸 편지까지 읽은 다음 주문하세요.</p></div>${form(st)}<div class="heard" id="heard">${heard(st)}</div></div><div class="slip" id="slip" aria-live="polite">${slip(st)}</div></section>`;
+  if (!solve(st)) return ''; const t = 'ord-t', head = raw('내일 첫 재고, <br class="wbr">몇 개 주문할까?');
+  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="ord-l"><div class="ord-h">${main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`}<p>첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p></div>${form(st)}<div class="heard" id="heard">${heard(st)}</div></div><div class="slip" id="slip" aria-live="polite">${slip(st)}</div></section>`;
 }

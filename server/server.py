@@ -25,6 +25,7 @@ LANGS = {"ko", "en", "ja"}
 SERVICE = "LaunchLab.GenRank"
 KEY_RE = re.compile(r"^grk_[A-Za-z0-9_\-]{8,200}$")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 class KeyStore:
@@ -365,7 +366,7 @@ class Handler(BaseHTTPRequestHandler):
             body = f.read_bytes()
             kept = FILES[f] = at, body, mark(body)
         kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-        self.send(200, kept[1], kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=604800" if kind.startswith("image/") else "no-cache", kept[2])
+        self.send(200, kept[1], kind + ("; charset=utf-8" if kind.startswith("text/") else ""), "max-age=604800" if kind.startswith(("image/", "font/")) else "no-cache", kept[2])
 
     def none(self, path):
         """없는 주소. 사람이 칠 만한 주소면 갈 곳을 적은 화면을 보낸다"""

@@ -53,12 +53,12 @@ export function answer(s, tone, r) { // 답글을 달고 결과를 돌려준다.
   const joy = d => { s.joy = cut(joyOf(s) + (d > 0 ? d * up : d), 0, 100); }, trust = d => { home.trust = cut(home.trust + (d > 0 ? d * up : d) / 100, 0.02, 1); }, add = n => { home.fans = Math.max(0, (home.fans || 0) + (n > 0 ? n * up : n)); };
   (s.voice ||= {})[tone] = (s.voice[tone] || 0) + 1; if (!perk(s, 'reply')) s.energy -= 1.5; let text, cost = 0;
   if (mood === 'bad') {
-    if (tone === 'warm') { pay(s, COUPON); cost = COUPON; joy(3); text = `${by} 님이 쿠폰을 받고 기다려 보겠다고 했습니다.`; }
-    else if (tone === 'witty') { if (r() < 0.5) { add(12 + fans * 0.03); text = '댓글 창이 웃음바다가 됐습니다.'; } else { joy(-3); text = `${by} 님이 "농담할 때가 아닌데요"라고 답했습니다.`; } }
-    else if (tone === 'cool') { if (r() < 0.6) { trust(2); text = '짧은 답이 오히려 자신 있어 보였습니다.'; } else { joy(-3); text = `"차갑네요." ${by} 님이 조용히 나갔습니다.`; } }
+    if (tone === 'warm') { pay(s, COUPON); cost = COUPON; joy(2); text = `${by} 님이 쿠폰을 받고 기다려 보겠다고 했습니다.`; }
+    else if (tone === 'witty') { if (r() < 0.5) { add(12 + fans * 0.03); text = '댓글 창이 웃음바다가 됐습니다.'; } else { joy(-2); text = `${by} 님이 "농담할 때가 아닌데요"라고 답했습니다.`; } }
+    else if (tone === 'cool') { if (r() < 0.6) { trust(2); text = '짧은 답이 오히려 자신 있어 보였습니다.'; } else { joy(-2); text = `"차갑네요." ${by} 님이 조용히 나갔습니다.`; } }
     else { trust(1.5); joy(1); text = '숨기지 않는 답글을 보고 다른 손님도 안심했습니다.'; }
   } else if (mood === 'good') {
-    if (tone === 'warm') { joy(2); text = `${by} 님이 하트를 눌렀습니다.`; }
+    if (tone === 'warm') { joy(1.5); text = `${by} 님이 하트를 눌렀습니다.`; }
     else if (tone === 'witty') { add(10 + fans * 0.025); text = '답글이 재미있다며 새로 온 사람이 있습니다.'; }
     else if (tone === 'cool') { trust(1); add(5 + fans * 0.01); text = '"이 집 말투 뭐야"라며 캡처가 돌았습니다.'; }
     else { trust(1.5); text = '솔직해서 응원한다는 답이 이어졌습니다.'; }

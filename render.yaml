@@ -2,7 +2,8 @@ services:
   - type: web
     name: launch-lab
     runtime: python
-    plan: free
+    # plan 은 일부러 적지 않는다. 적으면 동기화할 때 Render 화면에서 고른 서버 사양이 그 값으로 되돌아간다.
+    # 이미 있는 서비스는 지금 사양을 그대로 쓰고, 새로 만들면 유료(0.5c-512mb)로 시작하니 무료로 쓰려면 plan: free 를 넣는다.
     region: singapore
     buildCommand: python3 --version
     startCommand: python3 server/server.py

@@ -9,6 +9,8 @@ import { nudge } from './story.js';
 import { coach, here, tourAt } from './tour.js';
 import { buzzOf, canBuzz, costOf } from './buzz.js';
 import { entryCost } from './state.js';
+import { scoutLine } from './scout.js';
+import { TURN, sideCut, sizeCost, storeCost } from './engine.js';
 
 const signed = v => `${v >= 0 ? '+' : '-'}${won(Math.abs(v))}`;
 const sl = (path, label, v, min, max, step, out) => h`<div class="sl"><label for="p-${path}">${label}</label><input type="range" id="p-${path}" data-plan="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><output data-pout="${path}">${out}</output></div>`;
@@ -24,8 +26,8 @@ export function planOut(st) { // 화면 곳곳의 숫자
   o['s.time'] = `${STRENGTHS[top]} 중심`; o['s.ads'] = won(ads);
   o['s.price'] = ids.map(id => `${MARKETS[id].name} ${o[`prices.${id}`]}`).join(', ');
   const outs = Object.values(p.outsource).filter(Boolean).length; o['s.out'] = outs ? `${outs}가지 맡김` : '맡기지 않음';
-  const f = fixedCosts({ ...g.cfg, ship: p.ship || g.cfg.ship }, p);
-  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + (pr?.cost || 0) + (p.buzz ? costOf(g, buzzOf(p.buzz)) : 0) + p.open.reduce((a, id) => a + entryCost(g, id), 0));
+  const f = fixedCosts({ ...g.cfg, ship: p.ship || g.cfg.ship }, p, sideCut(g, g.month + 1));
+  o.total = won(Object.values(f).reduce((a, b) => a + b, 0) + ads + sizeCost(g) + storeCost(g, g.month + 1, g.stock + g.incoming.filter(x => x.at <= g.month + 1).reduce((a, x) => a + x.n, 0)) + (p.pivot ? TURN.cost : 0) + (pr?.cost || 0) + (p.buzz ? costOf(g, buzzOf(p.buzz)) : 0) + p.open.reduce((a, id) => a + entryCost(g, id), 0));
   return o;
 }
 
@@ -53,7 +55,7 @@ export function planPanel(st) {
   const rest = h`<label class="ck"><input type="checkbox" data-plan="rest" ${p.rest ? 'checked' : ''}><div>이번 달은 쉬엄쉬엄<span>일을 65% 줄이고 기력을 되찾습니다. 지금 기력 ${Math.round(g.energy)}</span></div></label>`, fits = ids.map(id => [id, sourceFit(g.signals[id], p.focus)]);
   return h`<div class="dl"><section class="row between"><h2>${g.month + 1}개월차에 할 일</h2>${tourAt(st) || g.pending ? '' : h`<button class="link tiny" data-act="tour">안내 다시 보기</button>`}</section>${tourAt(st) ? '' : nudge(st)}
   ${due ? h`<section class="due"><b>${MARKETS[due.id].name} 진출을 검토할 때입니다</b><p class="tiny">시장 조사에서 ${due.month}개월차를 추천했습니다. 지금 형편으로 다시 계산해 보세요.</p><button class="btn small" data-act="sel" data-id="${due.id}" data-jump="market">${MARKETS[due.id].name} 검토하기</button></section>` : ''}
-  ${buzzPick(st, st.sel && g.markets[st.sel]?.open ? st.sel : g.cfg.home)}
+  ${tourAt(st) ? '' : scoutLine(st)}${buzzPick(st, st.sel && g.markets[st.sel]?.open ? st.sel : g.cfg.home)}
   ${projects(st)}
   ${g.energy < 45 || p.rest ? rest : ''}<details class="fine" data-fold="fine" ${st.folds?.fine ? 'open' : ''}><summary><b>세부 조정</b><span class="sub">시간, 가격, 광고${goods ? ', 재고' : ''}, 외주${st.tips?.time && !st.tips.time.ok ? h` <i class="new">추천 1</i>` : ''}</span></summary><p class="sub tiny">지난달 계획이 그대로 이어집니다. 바꾸고 싶은 것만 여세요.</p><div id="timebox">${timeBox(st)}</div>
   ${fold(st, 'time', `내 시간 (주 ${g.cfg.founder.hours}시간)`, { key: 's.time', text: o['s.time'] }, h`${Object.entries(STRENGTHS).map(([k, v]) => sl(`time.${k}`, v, p.time[k], 0, 100, 5, o[`time.${k}`]))}`)}
@@ -68,5 +70,5 @@ export function planPanel(st) {
 export function actBar(st) {
   const g = st.game, p = st.plan; if (g.over) return ''; const pr = PROJECTS.find(x => x.id === p.project?.id), bz = p.buzz && buzzOf(p.buzz), was = st.log?.at(-1)?.plan.buzz, old = was && canBuzz(g, { ...buzzOf(was), at: was.at });
   const at = tourAt(st), wait = at && at !== 'run'; // 안내 중에는 지금 누를 것 하나만 색을 칠한다
-  return h`<div class="act ${here(st, 'run')}">${coach(st, 'run')}<div class="row between"><span class="sub tiny">${!bz && old && !eventOf(g) ? h`<button class="link" data-act="same">홍보는 지난달처럼</button>` : bz?.name || '홍보 없음'}, ${pr?.name || '과제 없음'}</span><span class="tiny">예상 지출 <b class="num" data-pout="total">${planOut(st).total}</b></span></div>${eventOf(g) ? h`<button class="pbtn go" data-act="event">먼저 결정할 일이 있습니다</button>` : h`<div class="row nw"><button class="pbtn ${wait ? '' : 'go'}" data-act="step">${g.month + 1}개월차 실행</button><button class="pbtn" data-act="step3" aria-label="같은 계획으로 석 달 진행">3달</button></div>`}</div>`;
+  return h`<div class="act ${here(st, 'run')}">${coach(st, 'run')}<div class="row between"><span class="sub tiny">${!bz && old && !eventOf(g) ? h`<button class="link" data-act="same">홍보는 지난달처럼</button>` : bz?.name || '홍보 없음'}, ${pr?.name || '과제 없음'}${p.pivot ? ', 질문 옮기기' : ''}</span><span class="tiny">예상 지출 <b class="num" data-pout="total">${planOut(st).total}</b></span></div>${eventOf(g) ? h`<button class="pbtn go" data-act="event">먼저 결정할 일이 있습니다</button>` : h`<div class="row nw"><button class="pbtn ${wait ? '' : 'go'}" data-act="step">${g.month + 1}개월차 실행</button><button class="pbtn" data-act="step3" aria-label="같은 계획으로 석 달 진행">3달</button></div>`}</div>`;
 }

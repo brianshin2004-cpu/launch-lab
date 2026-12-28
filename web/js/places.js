@@ -4,7 +4,8 @@ const PAGE = { quiz: 'test', shopnew: 'simulation', setup: 'simulation', researc
 const NAME = { test: '창업가 유형 테스트 | 나도 CEO 재질일까?', simulation: '24개월 창업 시뮬레이션 | Launch Lab', '': '첫 재고 몇 개 주문할까? | 나도 CEO 재질일까?' };
 export const root = () => location.pathname.replace(/(test|simulation|index\.html)$/, '');
 const served = () => root() === '/'; // 화면 파일만 올린 곳(GitHub Pages)에는 주소마다 답해 줄 서버가 없다
-export const urlOf = screen => served() ? `/${PAGE[screen] || ''}` : root();
+let tail = ''; export const keepDemo = () => { tail = '?demo'; }; // 시연 모드는 새로 고쳐도 이어지게 주소에 남겨 둔다
+export const urlOf = screen => (served() ? `/${PAGE[screen] || ''}` : root()) + tail;
 export const titleOf = screen => NAME[PAGE[screen] || ''];
 export const page = p => served() ? `/${p}` : `${SITE}/${p}`; // 서버가 그려 주는 페이지로 가는 주소
 export const entry = () => served() ? location.pathname.slice(1) : '';

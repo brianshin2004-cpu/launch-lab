@@ -159,3 +159,5 @@ export function eventSvg(e, label = '') {
   return svg(W, H, `${raw(o)}<g transform="translate(26 0)">${NPCS[e.who] ? npcIn(e.who, 31, 51, 0.128) : `<g transform="translate(14 -1) scale(2)">${raw(person(e.who, { prop: false, mood: e.mood }))}</g>`}${raw(mark(e.mood))}<g transform="translate(82 9)">${raw(ART[e.art]?.() || ART.box())}</g></g>`, label, 'evs', 'preserveAspectRatio="xMidYMax slice"');
 }
 export const faceSvg = (code, mood) => NPCS[code] ? npcFace(code) : svg(16, 15, `<g transform="translate(0 -1)">${raw(person(code, { prop: false, mood }).filter(r => r[1] < 17))}</g>`, '', 'face');
+// 결과창 속 캐릭터 머리 위의 감정 표시
+export const emoSvg = mood => { const m = mark(mood === 'tired' ? 'worry' : mood); return m.length ? `<svg viewBox="56 0 22 20" class="emo" aria-hidden="true" shape-rendering="crispEdges">${raw(m)}</svg>` : ''; };

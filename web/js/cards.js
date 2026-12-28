@@ -10,6 +10,7 @@ import { styleOf } from './report.js';
 import { rankOf, badgesOf, AWARDS } from './awards.js';
 import { levelOf } from './game.js';
 import { fansOf } from './buzz.js';
+import { endingOf } from './ending.js';
 import { DEX, pairOf, pickOf } from './quips.js';
 
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
@@ -90,7 +91,8 @@ export function keep(album, st) {
   const g = st.game, A = album || { cards: {}, badges: {}, runs: [] }; if (!g?.over || !g.ledger.length || A.runs.some(x => x.seed === g.seed && (x.run || 0) === (g.run || 0))) return A;
   const c = ceoCard(st), old = A.cards[c.code], cards = { ...A.cards, [c.code]: { tier: Math.max(c.tier, old?.tier ?? 0), n: (old?.n || 0) + 1 } }, badges = { ...A.badges };
   for (const b of badgesOf(g)) if (b.month) badges[b.id] = (badges[b.id] || 0) + 1;
-  return { cards, badges, runs: [{ seed: g.seed, run: g.run || 0, brand: g.cfg.brand.name, code: c.code, tier: c.tier, months: g.month, dead: g.over.kind !== 'done', cash: Math.round(Math.max(0, ownCash(g))), level: levelOf(g.ledger, g.cfg.home).name }, ...A.runs].slice(0, 12) };
+  const e = endingOf(g), ends = { ...A.ends, [e.id]: (A.ends?.[e.id] || 0) + 1 }, own = Math.round(Math.max(0, ownCash(g))), best = g.rule ? Math.max(A.best ?? 0, own) : A.best ?? null, asks = [...new Set([...(A.asks || []), g.cfg.clue?.slug, g.niche?.slug].filter(Boolean))];
+  return { cards, badges, ends, asks, best, runs: [{ was: A.best ?? null, seed: g.seed, run: g.run || 0, brand: g.cfg.brand.name, code: c.code, tier: c.tier, months: g.month, dead: g.over.kind !== 'done', cash: Math.round(Math.max(0, ownCash(g))), end: e.title, level: levelOf(g.ledger, g.cfg.home).name }, ...A.runs].slice(0, 12) };
 }
 export const ALL = AWARDS.length;
 

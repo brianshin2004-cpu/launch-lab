@@ -2,12 +2,12 @@
 // 편지에 적는 숫자와 까닭은 모두 가상 장부(ledger)에서 읽는다. 장부에 없는 까닭은 적지 않는다. 글은 틀에 맞춰 쓰며 AI를 부르지 않는다.
 import { newGame, walk, MONTHS } from './engine.js';
 import { cfgOf, planOf, signalOf, thing, today, said, LIMIT } from './order.js';
-import { MARKETS } from './markets.js';
+import { MARKETS, RULES } from './markets.js';
 import { ownCash, funds, joyOf } from './state.js';
 import { won, int, josa, store } from './fmt.js';
 
 export const LIVES = 100, CAP = 20000000, CAPS = [0, 1e9], SURE = 60; // 100번 가운데 60번 이상 나을 때만 낫다고 말한다
-const RULE = ['파는 값과 한 달 광고비는 계산서에 적은 그대로 둡니다', '재고는 한 달 반 치를 남기도록 달마다 다시 주문합니다. 한 번에 통장의 절반까지만 씁니다', '통장에 석 달 치 고정비가 없으면 광고비를 40%로 줄입니다', '사건이 생기면 게임이 정해 둔 기본 선택을 따릅니다', '기력이 30 아래면 한 달 쉽니다. 해외에는 나가지 않습니다'];
+const RULE = ['파는 값과 한 달 광고비는 계산서에 적은 그대로 둡니다', '재고는 한 달 반 치를 남기도록 달마다 다시 주문합니다. 한 번에 통장의 절반까지만 씁니다', '통장에 석 달 치 고정비가 없으면 광고비를 40%로 줄입니다', '사건이 생기면 게임이 정해 둔 기본 선택을 따릅니다', '기력이 30 아래면 한 달 쉽니다. 해외에는 나가지 않습니다', '홍보와 과제는 하지 않습니다. 일곱째 달부터 비슷한 가게가 늘어 구매율이 깎이고(노리는 질문의 1위가 적게 나올수록 덜), 소식 없는 가게는 조금씩 잊힙니다'];
 export { RULE };
 const seedOf = i => 1000 + i * 7919, mid = a => [...a].sort((x, y) => x - y)[a.length >> 1], total = (L, f) => L.reduce((a, x) => a + (f(x) || 0), 0);
 
@@ -88,12 +88,12 @@ export function advice(o, seat, base, cap, params, best) {
 // ---- 편지
 export function send(o, seat, { cap = CAP, code = 'TCW', params = MARKETS, best = 0, k = null, from = null, kind = 'order', now = today() } = {}) {
   const all = lives(o, seat, cap, params), i = k ?? all.k; const { slug, text, key, cat, type, volume, week, fw, hard, field, types, top } = seat, kr = ruleOf(params);
-  const r = { kind, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), best, from, read: false };
+  const r = { kind, rule: RULES, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), best, from, read: false };
   return { ...r, id: idOf(r) };
 }
 const hash = t => { let x = 5381; for (const c of t) x = (x * 33 ^ c.codePointAt(0)) | 0; return (x >>> 0).toString(36); };
 export const idOf = r => `${r.kind}.${hash(JSON.stringify([r.o, r.cap, core(r.seat), r.k, r.from, ...(r.kr ? [r.kr] : [])]))}`;
-export const samePlan = (r, o, cap = CAP, kr) => !!r && r.o.ask === o.ask && Object.keys(LIMIT).every(k => r.o[k] === o[k]) && r.cap === cap && JSON.stringify(r.kr) === JSON.stringify(kr);
+export const samePlan = (r, o, cap = CAP, kr) => !!r && r.rule === RULES && r.o.ask === o.ask && Object.keys(LIMIT).every(k => r.o[k] === o[k]) && r.cap === cap && JSON.stringify(r.kr) === JSON.stringify(kr);
 
 // 여덟 사장님의 말투. 숫자와 까닭은 누가 써도 같다. 장부로 확인할 수 없는 일(조회수, 재구매, 신상품)은 말하지 않는다
 export const TONE = {
@@ -125,7 +125,7 @@ export function write(r, code = r.code, before = null) { // 편지 글. 문단�
   if (r.kind === 'play') add(`직접 운영한 "${what}" 이야기야.`); else add(`내일 넣으려는 ${what}, 그 주문으로 ${x.dead ? `${x.months}개월을 버텼어` : '24개월을 살아 봤어'}.`);
   add(x.dead ? `${x.months}개월째에 통장이 비어서 문을 닫았어. ${josa(won(x.cap), '으로', '로')} 시작했는데 다 썼어.` : `${josa(won(x.cap), '으로', '로')} 시작한 통장이 지금 ${josa(won(x.own), '이야', '야')}. ${x.gain > 0 ? `${won(x.gain)} 늘었어` : x.gain < 0 ? `${won(-x.gain)} 줄었어` : '시작할 때 그대로야'}.${x.lent ? ` 빌리거나 투자받은 ${josa(won(x.lent), '은', '는')} 뺀 돈이야.` : ''}`);
   out.push([t[tone], ...(mood === 'up' ? [say(grew(x)), ...list.slice(0, 1)] : list.slice(0, 2).length ? list.slice(0, 2) : [say(grew(x))])].filter(Boolean).join(' '));
-  if (before) { const up = x.own - before.sum.own, more = x.revenue - before.sum.revenue, d = diff(before, r); add(`지난번 미래와 다른 건 ${d.map(y => y.name).join(', ') || '없음'}. 통장은 ${up ? `${won(Math.abs(up))} ${up > 0 ? '더 남았고' : '덜 남았고'}` : '똑같고'}, 매출은 ${more ? `${josa(won(Math.abs(more)), '이', '가')} ${more > 0 ? '많았어' : '적었어'}` : '같았어'}.`); }
+  if (before && before.rule === r.rule) { const up = x.own - before.sum.own, more = x.revenue - before.sum.revenue, d = diff(before, r); add(`지난번 미래와 다른 건 ${d.map(y => y.name).join(', ') || '없음'}. 통장은 ${up ? `${won(Math.abs(up))} ${up > 0 ? '더 남았고' : '덜 남았고'}` : '똑같고'}, 매출은 ${more ? `${josa(won(Math.abs(more)), '이', '가')} ${more > 0 ? '많았어' : '적었어'}` : '같았어'}.`); }
   if (r.tip) add(r.tip.top ? `다시 고를 수 있다면 ${r.tip.top.text} 바꿔 볼 거야. 같은 운으로 100번 다시 살아 보니 ${r.tip.top.wins}번은 통장에 더 남더라.${r.tip.top.dead >= 50 ? ` 그래도 ${r.tip.top.dead}번은 문을 닫았어. 하나만 바꿔서는 모자라.` : ''}` : `하나씩 ${r.tip.tried}가지를 바꿔 100번씩 다시 살아 봤는데, 확실히 더 나은 건 없었어.`);
   out.push(t.bye); return out;
 }

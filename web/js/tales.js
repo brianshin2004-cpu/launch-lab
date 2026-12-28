@@ -24,7 +24,7 @@ export const TALES = [
       { label: '해외에서 살 수 있게 준비한다', lean: 'grow', hint: '100만원으로 안내문과 결제를 준비합니다. 다음에 여는 나라의 진출 비용이 절반이 됩니다.', fx: s => { pay(s, 1e6); s.flags.landing = 0.5; if (abroad(s).length) mod(s, 'abroad', 1.5, 3); fans(s, 80); return '영어 안내문을 만들었습니다. 다음 나라로 가는 길이 반쯤 열렸습니다.'; } },
       { label: '고맙다는 댓글만 남긴다', lean: 'self', hint: '돈도 시간도 들지 않습니다.', fx: s => { fans(s, 30 + crowd(s) * 0.03); joy(s, 1); return '댓글에 하트 4천 개가 달렸습니다. 매출은 그대로입니다.'; } },
     ], def: 0 },
-  { id: 'trend', who: 'fan', art: 'phone', mood: 'wow', title: '우리 제품이 유행이 됐습니다', when: s => once(s, 'trend') && s.month > 5 && s.month < 20 && month(s) > 30 && s.quality > 50 ? 2.5 : 0, text: s => `은지 님이 화면을 보내왔습니다. "${name(s)} 없는 사람 나야 나"라는 글이 유행입니다. 언제까지 갈지는 아무도 모릅니다.`,
+  { id: 'trend', who: 'fan', art: 'phone', mood: 'wow', title: '우리 제품이 유행이 됐습니다', when: s => once(s, 'trend') && s.month > 5 && s.month < 20 && month(s) > 18 && s.quality > 48 ? 4 : 0, text: s => `은지 님이 화면을 보내왔습니다. "${name(s)} 없는 사람 나야 나"라는 글이 유행입니다. 언제까지 갈지는 아무도 모릅니다.`,
     choices: [
       { label: '크게 늘려 준비한다', lean: 'grow', hint: '들어오는 관심을 모두 잡습니다. 유행이 끝나면 남은 것은 내 몫입니다.', fx: s => { mod(s, 'visits', 1.6, 3); later(s, 'fad', 4, 1); if (goods(s)) { const n = buys(s, 2.2, 60, 2500); pay(s, n * unitCost(s)); s.incoming.push({ at: s.month + 1, n }); return `${int(n)}개를 한 번에 주문했습니다. 공장장이 "정말요?"라고 두 번 물었습니다.`; } pay(s, 1.2e6); mod(s, 'hours', 1.25, 3); return '석 달 동안 도와줄 사람을 구했습니다.'; } },
       { label: '값을 조금 올린다', lean: 'cash', hint: '유행하는 동안 더 남깁니다. 오래된 손님은 서운합니다.', fx: s => { mod(s, 'visits', 1.4, 3); mod(s, 'price', 1.12, 3); joy(s, -5); later(s, 'fad', 4, 1); return '"유행 타더니 변했네"라는 댓글과 주문이 같이 늘었습니다.'; } },

@@ -16,11 +16,11 @@ S = json.loads((ROOT / "shared/screens.json").read_text("utf8"))
 OWNER = [(name, os.environ.get(key, "").strip()) for name, key in (("google-site-verification", "GOOGLE_SITE_VERIFICATION"), ("naver-site-verification", "NAVER_SITE_VERIFICATION"))]
 # 게임 화면: 제목, 설명, 공유 그림
 GAME = {
-    "": ("첫 재고 몇 개 주문할까? | 나도 CEO 재질일까?", "내일 첫 재고를 주문하는 1인 판매자를 위한 계산서. 물건과 값을 고르면 석 달 안에 팔릴 수량이 바로 나옵니다. 그 주문으로 24개월 가게도 운영해 보세요. 출처: GenRank.com", "og.png"),
+    "": ("첫 재고 몇 개 주문할까? | 나도 CEO 재질일까?", "내일 첫 재고를 주문하는 1인 판매자를 위한 24개월 창업 생존 게임. 물건과 값을 고르면 석 달 안에 팔릴 수량이 바로 나오고, 그 주문으로 가게를 엽니다. 출처: GenRank.com", "og.png"),
     "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
     "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og.png"),
 }
-NAV = [("", "첫 주문 계산"), ("empty-seats", "주인 없는 질문"), ("market", "시장 탐정"), ("test", "유형 테스트")]
+NAV = [("", "창업 게임"), ("empty-seats", "주인 없는 질문"), ("market", "시장 탐정"), ("test", "유형 테스트")]
 
 
 def url(kind, slug=""):
@@ -114,10 +114,11 @@ def head(path, title, desc, image="og.png", extra="", base=""):
 <meta property="og:image:alt" content="{e(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/{image}">
-<meta name="theme-color" content="#0d2b2c">
+<meta name="theme-color" content="#1d2b38">
 <link rel="icon" href="{base}favicon.ico" sizes="48x48">
 <link rel="icon" href="{base}icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{base}icon-192.png">
+<link rel="preload" href="{base}font/galmuri11-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}css/app.css">
 {"".join(f'<meta name="{k}" content="{e(v)}">{chr(10)}' for k, v in OWNER if v) if path == "/" else ""}{extra}"""
 
@@ -361,8 +362,7 @@ class Pages:
         """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
         cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
 <p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
-        found = self.lead(3) + self.free(4)
-        return f"""{found}<h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul>"""
+        return f"""{self.lead(3)}<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{self.free(4)}</details><details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 여덟 개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
 
     def shell(self, name):
         title, desc, image = GAME[name]

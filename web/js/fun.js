@@ -15,32 +15,38 @@ import { BUZZ, buzzOf, canBuzz, fansOf, costOf } from './buzz.js';
 import { josa } from './fmt.js';
 import { moodOf } from './life.js';
 import { DEX, pairOf } from './quips.js';
-import { order, book } from './sheet.js';
+import { order, book, eve } from './sheet.js';
 import { post, arrived } from './post.js';
+import { ENDINGS, endsShelf } from './ending.js';
 
+// 전략에 따라 갈리는 정도. tests/balance.test.js 가 이 숫자를 다시 돌려 확인한다
+export const PROOF = { n: 24, rows: [['실행만 누르기', 1], ['광고에 몰아 쓰기', 0], ['11개월차에 정신 차리기', 12], ['홍보, 가격, 응대를 챙기기', 17]] };
 const pic = s => raw(s), CODES = Object.keys(CEO);
 const demo = st => st.key ? '' : st.editable
   ? h`<div class="warn row between"><span>지금은 지어낸 예시 브랜드와 겨룹니다. 젠랭크 키를 넣으면 실제 경쟁 브랜드로 바뀝니다.</span><button class="btn small" data-act="settings">키 연결</button></div>`
   : h`<p class="warn">${tag('demo')} 이 주소는 체험판입니다. 경쟁 브랜드와 숫자는 지어낸 예시입니다.</p>`;
+
+const proofCase = () => h`<section class="case"><p class="case-h"><b>같은 가게, 같은 운, 다른 전략</b><span>${PROOF.n}판씩</span></p><h2>원금을 지키고 끝낸 판</h2><ul class="prf">${PROOF.rows.map(([t, k]) => h`<li><span>${t}</span><i aria-hidden="true">${Array.from({ length: PROOF.n }, (_, i) => h`<i class="${i < k ? 'on' : ''}"></i>`)}</i><b>${k}판</b></li>`)}</ul>
+  <div class="fox">${pic(personSvg('TGW', ANIMALS.TGW.name))}<p class="bub">누르기는 쉬운데, 남기기는 어렵네.</p></div><p class="tiny sub">2,000만원으로, 1위가 AI 답변 24번 중 6번 나오는 예시 질문을 골라 게임과 같은 식으로 돌린 값입니다 ${tag('calc')}. 실제 수익을 뜻하지 않습니다.</p></section>`;
+// 첫 화면 아래: 왜 쉽지 않은지, 전략이 얼마나 가르는지. 시작 단추는 맨 위에 있어 여기서는 되풀이하지 않는다
+const proof = st => h`<section class="hero"><div class="hero-t"><p class="flag">시작은 쉽지만 성공은 쉽지 않은 게임</p><h2 class="h1">나도 <em>CEO</em> 재질일까?</h2><p class="lead">일곱째 달부터 경쟁이 세집니다. 24개월을 버티고 원금을 지키세요.</p><div class="row"><button class="pbtn" data-act="own">다른 물건으로 창업하기</button>${st.game?.over ? h`<button class="pbtn" data-go="result">지난 결과 보기<small>${st.game.cfg.brand.name} ${st.game.month}개월차</small></button>` : ''}</div></div>${proofCase()}</section>`;
 
 export function home(st) { // 첫 화면은 바로 쓰는 계산서다. 친구가 보낸 링크로 왔으면 그 초대가 먼저다
   const f = st.invite === 'ceo' ? st.friend : null, r = st.invite === 'vs' ? st.rival : null, g = st.game, guest = !!(f || r);
   const live = g && !g.over, saved = live ? h`<button class="pbtn" data-go="play">이어서 플레이하기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : '';
   const test = f ? (st.me ? ['me', '궁합 보기'] : ['quiz', '나도 테스트하고 궁합 보기']) : st.me ? ['me', '내 CEO 유형 보기'] : ['quiz', '내 CEO 유형 알아보기'], title = h`나도 <em>CEO</em> 재질일까?`;
   const game = h`<section class="hero"><div class="hero-t">
-  ${f ? h`<p class="bub">${josa(f.name, '이', '가')} 보낸 궁합 초대: ${f.name}의 유형은 <b>${CEO[f.code].name}</b></p>` : r ? h`<p class="bub">${josa(r.name, '이', '가')} 보낸 도전장: "${r.brand}" ${r.months}개월, 잔고 <b>${won(Math.max(0, r.cash))}</b></p>` : h`<p class="flag">주문한 다음이 궁금하다면</p>`}
-  ${guest ? h`<h1>${title}</h1>` : h`<h2 class="h1">${title}</h2>`}<p class="lead">첫 주문부터 24개월, 가게를 먼저 살아 보는 게임.</p>
+  ${f ? h`<p class="bub">${josa(f.name, '이', '가')} 보낸 궁합 초대: ${f.name}의 유형은 <b>${CEO[f.code].name}</b></p>` : r ? h`<p class="bub">${josa(r.name, '이', '가')} 보낸 도전장: "${r.brand}" ${r.months}개월, 잔고 <b>${won(Math.max(0, r.cash))}</b></p>` : h`<p class="flag">시작은 쉽지만 성공은 쉽지 않은 게임</p>`}
+  ${guest ? h`<h1>${title}</h1>` : h`<h2 class="h1">${title}</h2>`}<p class="lead">경쟁이 세지는 24개월을 버티고, 원금을 지키세요.</p>
   <div class="row">${r ? h`<button class="pbtn go" data-act="accept">${r.item ? '같은 아이템으로 도전하기' : '도전하기'}</button>` : ''}${guest ? '' : saved}<button class="pbtn ${f ? 'go' : ''}" ${test[0] === 'me' ? h`data-go="me"` : h`data-act="quiz"`}>${test[1]}</button><button class="pbtn" data-act="own">바로 창업하기</button>${guest ? saved : ''}${g?.over ? h`<button class="pbtn" data-go="result">지난 결과 보기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : ''}</div>
   ${st.me ? h`<p class="tiny sub"><button class="link" data-act="quiz">테스트 다시 하기</button></p>` : ''}</div>
-  <section class="case"><p class="case-h"><b>실제 게임 플레이 사례</b><span>12개월차</span></p><h2>조회수 140만인데 현금은 244만원 감소?!</h2><dl><div class="up"><dt>이번 달 매출</dt><dd>893만원</dd></div><div class="down"><dt>이번 달 현금 변화</dt><dd>-244만원</dd></div></dl>
-  <div class="fox">${pic(personSvg('TGW', ANIMALS.TGW.name))}<p class="bub">조회수는 터졌는데 통장도 터짐.</p></div><p class="tiny sub">북미 진출 비용 250만원이 나갔고 주문 252건을 놓친 달입니다. 게임 계산값이며 실제 수익을 뜻하지 않습니다.</p></section></section>`;
-  return h`<div class="stack fun home">${guest ? game : live ? h`<p class="resume">${g.cfg.brand.name} ${g.month}개월차 가게가 기다리고 있습니다. <button class="link" data-go="play">이어서 운영하기</button></p>` : ''}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${post(st)}
-  <div id="slot"></div>${guest ? '' : game}
-  <section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
+  ${proofCase()}</section>`;
+  return h`<div class="stack fun home">${guest ? game : eve(st)}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${post(st)}
+  ${guest ? '' : proof(st)}<div id="slot"></div>
+  ${hall(st)}<details class="more1"><summary>사장님 여덟 유형과 가게가 크는 단계</summary><div class="stack"><section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
+  <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section></div></details>
   <div class="tiles"><a class="tile owl" href="${page('market')}">${pic(personSvg('PCF', ''))}<span><b>시장 탐정</b>질문마다 AI가 부르는 이름이 어떻게 다른지 견주기</span></a><button class="tile" data-act="friend">${pic(personSvg('TCF', ''))}<span><b>친구와 CEO 대결</b>서로의 창업 기록, 누가 더 잘했을까?</span></button></div>
   <div class="notebox" data-notes="home"></div>
-  <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section>
-  ${hall(st)}
   <details class="plans"><summary>가격, 원가, 진출할 나라까지 직접 정하고 시작하기</summary><div class="stack">${demo(st)}
   <div class="presets"><button class="preset" data-act="new"><b>처음부터 직접 설정</b><span class="sub">제품, 돈, 판매처, 나라를 하나씩 정합니다</span></button>${PRESETS.map(p => h`<button class="preset" data-act="preset" data-id="${p.id}"><b>${p.title}</b><span class="sub">${p.sub}</span><span class="tiny">자본금 ${won(p.cfg.founder.capital)}, 주 ${p.cfg.founder.hours}시간</span></button>`)}</div></div></details></div>`;
 }
@@ -77,7 +83,7 @@ function clue(d) { // 시장 탐정에서 가져온 발견과 첫 전략
   const src = link('ko', 'q', c.slug);
   return h`<section class="clue"><p class="tiny"><b>시장 탐정의 발견</b> ${tag('real')} <span class="sub">${c.week} 주까지 4주 측정</span> <a href="${src}" target="_blank" rel="noopener">원본</a></p><h2>노리는 질문: "${c.text}"</h2><p>${c.lost ? h`${c.name} ${c.lost[0]}위 <b>${c.lost[1]}</b>, 이 질문에는 한 번도 나오지 않았습니다. ` : ''}지금 가장 자주 불리는 이름은 ${c.top.map(([n, a, b], i) => h`${i ? ', ' : ''}<b>${n}</b> ${a}/${b}`)}입니다.</p>
   ${d.order ? '' : h`<span class="lab">어떻게 알릴까요?</span><div class="opts">${Object.entries(TACTICS).map(([k, v]) => h`<button type="button" class="opt" data-act="how" data-id="${k}" aria-pressed="${k === d.how}"><b>${v.name}</b><span>${v.note}</span></button>`)}</div>`}
-  <p class="tiny sub">${c.cites.length ? `글을 쓸 곳은 AI가 이 분야에서 가장 많이 인용한 ${c.cites.map(([t, s]) => `${SOURCE_TYPES[t] || '기타'} ${Math.round(s * 100)}%`).join(', ')}로 잡습니다. ` : ''}${d.order ? '' : '전략은 첫 달 계획이 되고 달마다 바꿀 수 있습니다. '}경쟁 순위와 난이도는 질문 하나가 아니라 분야 전체로 계산합니다. ${tag('calc')}</p></section>`;
+  <p class="tiny sub">${c.cites.length ? `글을 쓸 곳은 AI가 이 분야에서 가장 많이 인용한 ${c.cites.map(([t, s]) => `${SOURCE_TYPES[t] || '기타'} ${Math.round(s * 100)}%`).join(', ')}로 잡습니다. ` : ''}${d.order ? '' : '전략은 첫 달 계획이 되고 달마다 바꿀 수 있습니다. '}경쟁 순위와 난이도는 분야 전체로 계산하고, 일곱째 달부터 세지는 경쟁은 이 질문의 1위가 자주 나올수록 세게 잡습니다. ${tag('calc')}</p></section>`;
 }
 export function friendBox(st) {
   const g = st.game, done = g?.over;
@@ -150,9 +156,9 @@ export function versus(st) {
 }
 export function hall(st) { // 기록실: 모은 카드, 업적, 지난 가게
   const A = st.album; if (!A?.runs.length) return ''; const n = Object.keys(A.badges).length;
-  return h`<section class="hall"><h2>내 기록실</h2><p class="sub">카드 ${Object.keys(A.cards).length} / 8장, 업적 ${n} / ${ALL}개. 문을 닫아도 여기에 남습니다.</p><div class="cast">${CODES.map(c => { const k = A.cards[c]; return h`<div class="${k ? 'have' : 'none'}" style="${k ? `background:${TIERS[k.tier][1]}` : ''}">${pic(personSvg(c))}<b>${k ? CEO[c].name : '???'}</b>${k ? h`<span class="tiny">${TIERS[k.tier][0]}${k.n > 1 ? `, ${k.n}번` : ''}</span>` : ''}</div>`; })}</div>
-  <ul class="runs">${A.runs.slice(0, 5).map(r => h`<li><b>${r.brand}</b><span>${r.dead ? `${r.months}개월 만에 폐업` : `24개월 생존, ${r.level}`}</span><span class="num">${won(r.cash)}</span></li>`)}</ul></section>`;
+  return h`<section class="hall"><h2>내 기록실</h2><p class="sub">카드 ${Object.keys(A.cards).length} / 8장, 업적 ${n} / ${ALL}개, 엔딩 ${Object.keys(A.ends || {}).length} / ${ENDINGS.length}가지. 문을 닫아도 여기에 남습니다.</p>${endsShelf(st)}<div class="cast">${CODES.map(c => { const k = A.cards[c]; return h`<div class="${k ? 'have' : 'none'}" style="${k ? `background:${TIERS[k.tier][1]}` : ''}">${pic(personSvg(c))}<b>${k ? CEO[c].name : '???'}</b>${k ? h`<span class="tiny">${TIERS[k.tier][0]}${k.n > 1 ? `, ${k.n}번` : ''}</span>` : ''}</div>`; })}</div>
+  <ul class="runs">${A.runs.slice(0, 5).map(r => h`<li><b>${r.brand}</b><span>${r.end ? `${r.end}, ` : ''}${r.dead ? `${r.months}개월 만에 폐업` : `24개월 생존, ${r.level}`}</span><span class="num">${won(r.cash)}</span></li>`)}</ul></section>`;
 }
-export const finale = st => { const g = st.game, v = levelOf(g.ledger, g.cfg.home); return h`<section class="card fun"><div class="fin">${pic(shopSvg(v.i, g.cfg.look || 0, g.cfg.brand.name, v.name))}<div><h2>${v.name}까지 키웠습니다</h2>${badges(g)}<div class="row"><button class="pbtn go" data-act="share" data-id="vs">친구에게 도전장 보내기</button><button class="pbtn" data-go="${st.me ? 'me' : 'home'}">${st.me ? '다른 아이템 고르기' : '유형 테스트 하기'}</button></div></div></div></section>`; };
+export const finale = st => { const g = st.game, v = levelOf(g.ledger, g.cfg.home); return h`<section class="card fun"><div class="fin">${pic(shopSvg(v.i, g.cfg.look || 0, g.cfg.brand.name, v.name))}<div><h2>${v.name}까지 키웠습니다</h2><details data-keep="bdg" ${st.bdg ? 'open' : ''}><summary>업적 ${badgesOf(g).filter(b => b.month).length}개와 받은 보상 보기</summary>${badges(g)}</details><div class="row"><button class="pbtn go" data-act="share" data-id="vs">친구에게 도전장 보내기</button><button class="pbtn" data-go="${st.me ? 'me' : 'home'}">${st.me ? '다른 아이템 고르기' : '유형 테스트 하기'}</button></div></div></div></section>`; };
 
 export const shareBox = (st, kind, url) => h`<h2>${kind === 'ceo' ? '친구와 창업 궁합 보기' : '친구에게 도전장 보내기'}</h2><p style="margin:6px 0 14px">${kind === 'ceo' ? '친구가 링크를 열고 테스트를 하면 둘의 궁합이 나옵니다. 친구가 자기 링크를 보내 주면 나도 볼 수 있습니다.' : '친구가 링크를 열면 내 기록에 도전할 수 있습니다.'}</p><form id="shareform" data-id="${kind}"><div class="f"><label for="nick">친구에게 보일 이름 (안 적어도 됩니다)</label><input id="nick" type="text" maxlength="10" value="${st.nick || ''}" autocomplete="off" placeholder="별명 10자까지"></div><p class="sub tiny" style="margin:8px 0 14px">링크에는 별명과 ${kind === 'ceo' ? '유형 점수' : '가게 이름, 결과 숫자'}만 들어가고 서버에는 저장하지 않습니다.</p>${/^(localhost|127\.|\[::1)/.test(location.hostname) ? h`<p class="warn tiny" style="margin-bottom:14px">지금 주소(${location.host})는 이 컴퓨터에서만 열립니다. 공개 주소에서 보내야 친구가 볼 수 있습니다.</p>` : ''}<div class="row"><button class="btn go">${navigator.share && matchMedia('(pointer:coarse)').matches ? '보내기' : '링크 복사'}</button><button type="button" class="btn" data-act="close">닫기</button></div></form><p id="sharemsg" class="tiny" style="overflow-wrap:anywhere;margin-top:10px" role="status"></p>`;
