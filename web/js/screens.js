@@ -4,8 +4,10 @@ import { worldMap } from './map.js';
 import { MARKETS, MARKET_FIELDS, KINDS } from './markets.js';
 import { MONTHS, unitEconomics } from './engine.js';
 import { FACTORS, VIS } from './labels.js';
+import { SPENT } from './api.js';
 import { marketPanel } from './market.js';
 import { planPanel, actBar } from './plan.js';
+import { coach, tourAt } from './tour.js';
 export { setup, econ, rangeNote } from './setup.js';
 export { research } from './research.js';
 export { planOut, timeBox } from './plan.js';
@@ -36,7 +38,7 @@ export function foot(st) {
 }
 
 export const loading = (msg, v) => h`<div class="load"><h2>시장을 조사하고 있습니다</h2><progress max="1" value="${v || 0}"></progress><p class="sub" aria-live="polite">${msg}</p></div>`;
-export const failed = (msg, code, editable) => h`<div class="load"><h2>실제 데이터를 받지 못했습니다</h2><p>${msg}</p><div class="row" style="justify-content:center"><button class="btn go" data-act="research">다시 시도</button>${['NO_KEY', 'UNAUTHORIZED'].includes(code) && editable ? h`<button class="btn" data-act="settings">키 연결</button>` : ''}<button class="btn" data-act="usesample">예시 데이터로 계속</button></div></div>`;
+export const failed = (msg, code, editable) => h`<div class="load"><h2>${SPENT.includes(code) ? '오늘은 이 분야를 새로 조사할 수 없습니다' : '실제 데이터를 받지 못했습니다'}</h2><p>${msg}</p><div class="row" style="justify-content:center">${SPENT.includes(code) ? h`<button class="btn go" data-go="setup">저장해 둔 분야 고르기</button>` : h`<button class="btn go" data-act="research">다시 시도</button>`}${['NO_KEY', 'UNAUTHORIZED'].includes(code) && editable ? h`<button class="btn" data-act="settings">키 연결</button>` : ''}<button class="btn" data-act="usesample">예시 데이터로 계속</button></div></div>`;
 
 export const letterBox = (t, body) => h`<h2>${t}</h2><p class="sub" style="margin:6px 0 10px">이 브라우저에서는 바로 복사하지 못했습니다. 아래 글을 길게 눌러 복사하세요.</p><textarea readonly rows="8" aria-label="${t}">${body}</textarea><div class="row" style="margin-top:12px"><button class="btn go" data-act="close">닫기</button></div>`;
 
@@ -58,7 +60,7 @@ export function play(st) {
     books: () => h`${partnerCard(st)}${L.length ? h`<section class="card"><h2>통장 잔고 ${tag('calc')}</h2>${lineChart({ months: L.map(x => x.month), series: [{ name: '잔고', color: S1, v: L.map(x => x.cash) }], label: '월별 통장 잔고', height: 200, wide: !big })}</section>` : ''}${st.brief ? h`<p class="sub tiny">평범한 달의 결과창을 건너뛰고 있습니다. <button class="link" data-act="unbrief">다시 보기</button></p>` : ''}<section class="card"><h2>업적과 보상</h2>${badges(g)}</section>`,
   };
   return h`<div class="play ${big ? 'big' : ''}"><div class="stack">
-  <section class="dash" aria-label="현황">${scene(st)}${dials(g)}
+  <section class="dash" aria-label="현황">${scene(st)}${dials(g, tourAt(st) === 'num' ? 'cash' : '')}${coach(st, 'num')}
   <div class="ticks" role="img" aria-label="${MONTHS}개월 중 ${g.month}개월 지남">${Array.from({ length: MONTHS }, (_, i) => h`<i class="${i < L.length ? (L[i].profit >= 0 ? 'up' : 'down') : i === L.length ? 'now' : ''}" title="${i + 1}개월${L[i] ? ` ${won(L[i].profit)}` : ''}"></i>`)}</div>${g.cfg.quick || view !== 'market' ? '' : world}</section>
   <div class="tabs" role="group" aria-label="자세히 볼 것">${Object.entries(VIEWS).filter(([k]) => !(big && k === 'todo')).map(([k, t]) => h`<button data-act="view" data-id="${k}" id="v-${k}" aria-pressed="${k === view}">${t}${dot[k] && k !== view ? h`<i><span class="vh">새 소식 있음</span></i>` : ''}</button>`)}</div>
   ${body[view]()}</div>${big ? h`<aside class="card" id="plan">${planPanel(st)}${actBar(st)}</aside>` : actBar(st)}</div>`;

@@ -5,6 +5,7 @@ import { QUESTIONS, INTERESTS, STYLES, STEPS, CEO, STATS, recommend, match, item
 import { personSvg, shopSvg, iconSvg, townSvg, sceneSvg, faceSvg, LOOKS } from './pixel.js';
 import { ANIMALS } from './animals.js';
 import { TYPES, MONEY } from './guide.js';
+import { coach, here } from './tour.js';
 import { TONES, MARKETS, SOURCE_TYPES } from './markets.js';
 import { sourceFit, topCites, citesText, link } from './genrank.js';
 import { PRESETS } from './sample.js';
@@ -93,7 +94,7 @@ export function shopnew(st) {
   <div><span class="lab">간판 색</span><div class="row">${LOOKS.map((c, i) => h`<button type="button" class="sw" style="background:${c}" data-act="look" data-id="${i}" aria-pressed="${i === d.look}" aria-label="간판 색 ${i + 1}"></button>`)}</div></div>
   ${d.order ? h`<p class="note">계산서에서 가져온 값: 첫 재고 <b>${int(d.order.n)}개</b>, 원가 ${won(d.order.cost)}, 판매가 ${won(d.order.price)}, 광고비 월 ${won(d.order.ads)}. <button type="button" class="link" data-act="noorder">게임 기본값으로 하기</button></p>` : h`<div><span class="lab">가격</span><div class="opts">${t.price.map((x, i) => h`<button type="button" class="opt" data-act="dprice" data-id="${i}" aria-pressed="${i === d.price}"><b>${won(x)}</b><span>${words[i]}</span></button>`)}</div></div>`}
   <div><span class="lab">가게 분위기</span><div class="opts">${Object.entries(TONES).map(([k, v]) => h`<button type="button" class="opt" data-act="dtone" data-id="${k}" aria-pressed="${k === d.tone}"><b>${v.name}</b><span>${v.note}</span></button>`)}</div></div>
-  ${st.key ? h`<div><span class="lab">AI 순위를 겨룰 분야 ${tag('real')}</span>${!cat ? h`<p class="sub tiny">젠랭크에서 찾는 중입니다</p>` : cat.length ? h`<div class="chips">${cat.map(c => h`<button type="button" class="chip" data-act="dcat" data-id="${c.key}" data-name="${c.name}" aria-pressed="${d.category?.key === c.key}">${c.name} (${c.brands}개 브랜드)</button>`)}</div>` : h`<p class="sub tiny">맞는 분야를 찾지 못해 지어낸 예시 브랜드와 겨룹니다. 제품 이름을 바꾸거나 자세한 설정에서 직접 찾을 수 있습니다.</p>`}</div>` : ''}</div>
+  ${st.key ? h`<div><span class="lab">AI 순위를 겨룰 분야 ${tag('real')}</span>${!cat ? h`<p class="sub tiny">젠랭크에서 찾는 중입니다</p>` : cat.length ? h`<div class="chips">${cat.map(c => h`<button type="button" class="chip" data-act="dcat" data-id="${c.key}" data-name="${c.name}" aria-pressed="${d.category?.key === c.key}">${c.name}${c.brands ? ` (${c.brands}개 브랜드)` : ''}</button>`)}</div>${st.catsSaved ? h`<p class="sub tiny">오늘 새로 조사할 수 있는 횟수를 다 써서, 저장해 둔 분야의 실제 자료로 겨룹니다.</p>` : ''}` : h`<p class="sub tiny">${st.catsSaved ? '오늘 새로 조사할 수 있는 횟수를 다 썼고 저장해 둔 분야에는 맞는 것이 없어' : '맞는 분야를 찾지 못해'} 지어낸 예시 브랜드와 겨룹니다. 제품 이름을 바꾸거나 자세한 설정에서 직접 찾을 수 있습니다.</p>`}</div>` : ''}</div>
   <div class="row"><button class="pbtn go">가게 열기</button><button type="button" class="link" data-act="detail">자본금, 원가까지 자세히 정하기</button></div></form>
   <aside class="stick prev" id="prev">${preview(st)}</aside></div>`;
 }
@@ -112,7 +113,7 @@ function relief(st, k) { // 놓친 주문을 줄이는 단추
 export function news(st) {
   const g = st.game, list = newsOf(g);
   const way = Object.hasOwn(TACTICS, g.cfg.clue?.how || '') ? TACTICS[g.cfg.clue.how] : null; // 계산서에서 온 가게는 고른 전략이 없다
-  if (!g.month) return h`<section class="news"><h2>첫 달 준비</h2>${g.cfg.clue ? h`<p class="note">${way ? h`시장 탐정 전략 <b>${way.name}</b>: ${way.note} ` : g.cfg.ads != null ? '계산서에 적은 수량, 값, 광고비로 시작합니다. ' : ''}노리는 질문은 "${g.cfg.clue.text}"입니다.</p>` : ''}<ol><li><b>홍보</b> 하나, <b>과제</b> 하나를 고릅니다.</li><li><b>1개월차 실행</b>을 누르면 한 달이 지나갑니다.</li><li>숫자를 누르면 무슨 뜻인지 나옵니다.</li></ol></section>`;
+  if (!g.month) return h`<section class="news"><h2>첫 달 준비</h2>${g.cfg.clue ? h`<p class="note">${way ? h`시장 탐정 전략 <b>${way.name}</b>: ${way.note} ` : g.cfg.ads != null ? '계산서에 적은 수량, 값, 광고비로 시작합니다. ' : ''}노리는 질문은 "${g.cfg.clue.text}"입니다.</p>` : ''}<p class="sub">한 달을 보내면 여기에 소식이 쌓입니다.</p></section>`;
   return list.length ? h`<section class="news" aria-live="polite"><h2>${g.month}개월차 소식</h2><ul>${list.map(x => h`<li>${pic(iconSvg({ level: 'popup', viral: 'reels', rank: 'cup', badge: 'badge' }[x.k] || x.icon || 'reels'))}<div><b>${x.t}</b>${x.d ? h`<span>${x.d}</span>` : ''}${x.act ? relief(st, x.act) : ''}</div></li>`)}</ul></section>` : '';
 }
 export function rankCard(st, id) {
@@ -129,7 +130,7 @@ export function badges(g) { return h`<div class="badges">${badgesOf(g).map(b => 
 export function buzzPick(st, id) {
   const g = st.game, p = st.plan.buzz, tab = BUZZ.find(b => b.id === (st.buzzTab || p?.id)) || BUZZ[0], list = BUZZ.filter(b => !b.goods || g.cfg.product.kind === 'goods'), many = Object.values(g.markets).filter(m => m.open).length > 1;
   const views = o => o.live ? `팔로워 ${int(fansOf(g))}명 중 약 ${int(fansOf(g) * o.live)}명` : o.meet ? `약 ${int(o.meet)}명이 직접 봄` : `보통 조회수 ${int(o.views)}회, 터질 확률 ${Math.round(o.viral * 100)}%`;
-  return h`<section><h3>이달의 홍보 <span class="sub">하나</span>${many ? h` <span class="sub">${MARKETS[id].name}에서</span>` : ''}</h3><div class="bz" role="group" aria-label="홍보 종류">${list.map(b => h`<button data-act="buzztab" data-id="${b.id}" aria-pressed="${b.id === tab.id}">${pic(iconSvg(b.id))}<b>${b.name}</b></button>`)}</div>
+  return h`<section class="${here(st, 'buzz')}">${coach(st, 'buzz')}<h3>이달의 홍보 <span class="sub">하나</span>${many ? h` <span class="sub">${MARKETS[id].name}에서</span>` : ''}</h3><div class="bz" role="group" aria-label="홍보 종류">${list.map(b => h`<button data-act="buzztab" data-id="${b.id}" aria-pressed="${b.id === tab.id}">${pic(iconSvg(b.id))}<b>${b.name}</b></button>`)}</div>
   <p class="sub tiny">${tab.note}. ${tab.hours}시간이 듭니다. ${tag('guess')}</p>${tab.opts.map(o => { const on = p?.id === tab.id && p.opt === o.id, ok = canBuzz(g, { ...buzzOf({ id: tab.id, opt: o.id }), at: id }); return h`<button class="pj" data-act="buzz" data-id="${tab.id}" data-opt="${o.id}" data-at="${id}" aria-pressed="${on}" ${ok || on ? '' : 'disabled'}><b>${o.name}</b>${on ? h`<span>${o.hint}</span>` : ''}<span class="get">${views(o)}</span><span>${o.cost ? `${won(costOf(g, { ...o, id: tab.id }))}${costOf(g, { ...o, id: tab.id }) < o.cost ? ' (업적 할인)' : ''}` : '0원'}${ok || on ? '' : ', 지금은 통장이 모자랍니다'}</span></button>`; })}</section>`;
 }
 

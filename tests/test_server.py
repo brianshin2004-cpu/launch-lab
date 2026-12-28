@@ -13,7 +13,7 @@ class Fake(BaseHTTPRequestHandler):
     def do_GET(self):
         HITS.append((self.path, self.headers.get("Authorization")))
         st = MODE["status"] if self.headers.get("Authorization") == f"Bearer {GOOD}" else 401
-        b = json.dumps({"ok": 1, "path": self.path} if st == 200 else {"error": "x", "code": "Y"}).encode()
+        b = json.dumps({"ok": 1, "path": self.path} if st == 200 else {"error": "x", "code": MODE.get("code", "Y")}).encode()
         self.send_response(st); self.send_header("X-Quota-Remaining", "87")
         if st == 429: self.send_header("Retry-After", MODE.get("wait", "17"))
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -81,7 +81,7 @@ class T(unittest.TestCase):
     def test_public_budget(self):
         p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, DAILY_LIMIT="3", VISITOR_LIMIT="2")
         def go(q, who):
-            r = urllib.request.Request(f"http://127.0.0.1:{p}/api/gr/categories?language=ko&q={q}", headers={"X-Forwarded-For": f"9.9.9.9, {who}"})
+            r = urllib.request.Request(f"http://127.0.0.1:{p}/api/gr/categories/{q}/matrix?language=ko", headers={"X-Forwarded-For": f"9.9.9.9, {who}"})
             try:
                 with urllib.request.urlopen(r) as x: return x.status, ""
             except urllib.error.HTTPError as x: return x.code, json.loads(x.read())["code"]
@@ -152,6 +152,28 @@ class T(unittest.TestCase):
         for x in ("en", "ja", "en"): self.assertEqual(json.loads(self.req(f"/api/gr/runs?language={x}")[1])["code"], "OFFLINE")
         s, b = self.req(a); self.assertEqual(s, 200); self.assertTrue(json.loads(b)["stale"]); self.assertEqual(len(HITS), 1)
         self.fake.RequestHandlerClass = Fake
+
+    def test_spent_quota_shows_saved_real_data(self):
+        """하루 한도가 끝나면 젠랭크에 더 묻지 않고, 보관한 실제 자료가 있는 분야는 그것으로 답한다. 없는 분야는 없다고 한다"""
+        kept = json.loads((ROOT / "shared/market.json").read_text("utf8")); cat = kept["products-home-decor"]
+        MODE.update(status=429, code="QUOTA_EXCEEDED", wait="3600"); self.addCleanup(MODE.pop, "code"); self.addCleanup(MODE.pop, "wait")
+        p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, DAILY_LIMIT="2"); HITS.clear()
+        get = lambda a: (lambda r: (r[0], json.loads(r[1])))(self.req("/api/gr" + a, p=p))  # noqa: E731
+        s, b = get("/categories?language=ko"); self.assertEqual((s, b["stale"], b["saved"]), (200, True, True))
+        self.assertEqual(sorted(c["key"] for c in b["data"]["categories"]), sorted(k for k in kept if ":" not in k))
+        s, b = get("/categories/products-home-decor/matrix?language=ko&limit=50"); self.assertEqual((s, b["saved"], b["data"]["window"]["to_week"]), (200, True, cat["week"]))
+        self.assertEqual([(r["slug"], r["rank"], r["total"]["mentions"], r["total"]["trials"]) for r in b["data"]["rows"]], [(x["slug"], x["rank"], x["mentions"], x["trials"]) for x in cat["brands"]])
+        s, b = get("/categories/products-home-decor/citations?language=ko&limit=20&urls=0"); self.assertEqual([[t["type"], t["by_model"][0]["responses"], t["by_model"][0]["answers"]] for t in b["data"]["types"]], cat["types"])
+        s, b = get("/categories/products-home-decor/questions?language=ko&limit=100"); self.assertEqual([(q["slug"], q["volume"]) for q in b["data"]["questions"]], [(q["slug"], q["volume"]) for q in cat["questions"]]); self.assertEqual(b["data"]["total"], cat["asked"])
+        self.assertEqual(get("/categories/products-home-decor/matrix?language=ja&limit=50")[1]["data"]["window"]["to_week"], kept["ja:products-home-decor"]["week"])
+        for a in ("/categories/products-pets-toys/matrix?language=en", "/categories/software-education/matrix?language=ko", "/questions/a-b/results?language=ko"):
+            s, b = get(a); self.assertEqual((s, b["code"]), (429, "QUOTA_EXCEEDED"), a); self.assertTrue(0 < b["retry_after_seconds"] <= 3600)
+        self.assertEqual(len(HITS), 1)  # 한 번 거절당하면 끝날 때까지 다시 묻지 않는다
+
+    def test_visitor_limit_shows_saved_real_data(self):
+        p = self.start(PUBLIC="1", GENRANK_API_KEY=GOOD, DAILY_LIMIT="0")
+        s, b = self.req("/api/gr/categories/products-home-decor/matrix?language=ko", p=p); self.assertEqual(s, 200); self.assertTrue(json.loads(b)["saved"])
+        s, b = self.req("/api/gr/categories/software-education/matrix?language=ko", p=p); self.assertEqual((s, json.loads(b)["code"]), (429, "BUSY")); self.assertEqual(HITS, [])
 
     def test_stop_finishes_open_answers(self):
         """새 버전을 올릴 때: 답하던 것은 마치고, 새 연결은 받지 않고, 스스로 꺼진다"""

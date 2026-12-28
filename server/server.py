@@ -60,6 +60,11 @@ def today():
     return int((time.time() + 9 * 3600) // 86400)
 
 
+def to_midnight():
+    """한국 시간 밤 12시까지 남은 초. 이때 하루 한도가 다시 찬다"""
+    return int(86400 - (time.time() + 9 * 3600) % 86400) + 1
+
+
 class Budget:
     """공개 서버에서 한 사람이나 봇이 젠랭크 하루 한도를 다 쓰지 못하게 한다. 저장된 답은 세지 않는다."""
 
@@ -82,6 +87,7 @@ KEYS = KeyStore()
 BUDGET = Budget(int(os.environ.get("DAILY_LIMIT", "90")), int(os.environ.get("VISITOR_LIMIT", "30"))) if PUBLIC else None
 QUOTA = {}
 LOCKS, LOCKS_GUARD = weakref.WeakValueDictionary(), threading.Lock()  # 다 쓴 자물쇠는 저절로 사라져 메모리가 늘지 않는다
+SPENT = {"until": 0.0}  # 젠랭크가 하루나 한 달 한도를 다 썼다고 하면 이때까지는 묻지 않는다. 거절당할 요청에 방문자 몫을 쓰지 않는다
 REST = {"until": 0.0}  # 젠랭크에 연결되지 않으면 이때까지는 다시 묻지 않는다. 방문자마다 25초씩 기다리지 않게 한다
 
 
@@ -146,9 +152,14 @@ def fetch(path, query, who="", ttl=TTL):
             return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (401, {"error": "키가 없습니다", "code": "NO_KEY"})
         if time.time() < REST["until"]:
             return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (502, {"error": "젠랭크에 연결하지 못했습니다", "code": "OFFLINE"})
+        if time.time() < SPENT["until"]:
+            return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (429, {"error": "젠랭크 사용량을 다 썼습니다", "code": "QUOTA_EXCEEDED", "retry_after_seconds": int(SPENT["until"] - time.time()) + 1})
         if BUDGET and not BUDGET.take(who):
-            return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (429, {"error": "오늘의 조사 횟수를 다 썼습니다", "code": "BUSY"})
+            return (200, {"data": old["data"], "at": old["at"], "stale": True}) if old else (429, {"error": "오늘의 조사 횟수를 다 썼습니다", "code": "BUSY", "retry_after_seconds": to_midnight()})
         status, body = call(path, query)
+        if body.get("code") == "QUOTA_EXCEEDED":
+            wait = body.get("retry_after_seconds")
+            SPENT["until"] = time.time() + min(wait if isinstance(wait, int) and wait > 0 else 600, to_midnight())  # 하루에 한 번은 다시 물어본다
         if status == 0:
             REST["until"] = time.time() + 20
         if status == 200:
@@ -163,6 +174,16 @@ def fetch(path, query, who="", ttl=TTL):
         if old and status in (0, 429, 500, 503):
             return 200, {"data": old["data"], "at": old["at"], "stale": True}
         return status or 502, {k: body[k] for k in ("error", "code", "retry_after_seconds") if k in body}
+
+
+def for_game(path, query, who):
+    """한도가 끝났거나 젠랭크가 답하지 않으면, 자료 페이지에 쓰는 실제 자료로 잇는다. 화면은 saved 를 보고 보관본이라고 밝힌다"""
+    status, body = fetch(path, query, who)
+    if status >= 500 or body.get("code") in ("QUOTA_EXCEEDED", "BUSY"):
+        kept = market.saved(PAGES.store.now, path, query)
+        if kept:
+            return 200, {"data": kept, "at": 0, "stale": True, "saved": True}
+    return status, body
 
 
 def for_pages(path, query):
@@ -183,6 +204,8 @@ def for_pages(path, query):
 
 def spare():
     """남은 한도가 넉넉할 때만 뒤에서 다시 읽는다. 사람들이 게임에서 쓸 몫을 남긴다."""
+    if time.time() < SPENT["until"]:
+        return False
     if QUOTA.get("on") != today():  # 어제 적어 둔 숫자로 오늘을 막지 않는다. 한 번 물으면 새 숫자가 온다
         return bool(KEYS.key)
     left = lambda a, b: not QUOTA.get(b) or int(QUOTA.get(a, 0)) > int(QUOTA[b]) / 2  # noqa: E731
@@ -312,7 +335,7 @@ class Handler(BaseHTTPRequestHandler):
             path = u.path[len("/api/gr"):]
             if not allowed(path, q):
                 return self.send(404, {"error": "허용하지 않는 주소", "code": "NOT_ALLOWED"})
-            return self.send(*fetch(path, q, self.visitor()))
+            return self.send(*for_game(path, q, self.visitor()))
         path = urllib.parse.unquote(u.path)
         found = page(path)
         if not found:
@@ -377,6 +400,7 @@ class Handler(BaseHTTPRequestHandler):
         if status == 0:
             return self.send(502, {"error": "젠랭크에 연결하지 못했습니다. 인터넷을 확인해 주세요.", "code": "OFFLINE"})
         saved = KEYS.set(key)
+        SPENT["until"] = 0.0
         self.send(200, {"key": True, "saved": saved, "checked": status == 200})
 
 

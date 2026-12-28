@@ -25,7 +25,7 @@ export function signals(matrix, citations, questions, source = 'genrank') {
   }).filter(t => SOURCE_TYPES[t.type]).sort((a, b) => b.share - a.share);
   const qs = (questions?.questions || []).filter(q => q.status !== 'retired').map(q => ({
     text: String(q.text), slug: q.slug, intent: q.intent,
-    volume: num(q.signals?.naver_pc) + num(q.signals?.naver_mobile) + num(q.signals?.google),
+    volume: q.volume != null ? num(q.volume) : num(q.signals?.naver_pc) + num(q.signals?.naver_mobile) + num(q.signals?.google),
   })).sort((a, b) => b.volume - a.volume);
   const volume = qs.reduce((a, q) => a + q.volume, 0);
   return {
@@ -34,7 +34,7 @@ export function signals(matrix, citations, questions, source = 'genrank') {
     comp, types,
     domains: (citations?.domains || []).slice(0, 8).map(d => ({ domain: d.domain, type: d.type, responses: num(d.responses) })),
     questions: qs, questionsTotal: num(questions?.total) || qs.length, volume,
-    difficulty: difficultyOf(comp),
+    difficulty: matrix?.difficulty ?? difficultyOf(comp), // 보관본은 상위 10개뿐이라 전체로 계산해 둔 값을 쓴다
     demandMult: volume > 0 ? clamp(0.6 + 0.2 * (Math.log10(volume) - 2), 0.5, 1.5) : 1,
   };
 }

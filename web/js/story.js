@@ -35,9 +35,10 @@ const shift = (g, id, d) => { // 지난달과 견준 변화
   if (id === 'rank') { const x = spot(g, a), y = spot(g, b); return x && y && x !== y ? h`<small class="${t(y - x)}">${x < y ? '▲' : '▼'}${Math.abs(y - x)}</small>` : x && !y ? h`<small class="up">진입</small>` : ''; }
   const v = Math.round((d.s(a, g) || 0) - (d.s(b, g) || 0)); return v ? h`<small class="${t(v)}">${sign(v)}${id === 'cash' || id === 'revenue' ? won(Math.abs(v)) : int(Math.abs(v))}</small>` : '';
 };
-export function dials(g) { // 큰 숫자 넷은 늘 보이고, 나머지는 작게. 누르면 뜻이 나온다
+export function dials(g, at) { // at: 안내에서 짚어 줄 숫자
+  // 큰 숫자 넷은 늘 보이고, 나머지는 작게. 누르면 뜻이 나온다
   const list = Object.entries(DIAL).filter(([, d]) => !d.on || d.on(g)), say = d => `${d.name} ${d.v(g)}, ${d.say(g)}. 자세히 보기`;
-  return h`<div class="core">${CORE.map(id => { const d = DIAL[id]; return h`<button data-act="why" data-id="${id}" class="${d.warn?.(g) ? 'warnd' : ''}" aria-label="${say(d)}"><span class="k">${pic(iconSvg(d.icon))}${d.name}</span><span class="v ${d.bad?.(g) ? 'neg' : ''}">${d.v(g)}</span><span class="d">${shift(g, id, d) || d.say(g)}</span></button>`; })}</div>
+  return h`<div class="core">${CORE.map(id => { const d = DIAL[id]; return h`<button data-act="why" data-id="${id}" class="${d.warn?.(g) ? 'warnd' : ''} ${id === at ? 'here' : ''}" aria-label="${say(d)}"><span class="k">${pic(iconSvg(d.icon))}${d.name}</span><span class="v ${d.bad?.(g) ? 'neg' : ''}">${d.v(g)}</span><span class="d">${shift(g, id, d) || d.say(g)}</span></button>`; })}</div>
   <div class="subs">${list.filter(([id]) => !CORE.includes(id)).map(([id, d]) => { const w = d.warn?.(g); return h`<button data-act="why" data-id="${id}" class="${w ? 'warnd' : ''}" aria-label="${say(d)}">${pic(iconSvg(d.icon))}<span>${d.name.replace('제품 ', '').replace('고객 만족도', '만족도').replace('내 기력', '기력')}</span><b>${d.v(g)}</b>${d.bar ? h`<i class="meter"><i style="width:${Math.max(2, Math.min(100, d.bar(g))).toFixed(0)}%"></i></i>` : ''}</button>`; })}</div>`;
 }
 export function whyBox(st, id) {
@@ -78,7 +79,7 @@ export function snsCard(st) {
 
 // 경영 파트너. 할 일 옆에는 급할 때만 한마디 하고, 전체 이야기는 장부 탭에 둔다
 export function nudge(st) {
-  const g = st.game; if (g.over) return ''; if (!g.month) return h`<div class="nudge">${pic(faceSvg('mori'))}<p>홍보 하나, 과제 하나만 고르고 <b>1개월차 실행</b>을 누르세요. 나머지는 제가 채워 뒀습니다.</p></div>`;
+  const g = st.game; if (g.over || !g.month) return ''; // 첫 달은 tour.js 가 맡는다
   const n = notes(g, st.plan)[0]; return n?.w >= 6 ? h`<div class="nudge">${pic(faceSvg('mori', 'worry'))}<p>${n.t} <b>${n.q}</b></p></div>` : '';
 }
 export function partnerCard(st) {

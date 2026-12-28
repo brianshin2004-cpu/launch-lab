@@ -12,7 +12,7 @@ const start = (item, seed = 1) => E.newGame(Q.quickCfg(Q.itemOf(item), { brand: 
   ok('NPC 네 명', Object.keys(NPCS).sort().join() === Object.keys(file).sort().join());
   for (const k in file) ok('얼굴 그림 ' + k, [undefined, 'wow', 'worry', 'happy'].every(m => img(faceSvg(k, m)).join() === file[k]));
   const s = start('balm', 4), st = { game: s, plan: planOf(s), me: { code: 'TGW' }, folds: {}, log: [] };
-  ok('주변 사람들', img(V.friends(s)).join() === 'taeo,rina,yujin', img(V.friends(s))); ok('모리 한마디', img(V.nudge(st)).join() === 'mori'); ok('모리 상담', img(V.partnerCard(st)).join() === 'mori');
+  ok('주변 사람들', img(V.friends(s)).join() === 'taeo,rina,yujin', img(V.friends(s))); ok('모리 한마디', img((await import('../web/js/tour.js')).coach({ ...st, tour: 'on' }, 'buzz')).join() === 'mori'); ok('모리 상담', img(V.partnerCard(st)).join() === 'mori');
   let t = s; const pl = planOf(s, REELS); while (!t.pending) t = E.step(t, pl);
   for (const e of EVENTS) { const z = { ...st, game: { ...t, pending: e.id, ctx: { n: 12 } } }, want = file[e.who] ? [file[e.who], 'mori'] : ['mori']; ok(e.id + ' 사건 그림', img(V.eventBox(z, e)).join() === want.join(), img(V.eventBox(z, e))); }
 }

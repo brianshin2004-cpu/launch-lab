@@ -213,6 +213,26 @@ def seats(cats):
     } for k, c in cats if any(q["brands"] for q in c["questions"])]
 
 
+def saved(cats, path, query):
+    """하루 한도가 끝났을 때 게임에 줄 보관본. 젠랭크 응답과 같은 모양에 받은 숫자만 담는다. 보관하지 않은 것은 None
+
+    상위 10개와 질문 3개뿐이라 난이도는 전체로 계산해 둔 값을 함께 준다.
+    """
+    lang = query.get("language")
+    if path == "/categories":
+        return {"categories": [{"key": k, "name_ko": c["name"], "name_en": "", "level": 3, "saved": True} for k in CATEGORIES if (c := cats.get(k))], "total": len(CATEGORIES)} if lang == "ko" else None
+    m = re.match(r"^/categories/([a-z0-9-]+)/(matrix|citations|questions)$", path)
+    c = m and cats.get(m[1] if lang == "ko" else f"{lang}:{m[1]}")
+    if not c or not c["brands"]:
+        return None
+    if m[2] == "matrix":
+        return {"window": {"from_week": c["from"], "to_week": c["week"]}, "surfaces": [{"model_id": i, "name": n} for i, n in c["surfaces"].items()], "difficulty": round(difficulty(c), 4),
+                "rows": [{"slug": b["slug"], "name": b["name"], "rank": b["rank"], "total": {"mentions": b["mentions"], "trials": b["trials"]}} for b in c["brands"]]}
+    if m[2] == "citations":
+        return {"week_start": c["cite_week"], "types": [{"type": t, "by_model": [{"responses": a, "answers": b}]} for t, a, b in c["types"]], "domains": []}
+    return {"total": c["asked"], "questions": [{"slug": q["slug"], "text": q["text"], "status": "active", "volume": q["volume"]} for q in c["questions"]]}
+
+
 def order(v):
     """작은 것부터 매긴 순위. 같은 값은 가운데 순위를 나눠 갖는다"""
     return [sum(x < y for x in v) + (sum(x == y for x in v) + 1) / 2 for y in v]

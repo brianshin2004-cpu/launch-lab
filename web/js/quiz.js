@@ -139,9 +139,9 @@ const BY_TYPE = {
 };
 // 젠랭크 분야 목록에서 고를 만한 것. 우리말은 끝 낱말이 물건 이름이라 끝 낱말만 맞춰 본다 (앞 낱말까지 보면 '동네 핸드크림'이 '동네'에 붙는다)
 export function pickCats(d, list) {
-  const has = list.filter(c => c.brands >= 5 && c.name_ko), by = k => has.find(c => c.key === k), w = String(d.name || '').trim().split(/\s+/).pop(), hit = [];
+  const has = list.filter(c => (c.saved || c.brands >= 5) && c.name_ko), by = k => has.find(c => c.key === k), w = String(d.name || '').trim().split(/\s+/).pop(), hit = [];
   if (!d.item && w.length > 1) for (const c of has) { const t = c.name_ko.split(/[\s,·]+|및/).filter(x => x.length > 1), v = t.some(x => x === w) ? 3 : t.some(x => w.endsWith(x)) ? 2 : t.some(x => x.endsWith(w)) ? 1 : 0; if (v) hit.push([v * 10 + (t.length === 1 ? 5 : 0) + c.level, c]); }
-  const best = hit.sort((a, b) => b[0] - a[0] || b[1].brands - a[1].brands).slice(0, 2).map(x => x[1]);
+  const best = hit.sort((a, b) => b[0] - a[0] || (b[1].brands || 0) - (a[1].brands || 0)).slice(0, 2).map(x => x[1]);
   return [...new Set([by(d.category?.key), ...best, ...(itemOf(d.item)?.cats || BY_TYPE[d.type] || []).map(by)])].filter(Boolean).slice(0, 4).map(c => ({ key: c.key, name: c.name_ko, brands: c.brands }));
 }
 export const kindName = (kind, type) => MADE[kind][type].name;

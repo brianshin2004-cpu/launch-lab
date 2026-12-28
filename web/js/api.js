@@ -6,15 +6,17 @@ export class ApiError extends Error { constructor(code, msg, wait) { super(msg);
 const TEXT = {
   NO_KEY: '젠랭크 키가 없습니다. 오른쪽 위 "키 연결"에서 넣어 주세요.',
   UNAUTHORIZED: '젠랭크가 키를 거절했습니다. 키를 새로 발급했다면 다시 넣어 주세요.',
-  QUOTA_EXCEEDED: '오늘 또는 이번 달 젠랭크 사용량을 다 썼습니다. 이미 받은 분야는 계속 볼 수 있습니다.',
-  BUSY: '오늘 이 사이트에서 새로 조사할 수 있는 횟수를 다 썼습니다. 이미 조사된 분야는 볼 수 있습니다.',
+  QUOTA_EXCEEDED: '젠랭크에 물어볼 수 있는 횟수를 다 썼습니다.', BUSY: '오늘 이 사이트에서 새로 조사할 수 있는 횟수를 다 썼습니다.',
   RATE_LIMITED: '1분에 보낼 수 있는 요청을 넘었습니다.', OFFLINE: '젠랭크에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.',
   NOT_FOUND: '이 시장에는 이 분야 측정이 없습니다.', UNAVAILABLE: '젠랭크가 잠시 응답하지 않습니다.',
 };
+export const SPENT = ['QUOTA_EXCEEDED', 'BUSY']; // 오늘은 다시 눌러도 같은 답이 온다
+const when = s => (s > 100000 ? `${Math.round(s / 86400)}일 뒤` : s > 5400 ? `약 ${Math.round(s / 3600)}시간 뒤` : s > 0 ? '1시간쯤 뒤' : '한국 시간 밤 12시가 지나면');
+const spent = (code, wait) => `${TEXT[code]} ${when(wait)}에 다시 받을 수 있습니다. 그때까지는 저장해 둔 분야만 실제 자료로 볼 수 있습니다.`.replace('지나면에', '지나면');
 async function get(url) {
   let r, b;
   try { r = await fetch(url); b = await r.json(); } catch { throw new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다. 서버를 다시 켜 주세요.'); }
-  if (!r.ok) throw new ApiError(b.code || 'ERROR', TEXT[b.code] || b.error || '알 수 없는 오류', b.retry_after_seconds);
+  if (!r.ok) throw new ApiError(b.code || 'ERROR', SPENT.includes(b.code) ? spent(b.code, b.retry_after_seconds) : TEXT[b.code] || b.error || '알 수 없는 오류', b.retry_after_seconds);
   return b;
 }
 // 서버 없이 화면만 올린 곳(GitHub Pages)에서는 예시 데이터로만 돈다
@@ -28,7 +30,7 @@ export async function saveKey(key) {
   if (!r.ok) throw new ApiError(b.code, b.error);
   return b;
 }
-export const categories = async () => (await gr('/categories', 'ko')).data.categories || [];
+export const categories = async () => { const r = await gr('/categories', 'ko'), L = r.data.categories || []; L.saved = !!r.saved; return L; };
 export const findBrand = async (name, language) => (await gr('/entities/search', language, { q: name, limit: 5 })).data.entities || [];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -65,11 +67,12 @@ export async function loadSignals(cfg, useReal, say = () => {}, only) {
         const msg = `${MARKETS[id].name} ${what} 읽는 중`; say(msg, done / total);
         got.push(await patient(() => gr(k + path, lang, q), m => say(m, done / total))); done++;
       }
-      out[id] = signals(got[0].data, got[1].data, got[2].data); out[id].stale = got.some(g => g.stale);
+      out[id] = signals(got[0].data, got[1].data, got[2].data); out[id].stale = got.some(g => g.stale); out[id].saved = got.some(g => g.saved);
       if (!out[id].comp.length) { out[id] = { ...assumedSignals(), missing: true }; }
     } catch (e) {
-      if (e.code !== 'NOT_FOUND') throw e;
-      out[id] = { ...assumedSignals(), missing: true }; done += 3 - got.length;
+      const later = SPENT.includes(e.code) && id !== ids[0]; // 첫 시장은 읽었는데 한도가 끝난 것. 나머지는 가정값으로 두고 나중에 다시 읽는다
+      if (e.code !== 'NOT_FOUND' && !later) throw e;
+      out[id] = { ...assumedSignals(), [later ? 'later' : 'missing']: true }; done += 3 - got.length;
     }
   }
   return out;

@@ -6,6 +6,7 @@ import { PROJECTS } from './projects.js';
 import { sourceFit } from './genrank.js';
 import { buzzPick } from './fun.js';
 import { nudge } from './story.js';
+import { coach, here, tourAt } from './tour.js';
 import { buzzOf, canBuzz, costOf } from './buzz.js';
 import { entryCost } from './state.js';
 
@@ -32,7 +33,7 @@ function projects(st) {
   const g = st.game, p = st.plan, last = g.ledger[g.ledger.length - 1]?.project, list = [...(st.tips?.projects || [])];
   if (p.project && !list.some(x => x.id === p.project.id && x.at === p.project.at)) list.push({ ...PROJECTS.find(x => x.id === p.project.id), at: p.project.at });
   const many = active(st).length > 1;
-  return h`<section><h3>이달의 과제 <span class="sub">하나</span></h3>
+  return h`<section class="${here(st, 'project')}">${coach(st, 'project')}<h3>이달의 과제 <span class="sub">하나</span></h3>
   ${list.map(x => { const on = p.project?.id === x.id && p.project.at === x.at; return h`<button class="pj" data-act="project" data-id="${x.id}" data-at="${x.at}" aria-pressed="${on}"><b>${x.name}${many ? ` · ${MARKETS[x.at].name}` : ''}</b><span class="get">${x.gain}</span><span>${x.cost ? won(x.cost) : '0원'}, ${x.hours}시간</span>${on ? h`<span>${x.why}</span>` : ''}${on && x.dCash != null ? h`<span>${x.months}달 뒤 예상: 주문 ${x.dOrders >= 0 ? '+' : '-'}${Math.abs(x.dOrders).toFixed(0)}건, 통장 <b class="${x.dCash >= 0 ? 'pos' : 'neg'}">${signed(x.dCash)}</b> ${tag('calc')}</span>` : ''}</button>`; })}
   ${list.length ? '' : h`<p class="sub tiny">지금 형편에 맞는 과제가 없습니다. 통장을 먼저 채우세요.</p>`}</section>`;
 }
@@ -50,7 +51,7 @@ export function planPanel(st) {
   if (g.over) return h`<h2>${g.over.kind === 'done' ? '24개월을 마쳤습니다' : '가게 문을 닫았습니다'}</h2><p style="margin:8px 0 16px" class="sub">${g.over.month}개월차에 끝났습니다.</p><button class="btn go" data-go="result" style="width:100%">결과 보기</button>`;
   const due = (st.road || []).find(r => !g.markets[r.id].open && !p.open.includes(r.id) && g.month + 1 >= r.month);
   const rest = h`<label class="ck"><input type="checkbox" data-plan="rest" ${p.rest ? 'checked' : ''}><div>이번 달은 쉬엄쉬엄<span>일을 65% 줄이고 기력을 되찾습니다. 지금 기력 ${Math.round(g.energy)}</span></div></label>`, fits = ids.map(id => [id, sourceFit(g.signals[id], p.focus)]);
-  return h`<div class="dl"><section><h2>${g.month + 1}개월차에 할 일</h2></section>${nudge(st)}
+  return h`<div class="dl"><section class="row between"><h2>${g.month + 1}개월차에 할 일</h2>${tourAt(st) || g.pending ? '' : h`<button class="link tiny" data-act="tour">안내 다시 보기</button>`}</section>${tourAt(st) ? '' : nudge(st)}
   ${due ? h`<section class="due"><b>${MARKETS[due.id].name} 진출을 검토할 때입니다</b><p class="tiny">시장 조사에서 ${due.month}개월차를 추천했습니다. 지금 형편으로 다시 계산해 보세요.</p><button class="btn small" data-act="sel" data-id="${due.id}" data-jump="market">${MARKETS[due.id].name} 검토하기</button></section>` : ''}
   ${buzzPick(st, st.sel && g.markets[st.sel]?.open ? st.sel : g.cfg.home)}
   ${projects(st)}
@@ -66,5 +67,6 @@ export function planPanel(st) {
 // 언제나 손이 닿는 실행 단추. 무엇을 골랐는지 한 줄로 보여 준다
 export function actBar(st) {
   const g = st.game, p = st.plan; if (g.over) return ''; const pr = PROJECTS.find(x => x.id === p.project?.id), bz = p.buzz && buzzOf(p.buzz), was = st.log?.at(-1)?.plan.buzz, old = was && canBuzz(g, { ...buzzOf(was), at: was.at });
-  return h`<div class="act"><div class="row between"><span class="sub tiny">${!bz && old && !eventOf(g) ? h`<button class="link" data-act="same">홍보는 지난달처럼</button>` : bz?.name || '홍보 없음'}, ${pr?.name || '과제 없음'}</span><span class="tiny">예상 지출 <b class="num" data-pout="total">${planOut(st).total}</b></span></div>${eventOf(g) ? h`<button class="pbtn go" data-act="event">먼저 결정할 일이 있습니다</button>` : h`<div class="row nw"><button class="pbtn go" data-act="step">${g.month + 1}개월차 실행</button><button class="pbtn" data-act="step3" aria-label="같은 계획으로 석 달 진행">3달</button></div>`}</div>`;
+  const at = tourAt(st), wait = at && at !== 'run'; // 안내 중에는 지금 누를 것 하나만 색을 칠한다
+  return h`<div class="act ${here(st, 'run')}">${coach(st, 'run')}<div class="row between"><span class="sub tiny">${!bz && old && !eventOf(g) ? h`<button class="link" data-act="same">홍보는 지난달처럼</button>` : bz?.name || '홍보 없음'}, ${pr?.name || '과제 없음'}</span><span class="tiny">예상 지출 <b class="num" data-pout="total">${planOut(st).total}</b></span></div>${eventOf(g) ? h`<button class="pbtn go" data-act="event">먼저 결정할 일이 있습니다</button>` : h`<div class="row nw"><button class="pbtn ${wait ? '' : 'go'}" data-act="step">${g.month + 1}개월차 실행</button><button class="pbtn" data-act="step3" aria-label="같은 계획으로 석 달 진행">3달</button></div>`}</div>`;
 }

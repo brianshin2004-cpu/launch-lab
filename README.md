@@ -226,6 +226,8 @@ http://localhost:4747 이 열리면 오른쪽 위 **키 연결**에 젠랭크 �
 
 - 그린 페이지는 1분 동안 다시 쓰고, 새로 그리다 실패하면 마지막으로 잘 나온 페이지를 보냅니다.
 - 화면 파일에는 내용의 지문(ETag)을 붙입니다. 다시 온 브라우저는 바뀐 파일만 받습니다.
+- **첫 달 같이 하기**(`web/js/tour.js`): 게임 전에 읽는 설명을 두지 않습니다. 홍보 고르기, 과제 고르기, 한 달 실행, 숫자 눌러 보기 네 번을 직접 누르면서 배웁니다. 지금 누를 곳 하나만 강조하고, 언제든 건너뛰거나 할 일 옆에서 다시 볼 수 있습니다.
+- 젠랭크 하루 한도가 끝나면 게임은 `shared/market.json`에 보관한 실제 자료(분야 여덟 개, 북미와 일본은 홈 데코)로 이어집니다. 화면에 저장해 둔 자료라고 밝히고, 보관하지 않은 나라는 가정값, 보관하지 않은 분야는 언제 다시 받을 수 있는지 알립니다. 숫자를 지어내지 않습니다. 한 번 거절당하면 밤 12시(한국 시간)까지 다시 묻지 않습니다.
 - 젠랭크에 연결되지 않으면 20초 동안 다시 묻지 않고 저장본으로 답합니다. 그동안 하루 한도도 쓰지 않습니다.
 - 새 버전을 올려 서버가 바뀔 때는 하던 답을 마치고 꺼집니다.
 
@@ -248,6 +250,8 @@ python3 tools/prerender.py --check
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/engine.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/fun.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/story.test.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/quota.test.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/tour.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/screens.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/pages.test.js
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -m tests/final.test.js

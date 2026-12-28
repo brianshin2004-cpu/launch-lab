@@ -325,3 +325,9 @@ textarea{width:100%;border:2px solid #1d2b38;padding:10px;resize:vertical;font-s
 button.link{min-height:44px;padding-top:10px;padding-bottom:10px;margin-top:-6px;margin-bottom:-6px}
 #top .logo,#top nav button,#top nav a,#top .bar>button{min-height:44px}
 .more>summary,summary{min-height:44px;padding-top:10px;padding-bottom:10px}
+/* 첫 달 같이 하기: 지금 누를 곳에만 테를 두른다 */
+.coach{grid-template-columns:52px minmax(0,1fr);align-items:start;margin-bottom:12px;scroll-margin:74px 0}.coach .face{width:52px}.coach p{text-wrap:balance;font-size:15px;font-weight:700;color:#1d2b38}.coach p::before{bottom:auto;top:16px}.coach .row{margin-top:2px}.act .coach{margin-bottom:0}
+.dash>.coach{background:#fffaf0;color:#1d2b38;margin:0;padding:12px 14px 4px}
+section.here .pj:not(:disabled),.act.here [data-act=step],.core button.here{outline:3px solid #f0a800;outline-offset:2px}.core button.here{outline-offset:-3px;background:#4a4455}
+@media(prefers-reduced-motion:no-preference){section.here .pj:not(:disabled),.act.here [data-act=step],.core button.here{animation:here 1.3s ease-in-out infinite}@keyframes here{50%{outline-color:#ffe08a}}}
+section.here .pj:focus-visible,.act.here [data-act=step]:focus-visible,.core button.here:focus-visible{outline-color:var(--s1);animation:none}
