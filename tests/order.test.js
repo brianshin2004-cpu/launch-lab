@@ -23,11 +23,11 @@ ok('질문마다 한 자리', seats.length === 3 && s.type === 'home' && seats[2
   for (const x of [null, undefined, 'x', {}, { ask: '없는 질문', n: 5 }]) ok('못 쓰는 저장은 처음 값', JSON.stringify(O.mend(x, seats)) === JSON.stringify(o)); ok('빠진 칸만 채움', O.mend({ ask: 'q3', n: 7, price: 'x' }, seats).n === 7 && O.mend({ ask: 'q3', n: 7, price: 'x' }, seats).price === O.fresh(seats[2]).price);
 }
 { // 화면
-  const st = { seats, sheets: [], key: true, screen: 'home' }, t = String(V.home(st)), z = x => String(H.slip({ ...st, order: { ...o, ...x } }));
+  const st = { seats, sheets: [], key: true, screen: 'home' }, t = String(V.home(st)), z = x => String(H.slip({ ...st, order: { ...o, ...x } })) + String(H.heard({ ...st, order: { ...o, ...x } }));
   ok('첫 화면 제목은 하나', t.split('<h1').length === 2 && /몇 개 주문할까/.test(t)); ok('설명보다 계산이 먼저', t.indexOf('id="orderform"') < t.indexOf('class="hero"')); ok('답이 바로 보임', new RegExp(`aria-label="${a.best}"`).test(t)); ok('빈 값이 새지 않음', !/undefined|NaN|Infinity|\[object/.test(t));
   ok('받은 글자를 그대로 넣지 않음', !t.includes('<b>가</b>')); for (const x of [{}, { n: 1 }, { n: 5000 }, { cost: 0 }, { cost: 1e7 }, { price: 100 }, { ads: 0 }, { ads: 1e7 }, { ref: 100 }, { ask: 'q2' }, { ask: 'q3' }]) ok('끝값 ' + JSON.stringify(x), !/undefined|NaN|Infinity/.test(z(x)));
   ok('손해면 수량을 권하지 않음', /팔수록 손해/.test(z({ cost: 19000, price: 20000 })) && !/개까지/.test(z({ cost: 19000, price: 20000 })) && !/권하는 수량/.test(z({ cost: 19000, price: 20000 })));
-  ok('원본과 주', /ko-kr\/q\/q1/.test(z({})) && /12월 27일 주/.test(z({}))); ok('답이 굳은 질문은 다르게 말함', /이미 답이 굳은/.test(z({ ask: 'q3' })) && !/불리면 그 자리/.test(z({ ask: 'q3' }))); ok('자료가 없어도 열림', /재질일까/.test(String(V.home({ key: false, screen: 'home' }))) && !/orderform/.test(String(V.home({ key: false, screen: 'home' }))));
+  ok('원본과 주', /ko-kr\/q\/q1/.test(z({})) && /12월 27일 주/.test(z({}))); ok('답이 굳은 질문은 다르게 말함', /이미 답이 굳은/.test(z({ ask: 'q3' })) && /1회 많은 것은/.test(z({})) && !/1회 많은 것은/.test(z({ ask: 'q3' })) && !/불리면/.test(z({}))); ok('자료가 없어도 열림', /재질일까/.test(String(V.home({ key: false, screen: 'home' }))) && !/orderform/.test(String(V.home({ key: false, screen: 'home' }))));
   ok('광고비 때문에 비면 먼저 말함', a.row(a.best).money >= 0 || /다 팔아도 .*이 빕니다/.test(z({}))); ok('광고비가 없으면 광고 탓을 하지 않음', !/광고비 .*남는 돈보다 큽니다/.test(z({ ads: 0 })));
   const guest = String(V.home({ ...st, invite: 'vs', rival: { name: '가나', brand: '모루', months: 24, cash: 5 } })); ok('초대는 초대가 먼저', guest.indexOf('class="hero"') < guest.indexOf('id="orderform"') && guest.split('<h1').length === 2);
   ok('숫자 그림', /viewBox="0 0 17 7"/.test(String(H.digits(100))) && /aria-label="100"/.test(String(H.digits(100)))); const L = O.letter({ ...o, n: 40 }, s); ok('물어볼 글', /침실 무드등 40개/.test(L) && /9,000원/.test(L) && L.split('\n').length === 6);

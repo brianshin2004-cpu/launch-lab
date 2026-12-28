@@ -364,6 +364,17 @@ export function autoRun(start, st, seed) {
 }
 
 // 지금 상태에서 이 계획으로 몇 달만 앞을 본다. 과제와 진출은 첫 달에만 적용한다.
+// 끝까지 한 판. 달마다 정해진 운을 쓰므로, 계획을 바꿔 다시 돌려도 같은 달에는 같은 운이 온다 (future.js 의 두 미래 비교)
+export function walk(start, st, seed0) {
+  const s = copy(start);
+  for (let k = 0; !s.over && k < MONTHS; k++) {
+    s.rng = (seed0 + k * 104729) | 0;
+    if (s.pending) choose(s, EVENTS.find(e => e.id === s.pending).def);
+    if (!s.over) advance(s, planFor(s, st));
+  }
+  if (!s.over && s.pending) choose(s, EVENTS.find(e => e.id === s.pending).def);
+  return s;
+}
 export function look(start, plan, months, n = 200, seed0 = 500) {
   const out = [];
   for (let i = 0; i < n; i++) {

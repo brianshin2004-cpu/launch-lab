@@ -207,9 +207,9 @@ def difficulty(cat):
 def seats(cats):
     """첫 주문 계산서(web/js/order.js)가 쓰는 값. 모두 받은 그대로이고 난이도만 우리 계산이다"""
     return [{
-        "key": k, "name": c["name"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
+        "key": k, "name": c["name"], "week": c["week"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
         "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
-        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]]} for q in c["questions"] if q["brands"]],
+        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None} for q in c["questions"] if q["brands"]],
     } for k, c in cats if any(q["brands"] for q in c["questions"])]
 
 
@@ -242,6 +242,22 @@ def empty(cats):
     rows.sort(key=lambda r: (-r["q"]["volume"], r["share"]))
     seen = [r for r in rows if r["q"]["volume"]]
     return {"free": [r for r in rows if r["share"] < .5], "held": [r for r in rows if r["share"] >= .5], "seen": seen, "tie": tie([r["q"]["volume"] for r in seen], [r["share"] for r in seen]) if len(seen) >= 10 else None}
+
+
+def leaders(cats):
+    """분야 1위 이름이 그 분야의 질문 하나하나에서도 1위인가. 분야 순위표와 질문별 답변을 이어야 보인다.
+
+    other  질문의 첫 이름이 분야 1위와 다른 회사인 질문 (같은 회사로 보이면 세지 않는다)
+    gone   분야 1위 이름이, 비슷한 이름까지 쳐도, 한 번도 나오지 않은 질문
+    """
+    rows = []
+    for k, c in cats:
+        for q in c["questions"]:
+            if c["brands"] and q["brands"] and q.get("top") and q["brands"][0][3] >= ENOUGH:
+                lead, (slug, name, a, n), (_, said, asked, like) = c["brands"][0], q["brands"][0], q["top"][0]
+                rows.append({"key": k, "cat": c["name"], "q": q, "lead": lead, "slug": slug, "name": name, "a": a, "n": n, "said": said, "asked": asked, "like": like, "at": q["place"][0], "other": slug != lead["slug"] and not kin(name, lead["name"]), "gone": not said and not like})
+    rows.sort(key=lambda r: (not r["gone"], not r["other"], -r["q"]["volume"]))
+    return {"rows": rows, "other": [r for r in rows if r["other"]], "gone": [r for r in rows if r["gone"]]}
 
 
 class Store:

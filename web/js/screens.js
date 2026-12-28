@@ -13,7 +13,9 @@ import { scene, news, rankCard, badges, versus, finale, shareCards } from './fun
 import { newsOf } from './game.js';
 export { monthBox, before } from './month.js';
 const newsCount = g => newsOf(g).length > 0;
-export { solve, slip, book, orderSum } from './sheet.js';
+export { solve, slip, heard, book, orderSum } from './sheet.js';
+import { gameLetter } from './post.js';
+export { post, two, where, capOf, kindred, arrived, gameLetter } from './post.js';
 export { home, quiz, me, shopnew, preview, shareBox, friendBox } from './fun.js';
 import { josa, recent } from './fmt.js';
 import { ownCash, funds, entryCost } from './state.js';
@@ -90,7 +92,7 @@ export function result(st) {
   const title = !over ? `${g.month}개월차 중간 결과` : dead ? `${over.month}개월 만에 문을 닫았습니다` : last3 > 0 && ownCash(g) > start ? '살아남았고, 돈을 벌고 있습니다' : last3 > 0 ? '흑자로 돌아섰지만 아직 원금은 못 찾았습니다' : '버텼지만 아직 적자입니다';
   const openIds = Object.keys(g.markets).filter(id => g.markets[id].open);
   return h`<div class="stack"><section class="verdict"><h1>${title}</h1><p>${g.cfg.brand.name}${g.cfg.brand.line ? `, ${g.cfg.brand.line}` : ''}. ${won(start)}으로 시작해 ${openIds.length}개 시장에서 ${won(rev)}어치를 팔았고, 통장에는 ${josa(won(Math.max(0, g.cash)), '이', '가')} 남았습니다.${funds(g) ? ` 이 가운데 ${josa(won(funds(g)), '은', '는')} 투자와 대출로 들어온 돈입니다.` : ''}${dead ? ' 얻은 업적과 카드는 기록실에 남았습니다.' : ''}</p><div class="row" style="margin-top:8px"><button class="btn go" data-go="compare">다른 전략이었다면?</button><button class="btn" data-act="again">새 운으로 다시</button><button class="btn" data-act="copy">결과 복사</button></div></section>
-  ${ceoReport(st)}${before(g)}${versus(st)}${rivalCard(st)}${L.length ? shareCards(st) : ''}${L.length ? finale(st) : ''}
+  ${ceoReport(st)}${gameLetter(st)}${before(g)}${versus(st)}${rivalCard(st)}${L.length ? shareCards(st) : ''}${L.length ? finale(st) : ''}
   <div class="mine-h" id="mine"><h2>나만 보는 창업 분석</h2><p class="sub">왜 이런 결과가 나왔는지 돌아보는 곳입니다. 공유 카드에는 들어가지 않습니다.</p></div>
   ${reportCard(st)}
   <div class="facts"><div><div class="k">누적 매출</div><div class="v">${won(rev)}</div></div><div><div class="k">${recent(L.length, 3)} ${L.length > 1 ? '평균 ' : ''}이익</div><div class="v ${last3 < 0 ? 'neg' : ''}">${won(last3)}</div></div><div><div class="k">남은 고객</div><div class="v">${int(L[L.length - 1].customers)}명</div></div><div><div class="k">${MARKETS[g.cfg.home].name} AI 추천</div><div class="v">100번 중 ${(g.markets[g.cfg.home].ai * 100).toFixed(0)}번</div></div></div>
@@ -117,6 +119,6 @@ export const settings = st => h`<h2>${st.editable ? '젠랭크 키 연결' : '�
   <form id="keyform"><div class="f"><label for="key">API 키</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="grk_로 시작하는 키"></div><p id="keymsg" role="alert" style="margin:10px 0"></p><div class="row"><button class="btn go">확인하고 저장</button>${st.key ? h`<button type="button" class="btn" data-act="delkey">저장된 키 지우기</button>` : ''}</div></form>`}
   ${st.key && st.quota?.day ? h`<p class="sub tiny" style="margin-top:14px">오늘 남은 요청 ${st.quota.day}회${st.quota.month ? `, 이번 달 ${st.quota.month}회` : ''}. 받은 데이터는 하루 동안 다시 씁니다.</p>` : ''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn small" data-act="close">닫기</button></div>`;
 
-export const assume = st => h`<h2>가정값 ${tag('guess')}</h2><p class="sub" style="margin:6px 0 14px">통계가 아니라 시뮬레이션을 돌리려고 정한 값입니다. 아는 숫자가 있으면 바꾸세요. 새로 시작하는 사업부터 적용됩니다.</p><div class="scroll"><table class="asm"><thead><tr><th>시장</th>${Object.values(MARKET_FIELDS).map(([t, n]) => h`<th>${t}<br><span style="font-weight:400">${n}</span></th>`)}</tr></thead><tbody>${Object.keys(MARKETS).map(id => h`<tr><td>${MARKETS[id].name}</td>${Object.keys(MARKET_FIELDS).map(k => h`<td><input type="number" step="any" min="0" aria-label="${MARKETS[id].name} ${MARKET_FIELDS[k][0]}" data-asm="${id}.${k}" value="${st.params[id][k]}"></td>`)}</tr>`)}</tbody></table></div>
+export const assume = st => h`<h2>가정값 ${tag('guess')}</h2><p class="sub" style="margin:6px 0 14px">통계가 아니라 시뮬레이션을 돌리려고 정한 값입니다. 아는 숫자가 있으면 바꾸세요. 첫 주문 계산서에는 이 창을 닫으면 바로, 가게에는 새로 시작하는 사업부터 적용됩니다.</p><div class="scroll"><table class="asm"><thead><tr><th>시장</th>${Object.values(MARKET_FIELDS).map(([t, n]) => h`<th>${t}<br><span style="font-weight:400">${n}</span></th>`)}</tr></thead><tbody>${Object.keys(MARKETS).map(id => h`<tr><td>${MARKETS[id].name}</td>${Object.keys(MARKET_FIELDS).map(k => h`<td><input type="number" step="any" min="0" aria-label="${MARKETS[id].name} ${MARKET_FIELDS[k][0]}" data-asm="${id}.${k}" value="${st.params[id][k]}"></td>`)}</tr>`)}</tbody></table></div>
   <details><summary>제품 종류별 가정값</summary><div class="scroll"><table><thead><tr><th>종류</th><th>기본 구매율</th><th>광고 한 번 클릭</th><th>한 건 처리</th><th>매달 떠나는 비율</th></tr></thead><tbody>${Object.values(KINDS).map(k => h`<tr><td>${k.name}</td><td>${pct(k.conv, 2)}</td><td>${won(k.cpc)}</td><td>${Math.round(k.hours * 60)}분</td><td>${pct(k.fade, 1)}</td></tr>`)}</tbody></table></div></details>
   <div class="row between" style="margin-top:16px"><button class="btn small" data-act="resetasm">처음 값으로</button><button class="btn go" data-act="close">닫기</button></div>`;

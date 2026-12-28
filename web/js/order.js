@@ -4,6 +4,7 @@ import { quickCfg } from './quiz.js';
 import { TYPES } from './guide.js';
 import { newGame, look, defaultPlan, unitEconomics } from './engine.js';
 import { MARKETS } from './markets.js';
+import { store } from './fmt.js';
 
 export const RUNS = 100, SPAN = 12, SOON = 3, SURE = 0.8; // 100번 중 80번은 석 달 안에 다 나가는 수량을 권한다
 const PLENTY = 6000, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -19,7 +20,7 @@ export const fix = (k, v) => clamp(Math.round(+v || 0), ...LIMIT[k]);
 
 export const KIND = { 'products-home-decor': 'home', 'products-home-lighting': 'home', 'products-beauty-fragrance': 'scent', 'products-beauty-bath': 'scent', 'products-food-snacks': 'food', 'products-fashion-bags': 'fashion', 'products-office-notebooks': 'hobby', 'products-pets-toys': 'hobby' };
 // 서버가 HTML에 넣어 준 자료(#seats)를 질문마다 한 자리로 편다
-export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', field: c.field, types: c.types, hard: c.hard })));
+export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', fw: c.week, field: c.field, types: c.types, hard: c.hard })));
 // 처음 보일 질문: 가장 많이 찾는 것
 export const first = seats => [...seats].sort((a, b) => b.volume - a.volume)[0];
 export function mend(o, seats) { // 저장된 값이 낡았거나 깨졌으면 고친다
@@ -72,16 +73,16 @@ export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 export const plus = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
 export const sunday = d => plus(d, 7 - new Date(Date.parse(d)).getUTCDay()); // 다음 측정이 나오는 일요일
 export const said = d => { const [, m, x] = d.split('-'); return `${+m}월 ${+x}일`; };
-export function sheets(box = localStorage) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(good) : []; } catch { return []; } }
+export function sheets(box = store()) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(good) : []; } catch { return []; } }
 function put(L, box) { try { box.setItem(KEY, JSON.stringify(L)); return true; } catch { return false; } }
 export const idOf = x => `${x.at}|${x.ask}`;
-export function keep(o, seat, a, box = localStorage, now = today()) { // 같은 날 같은 물건이면 고쳐 쓰되, 적어 둔 팔린 수는 남긴다
+export function keep(o, seat, a, box = store(), now = today()) { // 같은 날 같은 물건이면 고쳐 쓰되, 적어 둔 팔린 수는 남긴다
   const old = sheets(box).find(y => y.at === now && y.ask === o.ask);
   const [name, , said, asked] = seat.top[0] || ['', '', 0, 0], x = { ...o, at: now, from: old?.from || now, name: thing(seat.text), best: a.best, months: a.mine.months, mid: a.mid, week: seat.week, top: [name, said, asked], sold: old?.sold == null ? null : Math.min(old.sold, o.n), seen: old?.seen || null };
   return put([x, ...sheets(box).filter(y => idOf(y) !== idOf(x))].slice(0, MOST), box);
 }
-export const drop = (id, box = localStorage) => put(sheets(box).filter(x => idOf(x) !== id), box);
-export const mark = (id, sold, from, box = localStorage, now = today()) => put(sheets(box).map(x => idOf(x) === id ? { ...x, sold: clamp(Math.round(+sold || 0), 0, x.n), from: isDay(from) && from <= now ? from : x.from, seen: now } : x), box);
+export const drop = (id, box = store()) => put(sheets(box).filter(x => idOf(x) !== id), box);
+export const mark = (id, sold, from, box = store(), now = today()) => put(sheets(box).map(x => idOf(x) === id ? { ...x, sold: clamp(Math.round(+sold || 0), 0, x.n), from: isDay(from) && from <= now ? from : x.from, seen: now } : x), box);
 
 // 팔린 수 -> 지금 속도, 떨어지는 날, 계산과의 차이
 export function track(x, now = today()) {

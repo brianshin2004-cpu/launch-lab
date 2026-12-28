@@ -174,7 +174,7 @@ class T(unittest.TestCase):
         seen = 0
         for u, r in self.html.items():
             h = r[2]
-            L = re.findall(r'<i style="width:([\d.]+)%"></i></span><span class="n">(.*?)</span>', h) + [(w, n) for n, w in re.findall(r'<b>(\d+/\d+) <i>[\d.]+%</i></b></div><div class="meter[^"]*"><i style="width:([\d.]+)%">', h)]
+            L = re.findall(r'<i style="width:([\d.]+)%"></i></span><span class="n">(.*?)</span>', h) + [(w, n) for n, w in re.findall(r'<b>(\d+/\d+)(?: <i>[\d.]+%</i>)?</b></div><div class="meter[^"]*"><i style="width:([\d.]+)%">', h)]
             self.assertEqual(len(L), len(re.findall(r'<i style="width:', h)), u)
             for w, n in L:
                 n = text(n); a = re.fullmatch(r"(\d+)/(\d+)(?: ([\d.]+)%)?", n); v = int(a[1]) / int(a[2]) * 100 if a else float(re.fullmatch(r"([\d.]+)(?:번|%)", n)[1])
@@ -323,13 +323,30 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(market.tie([1, 2, 3, 4], [2, 4, 6, 8]), 1); self.assertAlmostEqual(market.tie([1, 2, 3, 4], [9, 7, 5, 1]), -1); self.assertIsNone(market.tie([1, 2], [3, 3])); self.assertEqual(market.order([5, 1, 5]), [2.5, 1, 2.5])
         for u in ("/", "/empty-seats"):
             t = self.html[u][2]; self.assertIn(f"순위 상관 {x['tie']:.2f}", t); self.assertIn("넓혀 말할 수는 없습니다", t)
-            for r in x["free"][:6]:
-                self.assertIn(f'답변 {r["n"]}번 중 1위 이름이 나온 것은 {r["a"]}번', t); self.assertIn(f'<b>{r["need"]}번</b> 불리면 1위', t)
+            for r in x["free"][:4]:
+                self.assertIn(f'답변 {r["n"]}번 중 1위 이름이 나온 것은 {r["a"]}번', t); self.assertIn(f'1위보다 1회 많으면 <b>{r["need"]}번</b>', t); self.assertNotIn("불리면 1위<", t)
         s = market.Store(); s.now = copy.deepcopy(s.base)  # 많이 찾는 질문마다 1위가 굳은 주라면 말도 뒤집혀야 한다
         for c in s.now.values():
             for q in c["questions"]:
                 q["brands"][0][2] = max(1, min(q["brands"][0][3], round(q["volume"] / 226 * q["brands"][0][3])))
         t = pages.Pages(s).free(6); self.assertIn("함께 가는 편", t); self.assertNotIn("이미 늦은 건 아니었습니다", t)
+
+    def test_category_leader_is_checked_question_by_question(self):
+        cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]; x = market.leaders(cats)
+        self.assertEqual(len(x["rows"]), sum(len(c["questions"]) for _, c in cats))
+        for r in x["rows"]:  # 저장본에서 다시 세어 본다
+            c = dict(cats)[r["key"]]; lead = c["brands"][0]; self.assertEqual(r["lead"]["slug"], lead["slug"])
+            self.assertEqual([r["said"], r["asked"]], next(t[1:3] for t in r["q"]["top"] if t[0] == lead["slug"]))
+            self.assertEqual((r["a"], r["n"]), max((b[2], b[3]) for b in r["q"]["brands"])); self.assertFalse(r["other"] and market.kin(r["name"], lead["name"])); self.assertFalse(r["gone"] and (r["said"] or r["like"]))
+        head = f'질문 {len(x["rows"])}개 중 {len(x["other"])}개에서 상대를 잘못 봅니다'
+        for u in ("/", "/market"):
+            t = self.html[u][2]; self.assertIn(head, t); self.assertIn("넓혀 말할 수 없고", t); self.assertIn("GenRank.com", t)
+        self.assertEqual(self.html["/market"][2].split('id="leaders"')[1].split("</table>")[0].count('data-act="askpick"'), len(x["rows"]))
+        s = market.Store(); s.now = copy.deepcopy(s.base)  # 분야 1위가 질문에서도 1위인 주라면 이 말을 하지 않는다
+        for c in s.now.values():
+            for q in c["questions"]:
+                q["brands"][0][:2] = [c["brands"][0]["slug"], c["brands"][0]["name"]]
+        self.assertEqual(pages.Pages(s).lead(3), "")
 
     def test_order_sheet_reads_what_was_measured(self):
         for u in ("/", "/simulation"):

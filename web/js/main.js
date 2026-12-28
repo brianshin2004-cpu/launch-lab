@@ -22,20 +22,40 @@ import { VOICE } from './quips.js';
 import { buzzOf, canBuzz } from './buzz.js';
 import * as Notes from './notes.js';
 import * as O from './order.js';
+import * as F from './future.js';
 
 const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(o)), SAVE = 'launchlab.v1';
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.order })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.order, cap: st.cap, post: st.post, played: st.played })); } catch { /* 저장 공간이 없어도 계속 */ } }
 function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
 // 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
-function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [] }, all ? { me: null, friend: null, rival: null, invite: null, album: null } : {}); if (all) localStorage.removeItem(SAVE); else save(); }
+function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [] }, all ? { me: null, friend: null, rival: null, invite: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
 // 서버가 HTML에 넣어 둔 젠랭크 자료. 따로 받지 않으므로 첫 계산이 바로 나온다
-function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } st.sheets = O.sheets(); }
+function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } st.sheets = O.sheets(); st.mail = F.mails(); }
 function reslip() { // 적는 칸은 두고 계산서만 바꾼다. 달라진 것이 없으면 그대로 둔다
-  const box = $('#slip'), t = String(V.slip(st)); save(); if (!box || t === reslip.last && box === reslip.box) return; Object.assign(reslip, { last: t, box });
+  const box = $('#slip'), t = String(V.slip(st)); save(); repost(); const hb = $('#heard'), ht = hb && String(V.heard(st)); if (hb && (ht !== reslip.heard || hb !== reslip.hb)) { hb.innerHTML = reslip.heard = ht; reslip.hb = hb; } if (!box || t === reslip.last && box === reslip.box) return; Object.assign(reslip, { last: t, box });
   const f = box.contains(document.activeElement) ? document.activeElement.dataset.act : ''; box.innerHTML = t; if (f) box.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
+}
+// ---- 미래 우체국 (post.js). 계산은 모두 이 브라우저에서 하고 서버나 젠랭크를 부르지 않는다
+function repost(at) { // 우체국만 다시 그린다. at: 그린 다음 보여 줄 곳
+  const box = $('#post'); if (!box || st.screen !== 'home') return; const t = String(V.post(st)), f = box.contains(document.activeElement) ? document.activeElement : null, id = f?.id, act = f?.dataset.act;
+  if (t !== repost.last || box !== repost.box) { box.outerHTML = t; Object.assign(repost, { last: t, box: $('#post') }); if (!at) (id ? document.getElementById(id) : act ? $(`#post [data-act="${act}"]`) : null)?.focus({ preventScroll: true }); }
+  if (at) { const e = $(at); if (e) { e.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: e.offsetHeight > innerHeight * .8 ? 'start' : 'nearest' }); (e.tabIndex < 0 ? e : e.querySelector('button'))?.focus({ preventScroll: true }); } }
+}
+function living(work, at) { // 24개월을 백 번씩 사는 동안 단추를 잠그고, 그 사이 다른 화면으로 갔으면 결과만 남긴다
+  if (st.busy) return; st.busy = true; st.posterr = null; repost();
+  setTimeout(() => { try { work(); } catch (e) { console.error(e); st.posterr = '계산 도중에 멈췄습니다. 값을 확인하고 다시 눌러 주세요.'; } st.busy = false; save(); repost(st.posterr ? '#post' : at); }, 30);
+}
+function mail(extra = {}) { // 지금 계산서로 편지 한 통
+  const w = V.where(st), a = w.a, r = F.send(w.o, w.seat, { cap: w.cap, code: a?.code || st.me?.code || 'TCW', params: st.params, best: V.solve(st).a.best, ...extra }); st.mail = F.post(r, undefined, st.mail); if (st.mail.find(x => x.id === r.id)?.loose) toast('이 브라우저에 저장하지 못해 창을 닫으면 편지가 사라집니다'); return r;
+}
+function compareWith(a) { const r = mail({ k: a.k, from: a.id }); st.post = { a: a.id, b: r.id, view: 'two' }; }
+function ink(box) { // 한 글자씩 적히는 효과. 글은 처음부터 자리를 잡고 있고 색만 나타난다. 길어도 1.5초
+  if (!box || still()) return; const ps = [...box.querySelectorAll('p')], all = ps.map(p => p.textContent), n = all.reduce((x, t) => x + t.length, 0), b = box.parentNode.querySelector('.skip'), t0 = performance.now(); b.hidden = false;
+  const end = () => { ps.forEach((p, i) => { p.textContent = all[i]; }); b.hidden = true; ink.end = null; }, tick = () => { if (ink.end !== end) return; if (!box.isConnected) { ink.end = null; return; } let left = Math.floor((performance.now() - t0) / 1400 * n); if (left >= n) return end(); ps.forEach((p, i) => { const k = Math.max(0, Math.min(all[i].length, left)); left -= all[i].length; const off = document.createElement('span'); off.className = 'off'; off.textContent = all[i].slice(k); p.replaceChildren(all[i].slice(0, k), off); }); requestAnimationFrame(tick); };
+  ink.end?.(); ink.end = end; tick();
 }
 // 값을 적고 바로 단추를 누르면 칸을 벗어나는 순간(change)이 누르는 도중에 온다. 그때 다시 그리면 누르던 단추가 사라져 눌리지 않는다.
 // 그래서 손을 뗀 뒤로 미루고, 그 사이 단추가 화면을 새로 그렸으면 하지 않는다
@@ -44,7 +64,10 @@ function later(work) { const at = drawn, run = () => { if (at === drawn) work();
 document.addEventListener('mousedown', () => { held = true; }, true); document.addEventListener('mouseup', () => setTimeout(flush, 0), true); addEventListener('blur', () => setTimeout(flush, 0));
 function reorder() { clearTimeout(st.typing); V.solve(st); const f = $('#orderform'); if (!f) return; for (const e of f.querySelectorAll('[data-ord]')) e.value = st.order[e.dataset.ord]; $('#ordsum').textContent = V.orderSum(st.order); reslip(); } // 칸은 그대로 두고 값만 맞춘다
 const toOrder = () => $('#order')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
-function first() { try { if (st.game) V.play(st); draw(); } catch (e) { console.error(e); wipe(false); try { draw(); } catch { wipe(true); draw(); } toast('저장된 판을 읽지 못해 새로 시작합니다'); } }
+function first() { // 그리지 못하면 덜 중요한 것부터 빼 본다. 편지나 계산서 하나가 깨졌다고 하던 판을 지우지 않는다
+  const drop = [null, () => { st.mail = []; st.post = null; }, () => { st.sheets = []; }, () => wipe(false), () => wipe(true)];
+  for (const [i, f] of drop.entries()) try { f?.(); if (st.game) V.play(st); draw(); if (i) toast(i < 3 ? '저장된 기록 가운데 읽지 못한 것이 있어 빼고 열었습니다' : '저장된 판을 읽지 못해 새로 시작합니다'); return; } catch (e) { console.error(e); }
+}
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
 
 // 휴대폰의 뒤로 가기로 앞 화면(테스트에서는 앞 질문)에 돌아가게 한다
@@ -213,6 +236,18 @@ const ACT = {
   likes: () => { st.quiz.i++; draw(); },
   style: d => { const q = st.quiz; st.me = { ...Q.scoreOf(q.picks), likes: q.likes, style: d.id }; st.page = 0; st.screen = 'me'; save(); draw(); },
   more: () => { st.page = (st.page || 0) + 1; draw(true); }, item: d => draft(Q.itemOf(d.id)), own: () => draft(null, ''),
+  tomail: () => { const w = V.where(st); if (w.same) { if (w.view === 'none') return living(() => mailbox(), '#post'); return repost('#post'); } return V.kindred(w) ? ACT.two() : ACT.mail(); },
+  mail: () => { if (F.blocked(st.order, V.capOf(st))) return repost('#post'); living(mailbox, '#post'); },
+  readmail: d => { const r = st.mail.find(x => x.id === d.id); if (!r) return; const base = r.from && st.mail.find(x => x.id === r.from), fresh = !r.read; read(r); st.post = { a: base ? base.id : r.id, b: base ? r.id : null, view: 'letter' }; bring(r); save(); if (st.screen !== 'home') go('home'); else { reorder(); arrivals(); } repost('#letter'); if (fresh) ink($('#letter .ink')); },
+  skip: () => ink.end?.(), showtwo: () => { if (!st.post) return; st.post.view = 'two'; save(); repost('#two'); },
+  rewind: () => { const w = V.where(st), base = w?.a; if (!base) return repost(); if (!asked(base)) return toast(GONE); read(base); st.post = { a: base.id, b: null, view: 'back' }; bring(base); save(); reorder(); repost('#back'); },
+  toform: () => { if (!st.post) return; st.post.view = 'letter'; save(); repost(); toOrder(); $('#o-n')?.focus({ preventScroll: true }); },
+  turn: d => { const w = V.where(st); if (!w?.a) return repost(); if (!asked(w.a)) return toast(GONE); const t = F.turns(w.a.o, w.a.seat, st.seats, w.a.best || 0).find(x => x.id === d.id); if (!t) return; bring(w.a); st.order = { ...w.a.o, ...t.set }; reorder(); ACT.two(); },
+  two: () => { const w = V.where(st); if (!w?.a) return repost(); if (F.blocked(st.order, w.cap)) { repost('#post'); return toast('시작하는 돈보다 첫 주문이 커서 비교할 수 없습니다'); } living(() => compareWith(w.a), '#two'); },
+  keepnew: () => { const w = V.where(st); if (w?.b && !w.same) { if (!asked(w.b)) return toast(GONE); bring(w.b); reorder(); } ACT.keeporder(); }, loadmail: d => { const r = st.mail.find(x => x.id === d.id); if (!r) return; if (!asked(r)) return toast(GONE); bring(r); st.post = { a: r.id, b: null, view: r.read ? 'letter' : 'box' }; save(); reorder(); toOrder(); toast('편지를 쓴 계획을 계산서에 넣었습니다'); },
+  tossmail: d => { st.mail = F.toss(d.id, undefined, st.mail); if ([st.post?.a, st.post?.b].includes(d.id)) st.post = null; save(); repost('#post'); arrivals(); toast('편지를 지웠습니다'); },
+  weekmail: d => { const x = F.news(st.mail, st.seats).find(y => y.r.id === d.id); if (!x) return; bring(x.r); reorder(); living(() => { const b = mail({ cap: x.r.cap, code: x.r.code, k: x.r.k, from: x.r.id, kind: 'week', params: F.worldOf(x.r) }); st.mail = F.touch(x.r.id, { told: F.dayOf(x.seat) }, undefined, st.mail); st.post = { a: x.r.id, b: b.id, view: 'two' }; arrivals(); }, '#two'); },
+  playmail: d => { st.played = d.id; save(); draw(true); $('#letter')?.focus({ preventScroll: true }); ink($('#letter .ink')); },
   setprice: d => { st.order.price = O.fix('price', d.id); reorder(); }, setads: d => { st.order.ads = O.fix('ads', d.id); reorder(); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
   letter: async () => { const { o, seat } = V.solve(st), t = O.letter(o, seat), ok = keepOrder(); try { await navigator.clipboard.writeText(t); toast(ok ? '글을 복사하고 계산서를 저장했습니다' : '글을 복사했습니다. 계산서는 이 브라우저에 저장하지 못했습니다'); } catch { open(h2p('공급처에 물어볼 글', t)); } },
@@ -220,7 +255,7 @@ const ACT = {
   droporder: d => { O.drop(d.id); st.sheets = O.sheets(); draw(true); toast('계산서를 지웠습니다'); },
   reorder: d => { const x = st.sheets.find(y => O.idOf(y) === d.id), t = O.track(x); st.order = O.mend({ ...x, n: t.next }, st.seats); save(); draw(true); toOrder(); },
   askpick: d => { const x = st.seats.find(y => y.slug === d.id); if (!x) return; st.order = O.fresh(x); save(); if (st.screen !== 'home') return go('home'); reorder(); toOrder(); },
-  orderplay: async () => { const { o, seat } = V.solve(st), d = st.draft = draftOf(null, O.thing(seat.text)); Object.assign(d, { kind: 'goods', type: seat.type, category: { key: seat.key, name: seat.cat }, order: { ...o } }); const at = trips; if (st.key) await take(seat.slug); if (at !== trips) return; delete d.how; /* 광고비는 계산서에 적은 값으로 */ st.screen = 'shopnew'; draw(); findCat(); },
+  orderplay: async e => { const r = st.mail.find(x => x.id === e.id); if (r) { if (!asked(r)) return toast(GONE); bring(r); } const { o, seat } = V.solve(st), d = st.draft = draftOf(null, O.thing(seat.text)); Object.assign(d, { kind: 'goods', type: seat.type, category: { key: seat.key, name: seat.cat }, order: { ...o } }); const at = trips; if (st.key) await take(seat.slug); if (at !== trips) return; delete d.how; /* 광고비는 계산서에 적은 값으로 */ st.screen = 'shopnew'; draw(); findCat(); },
   noorder: () => { delete st.draft.order; if (st.draft.clue) st.draft.how = 'write'; draw(true); },
   unfriend: () => { st.friend = null; st.invite = null; save(); draw(); }, unrival: () => { st.rival = null; st.invite = null; save(); draw(true); },
   accept: () => { const i = Q.itemOf(st.rival.item); draft(i, i ? undefined : ''); },
@@ -291,6 +326,10 @@ const ACT = {
   },
 };
 
+const mailbox = () => { const r = mail(); st.post = { a: r.id, b: null, view: r.read ? 'letter' : 'box' }; };
+const GONE = '이 질문은 이번 측정 자료에 없어 다시 계산할 수 없습니다', asked = r => st.seats.some(s => s.slug === r.o.ask), read = r => { if (!r.read) st.mail = F.touch(r.id, { read: true }, undefined, st.mail); };
+const bring = r => { st.cap = r.cap; if (asked(r)) st.order = O.mend(r.o, st.seats); }; // 편지를 쓴 계획을 계산서로
+function arrivals() { const b = $('#arrived'); if (b) b.innerHTML = V.arrived(st); }
 function keepOrder() { const s = V.solve(st), ok = O.keep(s.o, s.seat, s.a); st.sheets = O.sheets(); const b = $('#orders'), html = V.book(st); if (ok) { if (b) b.outerHTML = html; else $('#order').insertAdjacentHTML('beforebegin', html); } return ok; }
 const h2p = (t, body) => V.letterBox(t, body);
 const QUIET = new Set(['step', 'step3', 'choose', 'reply', 'mute']); // 결과에 따라 따로 소리가 난다
@@ -301,7 +340,7 @@ document.addEventListener('click', e => {
   if (b.closest('form') || b.matches('a')) e.preventDefault();
   ACT[b.dataset.act]?.(b.dataset);
 });
-dlg.addEventListener('close', () => { const f = st.then; st.then = null; f?.(); if (st.screen === 'setup') draw(true); else if (st.screen === 'research' && st.advFor !== advKey()) { advice(); draw(true); } }); // 가정값을 고쳤으면 다시 계산한다
+dlg.addEventListener('close', () => { const f = st.then; st.then = null; f?.(); if (st.screen === 'setup') draw(true); else if (st.screen === 'home') reorder(); else if (st.screen === 'research' && st.advFor !== advKey()) { advice(); draw(true); } }); // 가정값을 고쳤으면 다시 계산한다
 dlg.addEventListener('cancel', e => { if (dlg.querySelector('.choice')) e.preventDefault(); });
 let cats;
 document.addEventListener('input', async e => {
@@ -321,6 +360,7 @@ document.addEventListener('input', async e => {
   } else if (d.ord) {
     if (d.ord === 'ask') { st.order = O.fresh(st.seats.find(x => x.slug === t.value)); return reorder(); }
     if (t.value === '') return; st.order[d.ord] = O.fix(d.ord, t.value); clearTimeout(st.typing); st.typing = setTimeout(reslip, 120);
+  } else if (d.cap != null) { if (t.value !== '') st.cap = Math.min(F.CAPS[1], Math.max(0, Math.round(+t.value || 0)));
   } else if (d.draft) {
     if (d.draft === 'type') { [st.draft.kind, st.draft.type] = t.value.split('.'); draw(true); return findCat(); }
     st.draft[d.draft] = t.value; $('#prev').innerHTML = V.preview(st);
@@ -336,6 +376,8 @@ document.addEventListener('input', async e => {
 });
 document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st.order); return later(reslip); }
+  if (e.target.dataset.cap != null) { e.target.value = V.capOf(st); save(); return later(() => repost()); }
+  if (e.target.dataset.voice) { st.mail = F.touch(e.target.dataset.voice, { code: e.target.value }, undefined, st.mail); return repost(); }
   if (e.target.id === 'd-name' && !st.draft.item) { const [k, y] = Q.guessKind(e.target.value); Object.assign(st.draft, { kind: k, type: y }); return later(() => { draw(true); findCat(); }); }
   if (e.target.dataset.plan?.startsWith('time.')) { st.tips.time = st.game.month ? A.timeAdvice(st.game, st.plan) : null; $('#timebox').innerHTML = V.timeBox(st); }
   if (e.target.dataset.foe != null) { st.foe = e.target.value; return draw(true); }

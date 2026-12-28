@@ -8,3 +8,5 @@ export const recent = (n, max) => n > 1 ? `최근 ${Math.min(n, max)}개월` : '
 
 // 받침에 맞는 조사. 한글이 아니면 받침이 없는 것으로 본다. '으로/로'는 ㄹ 받침도 '로'
 export const josa = (w, a, b) => { const c = String(w).trim().slice(-1).charCodeAt(0), k = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; return `${w}${k && !(a === '으로' && k === 8) ? a : b}`; };
+// 이 브라우저의 저장 공간. 막아 둔 브라우저에서는 꺼내는 것만으로도 오류가 나므로 여기서 받는다
+export const store = () => { try { return localStorage; } catch { return null; } };

@@ -1,18 +1,19 @@
 // 나의 창업 노트: 시장 탐정에서 담은 비교를 이 브라우저에 남기고, 새 측정이 나오면 그때와 견준다
 import { h, raw } from './ui.js';
 import { link } from './genrank.js';
+import { store } from './fmt.js';
 export const KEY = 'launchlab.notes', MOST = 30;
 const LAND = { ko: ['한국', ''], en: ['북미', 'US'], ja: ['일본', 'JP'] }, str = x => typeof x === 'string' && x.length > 0 && x.length < 300, num = x => Number.isInteger(x) && x >= 0;
 const side = x => Array.isArray(x) && str(x[0]) && str(x[1]) && num(x[2]) && num(x[3]) && x[3] > 0 && x[2] <= x[3];
 const fine = x => x && Object.hasOwn(LAND, x.lang) && str(x.key) && str(x.cat) && /^\d{4}-\d\d-\d\d$/.test(x.week) && Array.isArray(x.brand) && x.brand.every(str) && x.brand.length === 2 && side(x.a) && side(x.b);
 export const idOf = n => [n.lang, n.key, n.brand[0], n.a[0], n.b[0], n.week].join('|');
-export function list(box = localStorage) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(fine) : []; } catch { return []; } }
+export function list(box = store()) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(fine) : []; } catch { return []; } }
 function put(L, box) { try { box.setItem(KEY, JSON.stringify(L)); return true; } catch { return false; } }
-export function add(n, box = localStorage) { // 담은 결과: new, same, full, fail
+export function add(n, box = store()) { // 담은 결과: new, same, full, fail
   if (!fine(n)) return 'fail'; const L = list(box); if (L.some(x => idOf(x) === idOf(n))) return 'same'; if (L.length >= MOST) return 'full';
   return put([n, ...L], box) ? 'new' : 'fail';
 }
-export const drop = (id, box = localStorage) => put(list(box).filter(x => idOf(x) !== id), box);
+export const drop = (id, box = store()) => put(list(box).filter(x => idOf(x) !== id), box);
 export const SAID = { new: '창업 노트에 저장했습니다', same: '이미 저장한 분석입니다', full: `노트는 ${MOST}개까지 저장됩니다. 안 쓰는 것을 지워 주세요`, fail: '이 브라우저에 저장하지 못했습니다. 비공개 창이거나 저장 공간이 없을 수 있습니다' };
 
 const rate = ([, , a, n]) => a / n * 100, gap = (a, b) => a - b;

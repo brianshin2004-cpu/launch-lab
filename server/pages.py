@@ -295,6 +295,26 @@ class Pages:
                     return {"slug": slug, "text": q["text"], "key": k, "name": c["name"], "week": q["week"], "top": [x[1:] for x in q["brands"][:3]], "lost": lost and [lost["rank"], lost["name"]], "cites": [[t, round(a / b, 3)] for t, a, b in c["types"][:2]]}
         return None
 
+    # ---- 분야 1위와 질문 1위
+    def lead(self, most, page=False):
+        """분야 순위만 보고 물건을 고르면 틀리는 까닭. 첫 화면에는 세 줄, 시장 탐정에는 모두"""
+        x = market.leaders(self.cats())
+        rows, other, gone = x["rows"], x["other"], x["gone"]
+        if len(rows) < 10 or len(other) * 2 < len(rows):  # 자료가 적거나 그렇지 않으면 말하지 않는다
+            return ""
+        seen, pick = set(), []
+        for r in gone + other:  # 분야가 겹치지 않게
+            if r["key"] not in seen:
+                seen.add(r["key"])
+                pick.append(r)
+        pick = rows if page else sorted(pick, key=lambda r: -r["q"]["volume"])[:most]
+        like = lambda r: ' <small>이름이 비슷한 다른 상품은 나옴</small>' if not r["said"] and r["like"] else ""  # noqa: E731
+        body = "".join(f"""<tr><td data-th="질문"><span><a href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a>{f" <small>월 검색 {r['q']['volume']:,}</small>" if r['q']['volume'] else ''}</span></td><td data-th="분야 1위"><span>{e(r['lead']['name'])} <b class="num">{r['said']}/{r['asked']}</b>{like(r)}</span></td><td data-th="이 질문의 1위"><span>{e(r['name'])} <b class="num">{r['a']}/{r['n']}</b> {gr('q', r['q']['slug'], '원본')}</span></td><td><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}" data-act="askpick" data-id="{e(r['q']['slug'])}">이 질문으로 주문 계산</a></td></tr>""" for r in pick)
+        more = "" if page else f'<p><a href="{self.links}/market#leaders">질문 {len(rows)}개 모두 보기</a></p>'
+        week = max(r["q"]["week"] for r in rows)
+        return f"""<section class="{'card ' if page else ''}leads" id="leaders"><h2>분야 1위를 경쟁자로 보면, 질문 {len(rows)}개 중 {len(other)}개에서 상대를 잘못 봅니다</h2><p class="lead1">분야에서 AI가 가장 많이 추천하는 이름과, 손님의 질문 하나에서 가장 많이 나온 이름을 견주었습니다. {len(other)}개 질문에서 서로 다른 회사였고, {len(gone)}개 질문에서는 분야 1위가 한 번도 나오지 않았습니다. 겨룰 상대는 분야가 아니라 질문마다 정해집니다.</p>
+<div class="scroll"><table><thead><tr><th>손님의 질문</th><th>분야 1위가 나온 횟수</th><th>이 질문에서 가장 많이 나온 이름</th><th>해 보기</th></tr></thead><tbody>{body}</tbody></table></div><p class="tiny sub">횟수는 {day(week)} 주까지 4주 동안의 AI 답변 가운데 이름이 나온 답변 수입니다 {tag('real')}. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 두 순위를 잇고 센 것은 Launch Lab입니다 {tag('calc')}. 이름이 비슷하면 같은 회사로 보아 다르다고 세지 않았습니다. 한 분야에 종류가 다른 물건이 섞여 있어 생기는 차이도 들어 있습니다. 분야마다 많이 찾는 질문 3개만 보았으므로 다른 질문까지 넓혀 말할 수 없고, 판매량이 아닙니다.</p>{more}</section>"""
+
     # ---- 주인 없는 질문
     def free(self, most, page=False):
         """많이 찾는데 AI 답이 갈린 질문. 첫 화면에는 몇 개만, 제 페이지에는 모두"""
@@ -312,9 +332,9 @@ class Pages:
         if rho is not None:
             word = "거의 관계가 없었습니다" if abs(rho) < .3 else "함께 가는 편이었습니다" if rho > 0 else "거꾸로 가는 편이었습니다"
             say += f" 검색량이 잡힌 질문 {len(x['seen'])}개를 모두 견주니, 많이 찾는 것과 1위가 굳은 것은 {word}(순위 상관 {rho:.2f})."
-        rows = "".join(f"""<li><a class="qn" href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a><span class="vol"><b class="num">{f"{r['q']['volume']:,}" if r['q']['volume'] else '-'}</b> 월 검색</span><span class="seat" role="img" aria-label="답변 {r['n']}번 중 1위 이름이 나온 것은 {r['a']}번">{''.join('<i class="on"></i>' if i < r['a'] else '<i></i>' for i in range(r['n']))}</span><span class="who1st">지금 1위 {e(r['name'])} {gr('e', r['slug'], '원본')}</span><span class="need"><b>{r['need']}번</b> 불리면 1위</span><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}" data-act="askpick" data-id="{e(r['q']['slug'])}">몇 개 주문할지 계산</a></li>""" for r in x["free"][:most])
+        rows = "".join(f"""<li><a class="qn" href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a><span class="vol"><b class="num">{f"{r['q']['volume']:,}" if r['q']['volume'] else '-'}</b> 월 검색</span><span class="seat" role="img" aria-label="답변 {r['n']}번 중 1위 이름이 나온 것은 {r['a']}번">{''.join('<i class="on"></i>' if i < r['a'] else '<i></i>' for i in range(r['n']))}</span><span class="who1st">지금 1위 {e(r['name'])} {gr('e', r['slug'], '원본')}</span><span class="need">1위보다 1회 많으면 <b>{r['need']}번</b></span><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}" data-act="askpick" data-id="{e(r['q']['slug'])}">몇 개 주문할지 계산</a></li>""" for r in x["free"][:most])
         h = "h1" if page else "h2"
-        note = f'네모 한 칸은 AI 답변 한 번이고, 칠한 칸은 지금 1위 이름이 나온 답변입니다. 검색 수는 네이버와 구글의 월 검색을 더한 값입니다. {day(top[0]["q"]["week"])} 주까지 4주 측정, 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 순서와 "몇 번이면 1위"는 Launch Lab이 셌습니다. 질문 수가 적어 다른 물건까지 넓혀 말할 수는 없습니다.'
+        note = f'네모 한 칸은 AI 답변 한 번이고, 칠한 칸은 지금 1위 이름이 나온 답변입니다. 검색 수는 네이버와 구글의 월 검색을 더한 값입니다. {day(top[0]["q"]["week"])} 주까지 4주 측정, 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 순서와 "1회 많은 횟수"는 Launch Lab이 셌습니다. 그만큼 불리면 1위가 된다는 뜻은 아닙니다. 질문 수가 적어 다른 물건까지 넓혀 말할 수는 없습니다.'
         more = "" if page else f'<p><a href="{self.links}/empty-seats">주인 없는 질문 {len(x["free"])}개 모두 보기</a></p>'
         return f"""<section class="free"><{h}>{title}</{h}><p class="lead1">{say}</p><ol class="seats">{rows}</ol><p class="tiny sub">{note} {tag('real')} {tag('calc')}</p>{more}</section>"""
 
@@ -326,7 +346,7 @@ class Pages:
         body = f"""{self.free(99, True)}
 <section class="card"><h2>이미 답이 굳은 질문</h2><p class="sub">답변의 절반 이상에 같은 이름이 나왔습니다. 새 가게라면 이 말로 겨루기보다 위의 질문을 노리는 편이 낫습니다.</p><ul>{held}</ul></section>
 <section class="gocard"><div><h2>고른 물건, 내일 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
-        return self.doc("/empty-seats", "주인 없는 질문: 많이 찾는데 AI 답이 갈리는 물건 | Launch Lab", f"\"{x['free'][0]['q']['text']}\" 등 많이 찾지만 AI가 아직 한 이름으로 답하지 않는 질문 {len(x['free'])}개. 몇 번 불리면 1위인지 셌습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="empty-seats")
+        return self.doc("/empty-seats", "주인 없는 질문: 많이 찾는데 AI 답이 갈리는 물건 | Launch Lab", f"\"{x['free'][0]['q']['text']}\" 등 많이 찾지만 AI가 아직 한 이름으로 답하지 않는 질문 {len(x['free'])}개. 지금 1위가 몇 번 불렸는지 셌습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="empty-seats")
 
     def ics(self, now=None):
         """새 측정이 나오는 다음 일요일 오전 10시(한국 시간)를 달력에 넣는 파일"""
@@ -341,7 +361,7 @@ class Pages:
         """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
         cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
 <p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
-        found = self.free(6)
+        found = self.lead(3) + self.free(4)
         return f"""{found}<h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul>"""
 
     def shell(self, name):
@@ -407,7 +427,7 @@ class Pages:
 
     def go(self, key, name, ask=""):
         if ask:
-            return f"""<section class="gocard"><div><h2>이 질문의 답이 될 수 있을까요?</h2><p>이 질문을 노리는 가게를 열고, 글로 알릴지 광고로 알릴지 정해 24개월을 돌려 봅니다.</p></div><a class="pbtn go" href="/simulation?cat={quote(key)}&amp;ask={quote(ask, safe='')}">이 질문을 노리고 창업하기</a></section>"""
+            return f"""<section class="gocard"><div><h2>이 질문의 답이 될 수 있을까요?</h2><p>이 질문을 노리는 가게를 열고, 글로 알릴지 광고로 알릴지 정해 24개월을 돌려 봅니다.</p></div><a class="pbtn go" href="/simulation?cat={quote(key)}&amp;ask={quote(ask, safe='')}">이 질문을 노리고 창업하기</a><a class="pbtn" href="/?ask={quote(ask, safe='')}">이 물건, 첫 주문부터 계산</a></section>"""
         return f"""<section class="gocard"><div><h2>{e(name)} 가게를 열면 어떻게 될까요?</h2><p>이 브랜드들을 상대로 24개월을 돌려 봅니다. 가입 없이 바로 시작합니다.</p></div><a class="pbtn go" href="/simulation?cat={quote(key)}">이 분야로 창업해 보기</a></section>"""
 
     def types(self):
@@ -428,6 +448,7 @@ class Pages:
         star = next((f["key"] for f, _ in top if f["kind"] == "gap"), L[0][0])
         finds = "".join(self.find(f, x) for f, x in top if f["key"] != star)
         body = f"""{self.desk(star, self.store.get(star), '시장 탐정', 'AI 추천 데이터 속 숨은 차이를 찾아, 나만의 창업 전략을 실험해 보세요.')}
+{self.lead(99, True)}
 {self.rankings()}
 <section class="stack"><h2>다른 분야에서 찾은 것</h2><div class="finds">{finds}</div></section>
 <section class="card"><h2>먼저 알 것 {tag('calc')}</h2><ul class="why"><li>여덟 분야에서 가장 자주 불린 1위는 {e(best['name'])}의 <b>{e(b['name'])}</b>입니다. 그래도 AI 답변 {b['trials']}번 가운데 {b['mentions']}번({pct(b['mentions'], b['trials'])}%)에만 나옵니다.</li><li>새 가게에 덜 붐비는 곳은 <b>{e(lo['name'])}</b>({market.difficulty(lo) * 100:.0f}점), 가장 붐비는 곳은 <b>{e(hi['name'])}</b>({market.difficulty(hi) * 100:.0f}점)입니다.</li></ul></section>
