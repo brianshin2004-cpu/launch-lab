@@ -126,13 +126,13 @@ export function causes(x) {
 const grew = x => x.early > 0 && x.months >= 6 ? `처음 석 달은 한 달에 ${int(x.early)}건, 마지막 석 달은 ${int(x.late)}건씩 나갔어.` : '';
 // 석 달 이야기와 24개월 이야기를 잇는다: 첫 주문은 석 달을 크게 바꾸고, 그 뒤 통장은 달마다 다시 넣는 주문이 바꾼다
 export const three = (r, past) => `${r.left ? `${int(r.left)}개가 남` : '다 나가'}${past} ${r.money < 0 ? `${josa(won(-r.money), '이', '가')} 모자랐` : `${josa(won(r.money), '이', '가')} 남았`}`;
-const soon = ({ mine, best }) => `첫 주문이 바로 정한 건 처음 석 달이야. ${int(mine.n)}개를 받았더니 석 달 뒤 ${three(mine, '고, 물건값을 빼면')}어.${best ? ` ${int(best.n)}개였다면 ${three(best, '고')}을 거야.` : ''}`;
+const soon = ({ mine, best }, ads) => `첫 주문이 바로 정한 건 처음 석 달이야. ${int(mine.n)}개를 받았더니 석 달 뒤 ${three(mine, `고, 물건값${ads ? '과 광고비를' : '을'} 빼면`)}어.${best ? ` ${int(best.n)}개였다면 ${three(best, '고')}을 거야.` : ''}`;
 const far = ({ n, med }, cap) => { const gap = Math.abs(Math.round(med / 1000) * 1000); return gap <= cap * 0.05 ? `24개월 뒤 통장에는 첫 주문의 차이가 거의 남지 않았어. 첫 주문만 ${int(n)}개로 바꿔 100번 다시 살아 보니 ${gap ? `통장 차이는 가운데 값으로 ${won(gap)}이었어` : '통장의 가운데 값이 같았어'}. 달마다 팔린 만큼 다시 주문하기 때문이야.` : `첫 주문만 ${int(n)}개로 바꿔 100번 다시 살아 보니 24개월 뒤 통장은 가운데 값으로 ${won(gap)} ${med > 0 ? '더 남았어' : '덜 남았어'}.`; };
 export function write(r, code = r.code, before = null) { // 편지 글. 문단마다 그냥 글자다
   const x = r.sum, t = TONE[code] || TONE.TCW, mood = moodOf(x), tone = mood === 'dead' ? 'down' : mood, out = [t.hi], say = POLITE.has(code) ? soft : y => y, list = causes(x).map(say), add = y => out.push(say(y));
   const what = r.kind === 'play' ? r.name : `${thing(r.seat.text)} ${int(r.o.n)}개`;
   if (r.kind === 'play') add(`직접 운영한 "${what}" 이야기야.`); else add(`내일 넣으려는 ${what}, 그 주문으로 ${x.dead ? `${x.months}개월을 버텼어` : '24개월을 살아 봤어'}.`);
-  if (r.near) add(soon(r.near));
+  if (r.near) add(soon(r.near, r.o.ads));
   add(x.dead ? `${x.months}개월째에 통장이 비어서 문을 닫았어. ${josa(won(x.cap), '으로', '로')} 시작했는데 다 썼어.` : `${josa(won(x.cap), '으로', '로')} 시작한 통장이 지금 ${josa(won(x.own), '이야', '야')}. ${x.gain > 0 ? `${won(x.gain)} 늘었어` : x.gain < 0 ? `${won(-x.gain)} 줄었어` : '시작할 때 그대로야'}.${x.lent ? ` 빌리거나 투자받은 ${josa(won(x.lent), '은', '는')} 뺀 돈이야.` : ''}`);
   if (r.tip?.first && r.tip.top?.id !== 'best') add(far(r.tip.first, x.cap));
   out.push([t[tone], ...(mood === 'up' ? [say(grew(x)), ...list.slice(0, 1)] : list.slice(0, 2).length ? list.slice(0, 2) : [say(grew(x))])].filter(Boolean).join(' '));

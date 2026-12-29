@@ -12,7 +12,8 @@ import * as O from './order.js';
 
 const pic = s => raw(String(s)), src = (slug, t) => h`<a href="${link('ko', 'q', slug)}" target="_blank" rel="noopener">${t}</a>`;
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'], said = n => COUNT[n] || int(n);
-const money = r => `${r.money < 0 ? '-' : '+'}${won(Math.abs(r.money))}`, end = r => `${r.left ? `${int(r.left)}개 남고` : '다 나가고'} ${money(r)}`;
+const spend = o => (o.ads ? '물건값과 광고비' : '물건값'); // 석 달 돈에서 뺀 것. 광고비도 뺐으면 광고비까지 말한다
+const money = r => `${r.money < 0 ? '-' : r.money > 0 ? '+' : ''}${won(Math.abs(r.money))}`, end = r => `${r.left ? `${int(r.left)}개 남고` : '다 나가고'} ${money(r)}`;
 
 // 지금 적은 수량을 어떻게 볼 것인가
 //   loss 팔수록 손해, thin 다섯 개도 어려움, short 다 팔아도 돈이 빔, ok 권하는 수량 이하, tight 조금 남아도 돈은 더 남음, over 남고 돈도 줄어듦
@@ -30,7 +31,7 @@ export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop
 export function quick(st) {
   const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p, top = seat.top[0];
   return h`${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
-    : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>물건값을 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
+    : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
   <button type="button" class="cta" data-act="waitup">이대로 답장하기</button>
   <p class="small1">100번 돌린 가운데 값. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${top ? `, AI 답변 ${top[3]}번 중 1위 ${top[0]} ${top[2]}번` : ''} (${O.said(seat.week)} 주) ${src(seat.slug, '원본')}</p>`;
 }
@@ -39,7 +40,7 @@ export function quick(st) {
 function boxes(r, k) { const all = Math.ceil(r.n / k), full = r.left ? Math.max(1, Math.round(r.left / k)) : 0; return h`<div class="bx"><p><b>${int(r.n)}개를 받으면</b><span>${end(r)}</span></p><div aria-hidden="true">${Array.from({ length: all }, (_, i) => i < full ? h`<i class="on"></i>` : h`<i></i>`)}</div></div>`; }
 const WORD = {
   over: p => ['잠깐,', '아직 보내지 마.', h`나도 그날 밤 ${int(p.o.n)}개라고 답했어. 석 달 뒤 창고는 이랬어.`],
-  tight: p => ['괜찮아.', '조금 남을 거야.', h`석 달 안에 다 나간 건 100번 중 ${Math.round(p.m.soon * 100)}번이야. 다 나가는 게 먼저면 ${int(p.a.best)}개야.`],
+  tight: p => [...(!p.m.left ? ['괜찮아.', '남을 수도 있어.'] : p.m.left * 3 <= p.o.n ? ['괜찮아.', '조금 남을 거야.'] : ['돈은 남는데,', '물건도 많이 남아.']), h`석 달 안에 다 나간 건 100번 중 ${Math.round(p.m.soon * 100)}번이야. 다 나가는 게 먼저면 ${int(p.a.best)}개야.`],
   ok: p => ['그래,', '그렇게 보내.', h`${int(p.o.n)}개는 석 달 안에 100번 중 ${Math.round(p.m.soon * 100)}번 다 나갔어.${p.o.n < p.a.best ? ` ${int(p.a.best)}개까지는 100번 중 80번 이상 다 나갔어.` : ''}`],
   loss: p => ['잠깐,', '아직 보내지 마.', h`${won(p.o.price)}에 팔았더니 하나 나갈 때마다 ${won(-p.a.margin)}씩 잃었어. 수량을 줄여도 그대로야.`],
   thin: () => ['잠깐,', '쌓아 두지 마.', h`100번 중 20번은 석 달에 다섯 개도 못 팔았어. 파는 값이나 물건을 다시 골라.`],
@@ -55,7 +56,7 @@ export function wait(st) {
     : kind === 'loss' ? h`<button type="button" class="cta dark" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로 올리기</button>${again}`
     : kind === 'short' && o.ads ? h`<button type="button" class="cta dark" data-act="setads" data-id="0">광고 없이 다시 계산하기</button>${again}` : h`<button type="button" class="cta dark" data-act="toqty">값을 다시 고르기</button>`;
   return h`<p class="held"><span>아직 안 보냄</span><b>${int(o.n)}개요</b></p><div class="sender">${pic(personSvg(code, `2년 뒤의 나, ${ANIMALS[code].name}`))}<p><b>2년 뒤의 나</b><br>${+y + 2}년 ${+mon}월에서 보냄</p></div>
-  <h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p>${rows.map(r => boxes(r, k))}${rows.length ? h`<p class="small1">${rows.some(r => r.left) ? '검은 칸은 석 달 뒤에도 남은 물건입니다. ' : ''}${k > 1 ? `한 칸은 ${k}개입니다. ` : ''}돈은 석 달 동안 판 돈에서 물건값${o.ads ? '과 광고비' : ''}을 뺀 값입니다. 실제 판매를 보장하지 않습니다.</p>` : ''}
+  <h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p>${rows.map(r => boxes(r, k))}${rows.length ? h`<p class="small1">${rows.some(r => r.left) ? '검은 칸은 석 달 뒤에도 남은 물건입니다. ' : ''}${k > 1 ? `한 칸은 ${k}개입니다. ` : ''}돈은 석 달 동안 판 돈에서 수수료, 세금, 배송비와 ${josa(spend(o), '을', '를')} 뺀 값입니다. 실제 판매를 보장하지 않습니다.</p>` : ''}
   <div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>`;
 }
 

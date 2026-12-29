@@ -72,8 +72,8 @@ main:has(.home){max-width:none;padding:0}.home{--edge:max(20px,calc(50% - 600px)
 /* 보낼 답장 */
 .n2-l,.n2-r{display:grid;gap:16px;align-content:start}.n2 .mymsg{margin-left:0;padding:24px 28px 28px}
 .home .n2 .mymsg h2{font-size:clamp(34px,3.6vw,48px)}.n2 .mymsg ol{margin:8px 0 0;padding-left:24px;font-weight:700;display:grid;gap:4px}
-.n2 .prf{gap:12px}.n2 .prf li,.fact .prf li{font-weight:400}.n2 .prf b,.fact .prf b{font-weight:700}
-.n2 .prf li>i,.fact .prf li>i{gap:4px}.n2 .prf li>i i{height:20px;border:1px solid var(--measured);background:none}.n2 .prf .on{background:var(--measured)}
+.n2 .prf{gap:12px}.n2 .prf li{font-weight:400}.n2 .prf b{font-weight:700}
+.n2 .prf li>i{gap:4px}.n2 .prf li>i i{height:20px;border:1px solid var(--measured);background:none}.n2 .prf .on{background:var(--measured)}
 .next3{grid-column:1/-1;display:grid;gap:16px;border-top:1px solid #4a5f80;padding-top:24px}.next3 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 40px}
 .next3 li{display:grid;gap:4px;justify-items:start;align-content:start}.next3 li b{color:var(--future)}
 
@@ -95,8 +95,9 @@ main:has(.home){max-width:none;padding:0}.home{--edge:max(20px,calc(50% - 600px)
 
 /* ---- 젠랭크 답변에서 찾은 것: 초록 바탕 */
 .fact{background:var(--measured);padding:64px var(--edge);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start;scroll-margin-top:54px}
-.home .fact h2{font-size:clamp(30px,3.6vw,48px);line-height:1.25;margin-bottom:16px}.fact figure{margin:0;grid-row:1/3;grid-column:2;display:grid;gap:12px}.wall{display:block;width:100%;height:auto}
-.fact-n{display:grid;gap:16px}.fact .prf li>i i{border:1px solid var(--ink);background:none;height:16px}.fact .prf .on{background:var(--ink)}
+.home .fact h2{font-size:clamp(30px,3.6vw,48px);line-height:1.25;margin-bottom:16px}.fact-l{grid-row:1/3;grid-column:2;display:grid;gap:16px;justify-items:start}.fact-l ul{list-style:none;margin:0;padding:0;width:100%;border-top:2px solid var(--ink)}.fact-l li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}.fact-l li .ln{text-align:left}
+.why1{display:grid;gap:16px;padding-top:12px}.fact figure{margin:0;display:grid;gap:8px;max-width:330px}.wall{display:block;width:100%;height:auto}
+.fact-n{display:grid;gap:16px}
 .ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start;scroll-margin-top:72px}.ag-h{display:grid;gap:12px}.ag-h em{font-style:normal}
 .ag-b{background:var(--sheet);padding:24px 32px 32px;display:grid;gap:12px;justify-items:start;grid-column:2;grid-row:1/3}.ag-q{font-weight:700}.ag-n{display:flex;align-items:flex-end;gap:8px;font-weight:700;font-size:var(--l)}.ag-n .dg{height:52px}.ag-s{min-height:4.7em}.ag-s small{color:var(--sub)}.ag-b .pbtn{width:100%}
 .tgs{display:flex;flex-wrap:wrap;gap:8px}.tgs i{width:28px;height:18px;background:var(--ink);clip-path:polygon(6px 0,100% 0,100% 100%,6px 100%,0 70%,0 30%)}.tgs i::before{content:"";display:block;width:4px;height:4px;margin:7px 0 0 6px;background:var(--sheet)}.tgs .off{background:#b8c2c0;opacity:.45;transform:translateY(5px) rotate(9deg)}
@@ -106,7 +107,7 @@ main:has(.home){max-width:none;padding:0}.home{--edge:max(20px,calc(50% - 600px)
 .home .win{padding:0 32px 32px}.home .paper1{border:0;background:var(--slip)}.home .paper1 header{border-bottom:1px solid var(--ink)}.home .ink{font-size:var(--m)}
 .home .ends{border:0;border-top:1px solid var(--ink);background:none}.home .ends div{border-color:#d5dcda!important}.home .ends dt{font-size:var(--s)}.home .ends dd{font-size:var(--l)}.home .odds,.home .how>summary,.home .olds>summary,.home .how .why,.home .olds ul{font-size:var(--m)}
 .home .back{border:0;background:#fff3bd}.home .turns .pbtn{box-shadow:none;background:var(--sheet)}.home .chg li{border:0;background:#fff3bd;font-size:var(--m)}.home .cap input,.home .vce select{border:0;border-bottom:2px solid var(--ink);background:none}
-.home .mv1{border:0;background:var(--measured)}.home .vs th,.home .vs td,.home .dwhy i{font-size:var(--m)}.home .vs td:nth-child(3){background:#fff3bd}.home .vs caption{font-size:var(--s)}.home .twof .vsay{border:0;border-left:8px solid #8b8494;padding:4px 16px;font-size:var(--l)}.home .twof .vsay.better{border-color:#226653}.home .twof .vsay.worse{border-color:#a9414f}
+.home .mv1{border:0;background:var(--measured)}.home .vs th,.home .vs td,.home .dwhy i{font-size:var(--m)}.home .vs td:nth-child(3){background:#fff3bd}.home .vs caption{font-size:var(--s)}.home .twof .vsay{border:0;background:var(--day);padding:12px 16px;font-size:var(--l)}.home .twof .vsay.better{background:var(--measured)}.home .twof .vsay.worse{background:#fbe3dc}
 .home .newsm{border:0;box-shadow:none;background:var(--measured);padding:24px}.home .new1{border:0;font-size:var(--s)}
 .home .resume,.home .back1{background:#fff3bd;border:0;padding:16px 20px}.home .kept{padding:24px}.home .soldf input{border:0;border-bottom:2px solid var(--ink);background:none}.home .kept h3{font-size:var(--l)}.home .kept .now{background:var(--measured)}
 .play1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start;padding:64px var(--edge);background:var(--night);color:var(--slip)}
@@ -121,7 +122,7 @@ main:has(.home){max-width:none;padding:0}.home{--edge:max(20px,calc(50% - 600px)
 /* ---- 태블릿과 휴대폰: 한 장면씩 아래로 */
 @media(max-width:900px){
   .ord,.n2,.fact,.ag,.play1{grid-template-columns:minmax(0,1fr)}.n1,.y1{--edge:max(20px,calc(50% - 300px))}.n1>*{margin-right:var(--edge)}.y1{padding:32px var(--edge)}
-  .home>:is(.resume1,.back1,#arrived,.book1){margin-bottom:-24px}.n2,.fact,.play1{padding-block:40px;gap:32px}.sheet1{padding-top:40px}.fact figure,.ag-b{grid-column:1;grid-row:auto}.home{gap:48px}
+  .home>:is(.resume1,.back1,#arrived,.book1){margin-bottom:-24px}.n2,.fact,.play1{padding-block:40px;gap:32px}.sheet1{padding-top:40px}.fact-l,.ag-b{grid-column:1;grid-row:auto}.home{gap:48px}
 }
 @media(max-width:700px){
   .ord,.n1,.y1,.n2,.sheet1,.fact,.home .start1,.home .needs,.home .sup{scroll-margin-top:0}

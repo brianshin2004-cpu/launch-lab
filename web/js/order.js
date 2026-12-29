@@ -63,7 +63,8 @@ export function answer(o, seat, params = MARKETS, C = curves(o, seat, params)) {
 }
 
 // 공급처에 보낼 글. AI들이 함께 말한 조건(server/market.py wants)도 묻는다. 결정은 답을 받은 뒤에 한다
-export const letter = (o, seat) => { const n = o.n.toLocaleString('ko-KR'), more = (seat.needs || []).map(([, , ask], i) => `\n${i + 5}. ${ask}`).join(''); return `안녕하세요. ${thing(seat.text)} ${n}개를 주문하려고 합니다. 아래 ${['네', '다섯', '여섯', '일곱'][seat.needs?.length || 0]} 가지를 알려 주세요.\n1. ${n}개일 때 한 개 값이 ${o.cost.toLocaleString('ko-KR')}원이 맞나요?\n2. 더 적게 주문할 수 있는 최소 수량은 몇 개인가요?\n3. 내일 주문하면 언제 받을 수 있나요?\n4. 불량이 있으면 어떻게 바꿔 주시나요?${more}\n답을 받고 수량을 정하겠습니다.`; };
+// open: 수량을 아직 정하지 않았을 때(팔수록 손해거나, 돈이 비거나, 거의 안 나갈 때). 화면의 답장이 "수량은 내일 정할게요"이므로 글도 같은 말을 한다
+export const letter = (o, seat, open = false) => { const n = o.n.toLocaleString('ko-KR'), more = (seat.needs || []).map(([, , ask], i) => `\n${i + 5}. ${ask}`).join(''); return `안녕하세요. ${thing(seat.text)} ${open ? '첫 주문을 준비하고 있습니다' : `${n}개를 주문하려고 합니다`}. 아래 ${['네', '다섯', '여섯', '일곱'][seat.needs?.length || 0]} 가지를 알려 주세요.\n1. ${n}개일 때 한 개 값이 ${o.cost.toLocaleString('ko-KR')}원이 맞나요?\n2. 더 적게 주문할 수 있는 최소 수량은 몇 개인가요?\n3. 내일 주문하면 언제 받을 수 있나요?\n4. 불량이 있으면 어떻게 바꿔 주시나요?${more}\n답을 받고 수량을 정하겠습니다.`; };
 
 // ---- 계산서 보관: 이 브라우저에만 남는다. 주문한 뒤 팔린 수를 적으면 재고가 떨어질 날을 다시 센다
 export const KEY = 'launchlab.orders', MOST = 6, DAY = 864e5;

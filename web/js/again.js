@@ -16,23 +16,24 @@ export function meet(seats) {
   const L = (seats || []).filter(x => x.of >= 4 && x.nn?.length === 3 && x.needs?.length), add = i => L.reduce((a, x) => a + x.nn[i], 0), of = L.map(x => x.of);
   return L.length < 10 ? null : { q: L.length, name: L.filter(x => x.nn[1] === x.of).length, need: L.filter(x => x.needs[0][1] === x.of).length, all: add(0), alone: add(2), of: [Math.min(...of), Math.max(...of)], week: L.map(x => x.nw).sort().at(-1) };
 }
-const row24 = (t, a, n) => h`<li><span>${t}</span><i aria-hidden="true">${Array.from({ length: n }, (_, i) => i < a ? h`<i class="on"></i>` : h`<i></i>`)}</i><b>${n}개 중 ${a}개</b></li>`;
 export const share = (a, n) => { const p = a / n; return p >= 0.45 && p <= 0.55 ? '절반쯤' : `10개 중 ${Math.round(p * 10)}개`; };
 export const pct = (a, n) => `${Math.round(a / n * 100)}%`;
-const part = p => p >= 0.72 && p <= 0.78 ? '넷\u00a0중\u00a0셋' : p >= 0.64 && p < 0.7 ? '셋\u00a0중\u00a0둘' : share(p * 100, 100);
 const names = L => L.map(([n, ai], i) => h`${i ? ', ' : ''}<b>${n}</b> <small>${ai}</small>`);
 const NEXT = ['지난 3주에도 부른 이름만 남기기', '4주 내내 부른 이름만 남기기', '처음부터 다시 보기'];
 
 // 이름 하나가 네모 하나. 채운 것은 한 곳만 부른 이름
 const COLS = 33, area = n => `M0 0h${COLS * 10}v${Math.floor(n / COLS) * 10}h-${COLS * 10}z${n % COLS ? `M0 ${Math.floor(n / COLS) * 10}h${n % COLS * 10}v10h-${n % COLS * 10}z` : ''}`;
 const wall = (alone, all) => raw(`<svg class="wall" viewBox="0 0 ${COLS * 10} ${Math.ceil(all / COLS) * 10}" role="img" aria-label="이름 ${all}가지 가운데 ${alone}가지는 AI 한 곳만 불렀습니다"><defs><pattern id="w0" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1.5 1.5h7v7h-7z" fill="#cdeadb" stroke="#1d2b38"/></pattern><pattern id="w1" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h10v10H0z" fill="#cdeadb"/><path d="M1 1h8v8H1z" fill="#1d2b38"/></pattern></defs><path d="${area(all)}" fill="url(#w0)"/><path d="${area(alone)}" fill="url(#w1)"/></svg>`);
-// 젠랭크의 답변 원문을 물건마다 견주어야 보이는 것. 이름이 갈리지 않는 주에는 이 말을 하지 않는다
+// 답변 원문에서 찾은 조건. 물건 이름을 누르면 그 물건으로 답장을 다시 쓴다. AI끼리 견준 이름은 까닭으로만, 접어서 둔다.
+// 이름이 갈리지 않는 주에는 이름 이야기를 하지 않고, 함께 말한 조건이 드문 주에는 이 구역을 비운다
+const FIRST = 6;
 export function fact(st) {
-  const m = meet(st.seats); if (!m || m.alone / m.all < 0.6 || m.need < m.name * 2) return ''; const [lo, hi] = m.of, where = lo === hi ? `${['네', '다섯', '여섯', '일곱', '여덟'][hi - 4] || hi} 곳` : `${lo}~${hi}곳`, how = part(m.alone / m.all);
-  return h`<section class="fact" id="fact" aria-labelledby="fact-t"><div><h2 id="fact-t">AI ${where}이 추천한 이름, ${how}${josa(how, '은', '는').slice(how.length)} 한 곳만 불렀습니다</h2><p>물건 ${m.q}개를 AI 서비스 ${where}에 똑같이 물었습니다. 나온 이름 ${int(m.all)}가지 가운데 <b>${int(m.alone)}가지(${pct(m.alone, m.all)})</b>는 나머지 AI가 부르지 않았습니다. AI 한 곳에만 물어보고 따라 주문하면, 다른 AI를 쓰는 손님은 못 들어 본 이름일 수 있습니다.</p></div>
-  <figure>${wall(m.alone, m.all)}<figcaption>네모 하나가 이름 하나. 검은 네모는 한 곳만 부른 이름입니다.</figcaption></figure>
-  <div class="fact-n"><h3>조건은 달랐습니다</h3><ul class="prf">${row24('모두 부른 이름이 있는 물건', m.name, m.q)}${row24('모두 말한 조건이 있는 물건', m.need, m.q)}</ul><p>그래서 답장에는 유명한 이름을 닮은 물건을 달라고 하지 않고, 함께 말한 조건이 되는지를 묻습니다.</p>
-  <p class="small1">${O.said(m.week)} 주까지 GenRank.com이 잰 답변 원문을 Launch Lab이 셌습니다. 젠랭크 화면에는 없는 값입니다. 이름은 물건마다 따로 셌고 같은 회사로 보이면 하나로 묶었습니다. 조건은 이름보다 넓은 말이라 겹치기 쉽습니다. <a href="${page('supplier-questions')}">물건별 조건표와 센 방법</a></p></div></section>`;
+  const m = meet(st.seats); if (!m || m.need < m.q * 0.6) return ''; const [lo, hi] = m.of, where = lo === hi ? `${['네', '다섯', '여섯', '일곱', '여덟'][hi - 4] || hi} 곳` : `${lo}~${hi}곳`, apart = m.alone / m.all >= 0.6 && m.need >= m.name * 2;
+  const L = st.seats.filter(x => x.of >= 4 && x.nn?.length === 3 && x.needs?.[0]?.[1] === x.of).sort((a, b) => (b.volume || 0) - (a.volume || 0)).slice(0, FIRST);
+  return h`<section class="fact" id="fact" aria-labelledby="fact-t"><div class="fact-h"><h2 id="fact-t">공급처에 먼저 물을 조건, 물건 ${m.q}개 중 ${m.need}개에서 찾았습니다</h2><p>GenRank.com이 잰 답변 원문을 물건마다 읽고, 답한 AI ${where}이 <b>빠짐없이 말한 조건</b>만 남겼습니다. 손님이 AI에게 물었을 때 함께 듣게 되는 말이라, 주문하기 전에 되는지 물어볼 만합니다.</p></div>
+  <div class="fact-l"><h3>내 물건을 누르면 답장을 다시 씁니다</h3><ul>${L.map(x => h`<li><button type="button" class="ln" data-act="askpick" data-id="${x.slug}">${O.thing(x.text)}</button><span>${x.needs.filter(n => n[1] === x.of).map(n => n[0]).join(', ')}</span></li>`)}</ul><a class="ln" href="${page('supplier-questions')}">물건 ${m.q}개의 조건 모두 보기</a></div>
+  <div class="fact-n">${apart ? h`<details class="fold1" data-keep="whyn" ${st.whyn ? 'open' : ''}><summary>왜 유명한 이름을 달라고 하지 않나요?</summary><div class="why1"><p>같은 답변에서 나온 이름 ${int(m.all)}가지 가운데 <b>${int(m.alone)}가지(${pct(m.alone, m.all)})</b>는 한 곳만 불렀습니다. 모두가 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. 그 이름을 닮은 물건을 받아도 다른 AI를 쓰는 손님은 못 들어 봤을 수 있습니다.</p><figure>${wall(m.alone, m.all)}<figcaption>네모 하나가 이름 하나. 검은 네모는 한 곳만 부른 이름입니다.</figcaption></figure></div></details>` : ''}
+  <p class="small1">${O.said(m.week)} 주까지의 답변을 Launch Lab이 셌습니다. 젠랭크 화면에는 없는 값입니다. 많이 말한 조건을 갖추면 추천되거나 더 팔린다는 뜻은 아닙니다. <a href="${page('supplier-questions')}">센 방법</a></p></div></section>`;
 }
 
 export function again(st) {

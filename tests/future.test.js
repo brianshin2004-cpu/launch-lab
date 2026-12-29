@@ -31,6 +31,7 @@ const L = CASES.map(([a, seat, cap], i) => F.send(a, seat, { cap, code: Object.k
   const big = { ...o, n: 100, ads: 0 }, A = O.answer(big, s), r = F.send(big, s, { best: A.best }), t = F.write(r).join(' '), b = A.row(A.best); ok('석 달 뒤 남는 수와 돈이 계산서와 같음', r.near.mine.left === A.mine.left && r.near.mine.money === Math.round(A.mine.money) && r.near.best.n === A.best && r.near.best.left === b.left);
   ok('석 달 이야기가 통장보다 먼저', t.includes(`석 달 뒤 ${A.mine.left}개가 남고`) && t.includes(`${A.best}개였다면`) && t.indexOf('처음 석 달이야') < t.indexOf('시작한 통장이')); ok('첫 주문만 바꾼 차이를 숨기지 않음', r.tip.first.n === A.best && (r.tip.top?.id === 'best' || new RegExp(`첫 주문만 ${A.best}개로 바꿔 100번 다시`).test(t)), t);
   const small = { ...big, n: A.best }, q = F.send(small, s, { best: A.best }); ok('권하는 수량이면 견줄 것이 없음', q.near.best === null && !q.tip.first && !/개였다면/.test(F.write(q).join(' ')));
+  const paid = F.send({ ...big, ads: 100000 }, s, { best: A.best }); ok('광고비를 뺐으면 광고비도 말함', /물건값과 광고비를 빼면/.test(F.write(paid).join(' ')) && /고, 물건값을 빼면/.test(t));
   const { near, ...old } = r; ok('예전 편지도 읽힘', F.good(old) && !/처음 석 달/.test(F.write(old).join(' ')) && F.idOf(old) === r.id); ok('망가진 석 달 기록은 버림', !F.good({ ...r, near: { mine: null } }) && !F.good({ ...r, near: { mine: { n: 1, left: 'x', money: 0 } } }) && F.good(JSON.parse(JSON.stringify(r))));
   ok('두 미래 비교에도 석 달이 나옴', /첫 주문이 바로 정하는 것은 처음 석 달입니다/.test(String(V.two({ a: r, b: { ...q, from: r.id } }, { seats, sheets: [], mail: [q, r], key: true }))));
 }

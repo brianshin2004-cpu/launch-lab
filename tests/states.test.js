@@ -19,6 +19,7 @@ for (const [code, editable, go, not] of [
 
 // 서버와 젠랭크가 실제로 답하지 않을 때, 화면까지 까닭이 이어진다
 const Api = await import('../web/js/api.js');
+globalThis.URLSearchParams ||= class { toString() { return ''; } }; // 맥의 jsc에는 없다. 없으면 요청 전에 멈춰 까닭이 모두 '서버 꺼짐'으로 보인다
 for (const [reply, code, say] of [
   [() => { throw new TypeError('끊김'); }, 'SERVER', /서버가 꺼져/],
   [() => ({ ok: false, status: 503, json: async () => ({ code: 'UNAVAILABLE' }) }), 'UNAVAILABLE', /잠시 응답하지 않습니다/],
