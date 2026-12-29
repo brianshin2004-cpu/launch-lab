@@ -60,6 +60,7 @@ function back(w, st) { // 과거로 돌아온 자리
 
 const memo = { key: '' };
 export function duel(a, b) { const key = `${a.id}|${b.id}`; if (memo.key !== key) Object.assign(memo, { key, v: F.versus(a, b) }); return memo.v; }
+const after = (r, end) => `${r.left ? `${int(r.left)}개가 남고` : '다 나가고'} ${josa(won(Math.abs(r.money)), '이', '가')} ${r.money < 0 ? end ? '모자랍니다' : '모자라고' : end ? '남습니다' : '남고'}`;
 const sign = (v, f) => v ? `${v > 0 ? '+' : '-'}${f(Math.abs(v))}` : '같음';
 export function two(w, st) {
   const { a, b } = w, v = duel(a, b), x = v.a, y = v.b, cut = x.months !== y.months, d = F.diff(a, b), how = F.verdict(v), week = d.some(q => q.k === 'week'), one = d.length === 1, side = week && one ? '이번 측정' : '바꾼', L = F.why(x, y).slice(0, 5), pad = c => Array.from({ length: 24 }, (_, i) => c[i] ?? 0);
@@ -67,6 +68,7 @@ export function two(w, st) {
   return h`<div class="win twof" id="two" tabindex="-1" aria-labelledby="two-t"><div class="slip-h"><h2 id="two-t">두 미래 비교</h2><span>${b.kind === 'week' ? '지난 측정과 이번 측정' : '처음 선택과 바꾼 선택'}</span></div>
   <p class="vsay ${how}">${how === 'better' ? h`${side} 쪽이 100번 중 <b>${v.wins}번</b> 더 남았습니다.` : how === 'worse' ? h`${side} 쪽이 100번 중 <b>${v.n - v.wins - v.ties}번</b> 덜 남았습니다.` : v.ties === v.n ? '두 미래의 통장이 똑같습니다.' : h`어느 쪽이 낫다고 말하기 어렵습니다. ${side} 쪽이 더 남은 것은 100번 중 <b>${v.wins}번</b>입니다.`}${v.ties === v.n ? '' : v.med ? h` 남은 돈의 차이는 가운데 값으로 <b class="${v.med < 0 ? 'neg' : 'pos'}">${sign(v.med, won)}</b>입니다.` : ' 남은 돈의 가운데 값은 같습니다.'} ${tag('calc')}</p>
   ${chips(d)}<p class="sub">${week && one ? '계획은 그대로 두고 새 측정값만 넣었습니다.' : one ? '바꾼 것이 하나뿐이고 달마다 같은 운을 썼으므로, 차이는 여기에서 나왔습니다.' : `${d.length}가지가 함께 달라졌습니다. 복합 변경이라 어느 하나 때문이라고 말할 수 없습니다.`}</p>
+  ${a.near && b.near && a.o.n !== b.o.n ? h`<p><b>첫 주문이 바로 정하는 것은 처음 석 달입니다.</b> ${int(a.o.n)}개를 받으면 석 달 뒤 ${after(a.near.mine)}, ${int(b.o.n)}개를 받으면 ${after(b.near.mine, true)}. 그 뒤로는 달마다 팔린 만큼 다시 주문합니다. ${tag('calc')}</p>` : ''}
   ${week ? h`<div class="mv1"><h3>새로 측정된 것 ${tag('real')}</h3><ul class="why">${F.moved(a.seat, b.seat).map(t => h`<li>${t}</li>`)}</ul><p class="tiny">${O.said(F.dayOf(a.seat))} 주와 ${O.said(F.dayOf(b.seat))} 주를 견주었습니다. ${src('q', b.seat.slug, '질문 원본')}</p></div>` : ''}
   <div class="duo"><div><table class="vs"><caption class="sub">편지가 온 미래 한 판을 같은 운으로 다시 살아 본 결과</caption><thead><tr><th scope="col">24개월 뒤</th><th scope="col">${week && one ? '지난 측정' : '처음'}</th><th scope="col">${week && one ? '이번 측정' : '바꾼 뒤'}</th><th scope="col">차이</th></tr></thead><tbody>
   ${x.dead || y.dead ? h`<tr><th scope="row">버틴 기간</th><td>${x.dead ? `${x.months}달에 폐업` : '24달'}</td><td>${y.dead ? `${y.months}달에 폐업` : '24달'}</td><td>${sign(y.months - x.months, n => `${n}달`)}</td></tr>` : ''}

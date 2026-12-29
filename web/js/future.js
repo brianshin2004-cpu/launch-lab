@@ -1,7 +1,7 @@
 // 미래 우체국: 계산서에 적은 주문으로 24개월을 살아 본 결과를 "2년 뒤의 내가 보낸 편지"로 바꾼다. 화면도 네트워크도 모른다.
 // 편지에 적는 숫자와 까닭은 모두 가상 장부(ledger)에서 읽는다. 장부에 없는 까닭은 적지 않는다. 글은 틀에 맞춰 쓰며 AI를 부르지 않는다.
 import { newGame, walk, MONTHS } from './engine.js';
-import { cfgOf, planOf, signalOf, thing, today, said, LIMIT } from './order.js';
+import { cfgOf, planOf, signalOf, thing, today, said, answer, LIMIT } from './order.js';
 import { MARKETS, RULES } from './markets.js';
 import { ownCash, funds, joyOf } from './state.js';
 import { won, int, josa, store } from './fmt.js';
@@ -83,13 +83,17 @@ export function turns(o, seat, seats = [], best = 0) {
 // 편지에 적을 조언: 물건은 그대로 두고 하나씩 바꿔 100번씩 살아 본 뒤 가장 나은 것. 나은 것이 없으면 없다고 한다
 export function advice(o, seat, base, cap, params, best) {
   const list = turns(o, seat, [], best).filter(t => !blocked({ ...o, ...t.set }, cap)).map(t => { const L = lives({ ...o, ...t.set }, seat, cap, params), d = L.own.map((v, i) => v - base.own[i]); return { id: t.id, text: t.text, set: t.set, dead: L.odds.dead, wins: d.filter(x => x > 0).length, med: mid(d) }; });
-  const top = list.filter(x => x.wins >= SURE && x.med > 0).sort((a, b) => b.med - a.med)[0]; return { tried: list.length, top: top || null };
+  const top = list.filter(x => x.wins >= SURE && x.med > 0).sort((a, b) => b.med - a.med)[0], one = list.find(x => x.id === 'best'); return { tried: list.length, top: top || null, first: one ? { n: best, med: one.med } : null };
+}
+// 첫 주문이 바로 정하는 것은 처음 석 달이다. 계산서와 같은 식(order.js)으로 세어, 편지와 계산서가 같은 수량을 두고 다른 말을 하지 않게 한다
+export function near(o, seat, params = MARKETS) {
+  const a = answer(o, seat, params), k = r => ({ n: r.n, left: r.left, money: Math.round(r.money) }); return { mine: k(a.mine), best: !a.loss && a.best >= 5 && a.best !== o.n ? k(a.row(a.best)) : null };
 }
 
 // ---- 편지
 export function send(o, seat, { cap = CAP, code = 'TCW', params = MARKETS, best = 0, k = null, from = null, kind = 'order', now = today() } = {}) {
   const all = lives(o, seat, cap, params), i = k ?? all.k; const { slug, text, key, cat, type, volume, week, fw, hard, field, types, top } = seat, kr = ruleOf(params);
-  const r = { kind, rule: RULES, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), best, from, read: false };
+  const r = { kind, rule: RULES, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), near: near(o, seat, params), best, from, read: false };
   return { ...r, id: idOf(r) };
 }
 const hash = t => { let x = 5381; for (const c of t) x = (x * 33 ^ c.codePointAt(0)) | 0; return (x >>> 0).toString(36); };
@@ -120,11 +124,17 @@ export function causes(x) {
   return out.sort((a, b) => b[0] - a[0]).map(c => c[1]);
 }
 const grew = x => x.early > 0 && x.months >= 6 ? `처음 석 달은 한 달에 ${int(x.early)}건, 마지막 석 달은 ${int(x.late)}건씩 나갔어.` : '';
+// 석 달 이야기와 24개월 이야기를 잇는다: 첫 주문은 석 달을 크게 바꾸고, 그 뒤 통장은 달마다 다시 넣는 주문이 바꾼다
+export const three = (r, past) => `${r.left ? `${int(r.left)}개가 남` : '다 나가'}${past} ${r.money < 0 ? `${josa(won(-r.money), '이', '가')} 모자랐` : `${josa(won(r.money), '이', '가')} 남았`}`;
+const soon = ({ mine, best }) => `첫 주문이 바로 정한 건 처음 석 달이야. ${int(mine.n)}개를 받았더니 석 달 뒤 ${three(mine, '고, 물건값을 빼면')}어.${best ? ` ${int(best.n)}개였다면 ${three(best, '고')}을 거야.` : ''}`;
+const far = ({ n, med }, cap) => { const gap = Math.abs(Math.round(med / 1000) * 1000); return gap <= cap * 0.05 ? `24개월 뒤 통장에는 첫 주문의 차이가 거의 남지 않았어. 첫 주문만 ${int(n)}개로 바꿔 100번 다시 살아 보니 ${gap ? `통장 차이는 가운데 값으로 ${won(gap)}이었어` : '통장의 가운데 값이 같았어'}. 달마다 팔린 만큼 다시 주문하기 때문이야.` : `첫 주문만 ${int(n)}개로 바꿔 100번 다시 살아 보니 24개월 뒤 통장은 가운데 값으로 ${won(gap)} ${med > 0 ? '더 남았어' : '덜 남았어'}.`; };
 export function write(r, code = r.code, before = null) { // 편지 글. 문단마다 그냥 글자다
   const x = r.sum, t = TONE[code] || TONE.TCW, mood = moodOf(x), tone = mood === 'dead' ? 'down' : mood, out = [t.hi], say = POLITE.has(code) ? soft : y => y, list = causes(x).map(say), add = y => out.push(say(y));
   const what = r.kind === 'play' ? r.name : `${thing(r.seat.text)} ${int(r.o.n)}개`;
   if (r.kind === 'play') add(`직접 운영한 "${what}" 이야기야.`); else add(`내일 넣으려는 ${what}, 그 주문으로 ${x.dead ? `${x.months}개월을 버텼어` : '24개월을 살아 봤어'}.`);
+  if (r.near) add(soon(r.near));
   add(x.dead ? `${x.months}개월째에 통장이 비어서 문을 닫았어. ${josa(won(x.cap), '으로', '로')} 시작했는데 다 썼어.` : `${josa(won(x.cap), '으로', '로')} 시작한 통장이 지금 ${josa(won(x.own), '이야', '야')}. ${x.gain > 0 ? `${won(x.gain)} 늘었어` : x.gain < 0 ? `${won(-x.gain)} 줄었어` : '시작할 때 그대로야'}.${x.lent ? ` 빌리거나 투자받은 ${josa(won(x.lent), '은', '는')} 뺀 돈이야.` : ''}`);
+  if (r.tip?.first && r.tip.top?.id !== 'best') add(far(r.tip.first, x.cap));
   out.push([t[tone], ...(mood === 'up' ? [say(grew(x)), ...list.slice(0, 1)] : list.slice(0, 2).length ? list.slice(0, 2) : [say(grew(x))])].filter(Boolean).join(' '));
   if (before && before.rule === r.rule) { const up = x.own - before.sum.own, more = x.revenue - before.sum.revenue, d = diff(before, r); add(`지난번 미래와 다른 건 ${d.map(y => y.name).join(', ') || '없음'}. 통장은 ${up ? `${won(Math.abs(up))} ${up > 0 ? '더 남았고' : '덜 남았고'}` : '똑같고'}, 매출은 ${more ? `${josa(won(Math.abs(more)), '이', '가')} ${more > 0 ? '많았어' : '적었어'}` : '같았어'}.`); }
   if (r.tip) add(r.tip.top ? `다시 고를 수 있다면 ${r.tip.top.text} 바꿔 볼 거야. 같은 운으로 100번 다시 살아 보니 ${r.tip.top.wins}번은 통장에 더 남더라.${r.tip.top.dead >= 50 ? ` 그래도 ${r.tip.top.dead}번은 문을 닫았어. 하나만 바꿔서는 모자라.` : ''}` : `하나씩 ${r.tip.tried}가지를 바꿔 100번씩 다시 살아 봤는데, 확실히 더 나은 건 없었어.`);
@@ -155,7 +165,7 @@ export function relive(x, seat) { const r = send(x.o, seat, { cap: x.cap, code: 
 export const KEY = 'launchlab.letters', MOST = 8;
 const num = Number.isFinite, okSum = x => x && [x.months, x.own, x.gain, x.cap, x.revenue, x.stock, x.joy, x.last, x.orders, x.lost, x.noStock, x.noTime, x.early, x.late, x.red, x.lent].every(num) && Array.isArray(x.cash) && x.cash.every(num) && x.cost && typeof x.cost === 'object' && Object.values(x.cost).every(num) && (!x.event || typeof x.event.title === 'string' && num(x.event.cash));
 const okSeat = s => s && typeof s.text === 'string' && typeof s.slug === 'string' && num(s.volume) && num(s.hard) && /^\d{4}-\d\d-\d\d$/.test(s.week) && typeof s.key === 'string' && [['field', 'snn'], ['types', 'sn'], ['top', 's-nn']].every(([k, kinds]) => Array.isArray(s[k]) && s[k].every(row => Array.isArray(row) && [...kinds].every((c, i) => c === '-' || (c === 's' ? typeof row[i] === 'string' : num(row[i])))));
-export const good = r => !!(r && typeof r.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.at) && Object.hasOwn(TONE, r.code) && num(r.k) && num(r.cap) && (!r.kr || Object.keys(MARKETS.KR).every(k => typeof r.kr[k] === typeof MARKETS.KR[k])) && r.o && typeof r.o.ask === 'string' && Object.keys(LIMIT).every(k => num(r.o[k])) && okSeat(r.seat) && okSum(r.sum) && r.odds && [r.odds.grew, r.odds.dead, r.odds.lo, r.odds.hi].every(num) && r.tip && num(r.tip.tried) && (!r.tip.top || typeof r.tip.top.text === 'string' && num(r.tip.top.wins) && num(r.tip.top.dead)));
+export const good = r => !!(r && typeof r.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.at) && Object.hasOwn(TONE, r.code) && num(r.k) && num(r.cap) && (!r.kr || Object.keys(MARKETS.KR).every(k => typeof r.kr[k] === typeof MARKETS.KR[k])) && r.o && typeof r.o.ask === 'string' && Object.keys(LIMIT).every(k => num(r.o[k])) && okSeat(r.seat) && okSum(r.sum) && r.odds && [r.odds.grew, r.odds.dead, r.odds.lo, r.odds.hi].every(num) && r.tip && num(r.tip.tried) && (!r.tip.first || num(r.tip.first.n) && num(r.tip.first.med)) && (!r.near || [r.near.mine, r.near.best || r.near.mine].every(y => y && num(y.n) && num(y.left) && num(y.money))) && (!r.tip.top || typeof r.tip.top.text === 'string' && num(r.tip.top.wins) && num(r.tip.top.dead)));
 export function mails(box = store()) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(good) : []; } catch { return []; } }
 const put = (L, box) => { try { box.setItem(KEY, JSON.stringify(L)); return true; } catch { return false; } };
 // 저장이 막혔거나 가득 차면 편지를 버리지 않고 loose 표시를 달아 이 화면에만 둔다. have: 화면이 들고 있던 편지

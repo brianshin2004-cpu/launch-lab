@@ -27,6 +27,13 @@ const L = CASES.map(([a, seat, cap], i) => F.send(a, seat, { cap, code: Object.k
   ok('말투만 다르고 까닭은 같음', new Set(Object.keys(F.TONE).map(c => F.write(L[2], c).join(' ').replace(/[^0-9]/g, ''))).size <= 3); ok('여덟 말투', Object.values(F.TONE).every(t => ['hi', 'up', 'mix', 'down', 'bye'].every(k => t[k])));
   const none1 = { ...L[1].sum, cost: { ...L[1].sum.cost, 광고: 0 }, noStock: 0, noTime: 0, event: null, red: 0, gain: 1 }; ok('장부에 없는 까닭은 적지 않음', !F.causes(none1).length); ok('광고를 안 했으면 광고 탓을 하지 않음', !F.causes(L[1].sum).some(t => /광고비/.test(t)));
 }
+{ // 편지와 계산서가 같은 말을 한다: 처음 석 달은 계산서의 수, 24개월은 따로
+  const big = { ...o, n: 100, ads: 0 }, A = O.answer(big, s), r = F.send(big, s, { best: A.best }), t = F.write(r).join(' '), b = A.row(A.best); ok('석 달 뒤 남는 수와 돈이 계산서와 같음', r.near.mine.left === A.mine.left && r.near.mine.money === Math.round(A.mine.money) && r.near.best.n === A.best && r.near.best.left === b.left);
+  ok('석 달 이야기가 통장보다 먼저', t.includes(`석 달 뒤 ${A.mine.left}개가 남고`) && t.includes(`${A.best}개였다면`) && t.indexOf('처음 석 달이야') < t.indexOf('시작한 통장이')); ok('첫 주문만 바꾼 차이를 숨기지 않음', r.tip.first.n === A.best && (r.tip.top?.id === 'best' || new RegExp(`첫 주문만 ${A.best}개로 바꿔 100번 다시`).test(t)), t);
+  const small = { ...big, n: A.best }, q = F.send(small, s, { best: A.best }); ok('권하는 수량이면 견줄 것이 없음', q.near.best === null && !q.tip.first && !/개였다면/.test(F.write(q).join(' ')));
+  const { near, ...old } = r; ok('예전 편지도 읽힘', F.good(old) && !/처음 석 달/.test(F.write(old).join(' ')) && F.idOf(old) === r.id); ok('망가진 석 달 기록은 버림', !F.good({ ...r, near: { mine: null } }) && !F.good({ ...r, near: { mine: { n: 1, left: 'x', money: 0 } } }) && F.good(JSON.parse(JSON.stringify(r))));
+  ok('두 미래 비교에도 석 달이 나옴', /첫 주문이 바로 정하는 것은 처음 석 달입니다/.test(String(V.two({ a: r, b: { ...q, from: r.id } }, { seats, sheets: [], mail: [q, r], key: true }))));
+}
 { // 돈이 모자랄 때
   ok('첫 주문을 못 내면 편지도 없음', F.blocked({ ...o, n: 5000 }) === 5000 * o.cost && !F.blocked(o)); const t = String(V.post({ seats, mail: [], order: { ...o, n: 5000 }, cap: 1e6 })); ok('못 내는 까닭과 고칠 단추', /받을 수 없습니다/.test(t) && /data-act="setn" data-id="111"/.test(t) && !/data-act="mail"/.test(t));
 }
