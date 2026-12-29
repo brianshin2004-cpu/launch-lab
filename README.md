@@ -26,7 +26,7 @@ python3 server/server.py
 
 | 경로 | 화면에서 하는 일 | 부르는 코드 |
 |---|---|---|
-| `GET /questions/{slug}/results` | 물건별 1위와 나온 횟수, **지난 3주에 없던 이름**, AI들이 함께 말한 조건, 비슷한 물건의 가격 | `server/market.py` `collect`, `again`, `needs` / `web/js/api.js` `answerPrices` |
+| `GET /questions/{slug}/results` | 물건별 1위와 나온 횟수, **지난 3주에 안 부르던 이름**, AI들이 함께 말한 조건, 비슷한 물건의 가격 | `server/market.py` `collect`, `again`, `needs` / `web/js/api.js` `answerPrices` |
 | `GET /categories/{key}/questions` | 물건 고르기 목록과 월 검색 수 | `server/market.py` `collect` / `web/js/api.js` |
 | `GET /categories/{key}/matrix` | 분야 상위 브랜드, 경쟁의 세기, 게임 속 경쟁자 | `server/market.py` `collect` / `web/js/api.js` |
 | `GET /categories/{key}/rankings` | 지난 측정과 달라진 순위 | `server/market.py` |
@@ -36,19 +36,37 @@ python3 server/server.py
 
 읽는 응답 필드와 계산식은 [자세한 설명](docs/guide.md#젠랭크-데이터를-쓰는-곳)에 있습니다.
 
+## 물건, 분야, 브랜드마다 따로 열리는 주소
+
+| 주소 | 예 | 내용 |
+|---|---|---|
+| `/questions/{질문}` | [침실 무드등](https://launch-lab-x0og.onrender.com/questions/home-lighting-best-mood-light) | AI가 말한 이름, 함께 말한 조건, 다시 물었을 때 |
+| `/market/{분야}` | [조명](https://launch-lab-x0og.onrender.com/market/home-lighting) | 상위 브랜드, 난이도, 질문별 차이 |
+| `/brands/{브랜드}` | [Byredo Blanche](https://launch-lab-x0og.onrender.com/brands/byredo-blanche) | 순위, AI마다 나온 횟수, 가까운 경쟁자 |
+
+모두 서버가 HTML로 그리고 제목, 설명, 공유 그림이 따로 있으며 [사이트맵](https://launch-lab-x0og.onrender.com/sitemap.xml)에 실립니다. 첫 화면 아래 **물건 24개와 분야 8개를 따로 보기**에서도 갑니다.
+
 ## 젠랭크 화면에 없던 사실
 
-**AI가 이번 주에 부른 이름의 절반쯤은 지난 3주에 없던 이름입니다.** 이름 888번 가운데 436번(49%)이 그 AI가 지난 3주에 부르지 않은 이름이었고, 4주 내내 부른 이름은 126번(14%)이었습니다. [물건별로 모두 보기](https://launch-lab-x0og.onrender.com/ask-again)
+**AI가 이번 주에 부른 이름은 절반쯤이 지난 3주에 안 부르던 이름인데, 말하는 조건은 AI끼리 겹칩니다.** 답변 원문을 이름과 조건마다 다시 세어야 나오는 값입니다.
 
-- **어떻게**: 젠랭크 질문 페이지에는 4주를 합친 횟수(`cells_4w`)와 이번 주 답변(`responses`)이 따로 있습니다. 둘을 AI와 이름마다 이어 셌습니다(`server/market.py`의 `again`).
-- **얼마나 확실한가**: 표기가 비슷한 이름을 모두 같은 것으로 쳐서 가장 넉넉하게 세어도 29%입니다. 질문 24개, 2026년 12월 27일 주까지의 값이라 다른 물건까지 넓혀 말하지 않습니다.
-- **그래서**: 이름은 바뀌어도 조건은 모입니다. 질문 24개 중 22개에는 AI 여섯 곳이 모두 말한 조건이 있었습니다(모두가 말한 이름이 있는 질문은 5개). 그래서 첫 화면은 이름 대신 **공급처에 물어볼 조건**을 줍니다.
+| 직접 센 것 (질문 24개, 2026년 12월 27일 주까지) | 결과 |
+|---|---|
+| 이번 주에 부른 이름 가운데 그 AI가 지난 3주에 안 부르던 이름 | 888번 중 **436번 (49%)** |
+| 4주 내내 부른 이름 | 888번 중 126번 (14%) |
+| AI 여섯 곳이 **모두 부른 이름**이 있는 질문 | 24개 중 **5개** |
+| AI 여섯 곳이 **모두 말한 조건**이 있는 질문 | 24개 중 **22개** |
+
+- **세는 방법**: 질문 페이지에 따로 있는 4주 합계(`cells_4w`)와 이번 주 답변(`responses`)을 AI와 이름마다 잇습니다(`server/market.py`의 `again`, `needs`, `agree`).
+- **넉넉하게 다시 세면**: 비슷한 이름을 모두 같은 것으로 쳐도 29%가 안 부르던 이름입니다. 조건은 이름보다 넓은 말이라 겹치기 쉬워서 같은 낱말을 다른 분야 답변에도 대 보았습니다. 제 질문에서는 여섯 곳 중 평균 4.8곳, 다른 분야에서는 0.3곳에 나왔습니다.
+- **그래서**: 첫 화면은 따라 주문할 이름 대신 **공급처에 물어볼 조건**을 줍니다. [이름 기록](https://launch-lab-x0og.onrender.com/ask-again), [조건표](https://launch-lab-x0og.onrender.com/supplier-questions)
+- **말하지 않는 것**: 판매량이 아니고, 조건을 갖추면 추천된다는 뜻도 아닙니다. 질문 24개 밖으로 넓혀 말하지 않습니다.
 
 ## 휴대폰 화면
 
-![휴대폰 화면 네 장: 답이 첫 화면에, AI에게 다시 물으면, 공급처에 물을 조건, 2년 뒤에서 온 편지](docs/screens/4-phone.jpg)
+![휴대폰 화면 네 장: 답이 첫 화면에, 이름은 바뀌고, 조건은 겹치고, 2년 뒤에서 온 편지](docs/screens/4-phone.jpg)
 
-375×812에서 스크롤 없이 물건, 수량, 답, 근거, 다음 단추가 보입니다. 긴 표는 눌러야 펼쳐집니다. 넓은 화면은 [1-order.jpg](docs/screens/1-order.jpg)입니다.
+375×812에서 스크롤 없이 물건, 수량, 답, 근거, 다음 단추가 보입니다. 바로 아래에 이름과 조건을 견준 결과가 이어지고, 긴 표와 목록은 눌러야 펼쳐집니다. 넓은 화면은 [1-order.jpg](docs/screens/1-order.jpg)입니다.
 
 ## 빈 결과, 느린 응답, 오류
 
