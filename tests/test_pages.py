@@ -376,6 +376,26 @@ class T(unittest.TestCase):
                 q.pop("needs", None)
         P = pages.Pages(s); self.assertEqual(P.common(), ""); self.assertIsNone(P.supplier()); self.assertEqual(P.route("/supplier-questions")[0], 404); self.assertNotIn('"nn"', json.dumps(market.seats(P.cats()))); self.assertEqual(P.route("/market")[0], 200)
 
+    def test_folded_lists_never_say_zero(self):
+        """측정값이 없거나 모자라면 '물건 0개' 같은 빈 목록을 그리지 않는다"""
+        full = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]
+        for cats in ([], full[:1], [(k, {**c, "questions": []}) for k, c in full]):
+            p = pages.Pages.__new__(pages.Pages); p.links = ""; p.cats = lambda cats=cats: cats
+            t = p.spot()
+            self.assertNotRegex(re.sub(r"<[^>]+>", "", t), r"(?<!\d)0개")
+            self.assertEqual(t.count("<details"), t.count("</details>"))
+            self.assertNotRegex(t, r"</summary>\s*</details>")
+            self.assertIn("(분야 1개)" if len(cats) == 1 else "(분야 8개)" if cats else "", t)
+        self.assertEqual(len(full), 8)
+
+    def test_folds_can_always_be_closed_again(self):
+        """접는 묶음의 제목 줄은 처음부터 펼쳐 두는 폭에서만 숨긴다. 그보다 좁은데 숨기면 한 번 펼친 뒤 다시 접을 수 없다"""
+        web = Path(pages.__file__).resolve().parent.parent / "web"
+        js = (web / "js/sheet.js").read_text("utf8") + (web / "js/post.js").read_text("utf8"); css = (web / "css/app.css").read_text("utf8")
+        opens = dict(re.findall(r'data-keep="(hopen|mats)" \$\{st\.\w+ \?\? innerWidth > (\d+)', js))
+        self.assertEqual(int(re.search(r"min-width:(\d+)px\)\{\.fh\[open\]>summary\{display:none", css)[1]), int(opens["hopen"]) + 1)
+        self.assertEqual(int(re.search(r"min-width:(\d+)px\)\{\.fold1\[open\]:not\(\.fh\)>summary\{display:none", css)[1]), int(opens["mats"]) + 1)
+
     def test_front_lists_every_own_address(self):
         """첫 화면의 HTML에 분야와 질문마다 제 페이지로 가는 링크가 있고, 화면이 세는 수는 서버와 같다"""
         h = self.html["/"][2]

@@ -427,13 +427,18 @@ class Pages:
     # ---- 게임 화면
     def spot(self):
         """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
+        if not self.cats():
+            return ""
         cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
 <p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
         lead, idx = self.lead(3), "".join(f'<li><a href="{self.links}{url("market", market.slug_of(k))}"><b>{e(c["name"])}</b></a> ' + ", ".join(f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>' for q in c["questions"]) + "</li>" for k, c in self.cats())
         head = re.search(r"<h2>(.*?)</h2>", lead)
         lead = f'<details class="more1"><summary>{head[1]}</summary>{lead.replace(head[0], "", 1)}</details>' if head else ""
         total = sum(len(c["questions"]) for _, c in self.cats())
-        return f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건과 분야마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다.</p><ul class="idx">{idx}</ul></details>{lead}<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{self.free(4)}</details><details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 여덟 개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
+        own = f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건과 분야마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다.</p><ul class="idx">{idx}</ul></details>""" if total else ""
+        free = self.free(4)
+        free = f'<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{free}</details>' if free else ""
+        return f"""{own}{lead}{free}<details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 {len(self.cats())}개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
 
     def shell(self, name):
         title, desc, image = GAME[name]

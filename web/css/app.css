@@ -423,6 +423,6 @@ dialog:has(.mo){max-height:calc(100dvh - 20px)}dialog:has(.cine){background:#1d2
 @media(max-width:900px){.slip>.upto,.slip>[data-act=setn],.slip .next1 [data-act=tomail],.slip>.weekly{display:none}.weekly{font-size:13.5px;padding-top:8px}}
 @media(max-width:700px){.giftw>.row .pbtn{width:100%}.sendrow .btn{flex-basis:100%}}
 /* 좁은 화면에서만 접는 묶음. 넓은 화면에서는 펼친 채로 두고 제목 줄을 숨긴다 */
-.fold1>summary{font-weight:700;font-size:15.5px;min-height:44px;padding:10px 0;color:var(--ink)}@media(min-width:701px){.fold1[open]>summary{display:none}}
+.fold1>summary{font-weight:700;font-size:15.5px;min-height:44px;padding:10px 0;color:var(--ink)}@media(min-width:701px){.fold1[open]:not(.fh)>summary{display:none}}@media(min-width:901px){.fh[open]>summary{display:none}}
 .idx{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.65}.ag-d .prf{gap:8px;font-size:15px}.ag-d .prf li>i i{height:12px}
 @media(max-width:700px){.bar.slim nav{grid-auto-columns:auto;justify-content:space-evenly}.bar.slim nav a,.bar.slim nav button{padding-inline:4px}}@media(max-width:900px){.slip .judge{border-top:0}.slip .judge>div:first-child{padding-top:0}}
