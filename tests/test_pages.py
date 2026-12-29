@@ -376,6 +376,17 @@ class T(unittest.TestCase):
                 q.pop("needs", None)
         P = pages.Pages(s); self.assertEqual(P.common(), ""); self.assertIsNone(P.supplier()); self.assertEqual(P.route("/supplier-questions")[0], 404); self.assertNotIn('"nn"', json.dumps(market.seats(P.cats()))); self.assertEqual(P.route("/market")[0], 200)
 
+    def test_front_lists_every_own_address(self):
+        """첫 화면의 HTML에 분야와 질문마다 제 페이지로 가는 링크가 있고, 화면이 세는 수는 서버와 같다"""
+        h = self.html["/"][2]
+        idx = h.split('class="idx"')[1].split("</ul>")[0]
+        cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]
+        self.assertEqual(len(re.findall(r'href="[^"]*/market/', idx)), len(cats))
+        self.assertEqual(len(re.findall(r'href="[^"]*/questions/', idx)), sum(len(c["questions"]) for _, c in cats))
+        x = market.agree(cats)
+        self.assertIn(f"{len(x['rows'])}개 중 {len(x['same_name'])}개", h)
+        self.assertIn(f"{len(x['rows'])}개 중 {len(x['same_need'])}개", h)
+
     def asked_again(self, **over):
         """AI 둘에게 4주 물은 응답. a는 가(4번), 나(1번), 다(2번)를, b는 3주만 물어서 세지 않는다"""
         cell = lambda i, m, n, of=4: {"entity_id": i, "model_id": m, "mentions": n, "trials": of}  # noqa: E731
