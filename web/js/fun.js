@@ -15,7 +15,8 @@ import { BUZZ, buzzOf, canBuzz, fansOf, costOf } from './buzz.js';
 import { josa } from './fmt.js';
 import { moodOf } from './life.js';
 import { DEX, pairOf } from './quips.js';
-import { order, book, eve } from './sheet.js';
+import { order, book, eve, resume, back } from './sheet.js';
+import { again } from './again.js';
 import { post, arrived, gift } from './post.js';
 import { ENDINGS, endsShelf } from './ending.js';
 
@@ -28,9 +29,6 @@ const demo = st => st.key ? '' : st.editable
 
 const proofCase = () => h`<section class="case"><p class="case-h"><b>같은 가게, 같은 운, 다른 전략</b><span>${PROOF.n}판씩</span></p><h2>원금을 지키고 끝낸 판</h2><ul class="prf">${PROOF.rows.map(([t, k]) => h`<li><span>${t}</span><i aria-hidden="true">${Array.from({ length: PROOF.n }, (_, i) => h`<i class="${i < k ? 'on' : ''}"></i>`)}</i><b>${k}판</b></li>`)}</ul>
   <div class="fox">${pic(personSvg('TGW', ANIMALS.TGW.name))}<p class="bub">누르기는 쉬운데, 남기기는 어렵네.</p></div><p class="tiny sub">2,000만원으로, 1위가 AI 답변 24번 중 6번 나오는 예시 질문을 골라 게임과 같은 식으로 돌린 값입니다 ${tag('calc')}. 실제 수익을 뜻하지 않습니다.</p></section>`;
-// 첫 화면 아래: 왜 쉽지 않은지, 전략이 얼마나 가르는지. 시작 단추는 맨 위에 있어 여기서는 되풀이하지 않는다
-const proof = st => h`<section class="hero"><div class="hero-t"><p class="flag">시작은 쉽지만 성공은 쉽지 않은 게임</p><h2 class="h1">나도 <em>CEO</em> 재질일까?</h2><p class="lead">일곱째 달부터 경쟁이 세집니다. 24개월을 버티고 원금을 지키세요.</p><div class="row"><button class="pbtn" data-act="own">다른 물건으로 창업하기</button>${st.game?.over ? h`<button class="pbtn" data-go="result">지난 결과 보기<small>${st.game.cfg.brand.name} ${st.game.month}개월차</small></button>` : ''}</div></div>${proofCase()}</section>`;
-
 export function home(st) { // 첫 화면은 바로 쓰는 계산서다. 친구가 보낸 링크로 왔으면 그 초대가 먼저다
   const f = st.invite === 'ceo' ? st.friend : null, r = st.invite === 'vs' ? st.rival : null, g = st.game, guest = !!(f || r);
   const live = g && !g.over, saved = live ? h`<button class="pbtn" data-go="play">이어서 플레이하기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : '';
@@ -41,8 +39,8 @@ export function home(st) { // 첫 화면은 바로 쓰는 계산서다. 친구�
   <div class="row">${r ? h`<button class="pbtn go" data-act="accept">${r.item ? '같은 아이템으로 도전하기' : '도전하기'}</button>` : ''}${guest ? '' : saved}<button class="pbtn ${f ? 'go' : ''}" ${test[0] === 'me' ? h`data-go="me"` : h`data-act="quiz"`}>${test[1]}</button><button class="pbtn" data-act="own">바로 창업하기</button>${guest ? saved : ''}${g?.over ? h`<button class="pbtn" data-go="result">지난 결과 보기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : ''}</div>
   ${st.me ? h`<p class="tiny sub"><button class="link" data-act="quiz">테스트 다시 하기</button></p>` : ''}</div>
   ${proofCase()}</section>`;
-  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : eve(st)}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${post(st)}
-  ${guest ? '' : proof(st)}<div id="slot"></div>
+  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : h`${resume(st)}${back(st)}`}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${guest ? again(st) : ''}${post(st)}
+  ${guest ? '' : h`<div class="play1">${eve(st)}${proofCase()}</div>`}<div id="slot"></div>
   ${hall(st)}<details class="more1"><summary>사장님 여덟 유형과 가게가 크는 단계</summary><div class="stack"><section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
   <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section></div></details>
   <div class="tiles"><a class="tile owl" href="${page('market')}">${pic(personSvg('PCF', ''))}<span><b>시장 탐정</b>질문마다 AI가 부르는 이름이 어떻게 다른지 견주기</span></a><button class="tile" data-act="friend">${pic(personSvg('TCF', ''))}<span><b>친구와 CEO 대결</b>서로의 창업 기록, 누가 더 잘했을까?</span></button></div>

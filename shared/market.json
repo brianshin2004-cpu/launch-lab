@@ -605,6 +605,87 @@
        2
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      8,
+      7,
+      4,
+      11
+     ],
+     "kin": [
+      8,
+      7,
+      4,
+      11
+     ],
+     "stay": [
+      [
+       "양키캔들",
+       "양키캔들",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "딥티크",
+       "딥티크",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "조말론",
+       "조말론",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "메종 마르지엘라",
+       "메종-마르지엘라",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "롱어텀",
+       "롱어텀",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "볼루스파",
+       "볼루스파",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       3,
+       0,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       7,
+       2,
+       4
+      ],
+      "openai/gpt-6-luna": [
+       5,
+       1,
+       1
+      ],
+      "serpapi/google-ai-overview": [
+       9,
+       5,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       1,
+       0,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       5,
+       0,
+       4
+      ]
+     }
     }
    },
    {
@@ -777,6 +858,87 @@
        1
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      19,
+      6,
+      8,
+      11
+     ],
+     "kin": [
+      19,
+      6,
+      8,
+      11
+     ],
+     "stay": [
+      [
+       "로레나 카날",
+       "로레나-카날",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "헤이",
+       "헤이",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "한일카페트",
+       "한일카페트",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "new": [
+      [
+       "럭럭",
+       "럭럭",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "이씨라메종",
+       "이씨라메종",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "아메리칸플로어",
+       "아메리칸플로어",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       5,
+       1,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       6,
+       2,
+       2
+      ],
+      "openai/gpt-6-luna": [
+       5,
+       5,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       11,
+       6,
+       2
+      ],
+      "serpapi/naver-ai-mode": [
+       10,
+       5,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       7,
+       0,
+       5
+      ]
+     }
     }
    },
    {
@@ -953,6 +1115,82 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      13,
+      6,
+      1,
+      5
+     ],
+     "kin": [
+      4,
+      4,
+      8,
+      9
+     ],
+     "stay": [
+      [
+       "사라하우스 99.99% 빛차단 암막커튼",
+       "사라하우스-99-99-빛차단-암막커튼",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "코멧 홈 단열 아일렛 암막 커튼",
+       "코멧-홈-단열-아일렛-암막-커튼",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "FASEN 3중직 암막커튼",
+       "fasen-3중직-암막커튼",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "이케아 마이굴(MAJGULL) 암막커튼",
+       "이케아-마이굴-majgull-암막커튼",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "까르데코 100% 블랙아웃 암막 커튼",
+       "까르데코-100-블랙아웃-암막-커튼",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "뷰하우스 더블레이어 방한 방풍 패딩 암막 커튼 거실 브라운 아일렛 중형 145x240cm",
+       "뷰하우스-더블레이어-방한-방풍-패딩-암막-커튼-거실-브라운-아일렛-중형-145x240cm",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       8,
+       2,
+       4
+      ],
+      "google/gemini-3.5-flash-lite": [
+       7,
+       4,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       2,
+       1,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       2,
+       2,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       6,
+       4,
+       0
+      ]
+     }
     }
    }
   ],
@@ -1663,6 +1901,82 @@
        3
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      10,
+      12,
+      2,
+      2
+     ],
+     "kin": [
+      8,
+      4,
+      4,
+      10
+     ],
+     "stay": [
+      [
+       "YOPENCE 물결 무선 무드등",
+       "yopence-물결-무선-무드등",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "THE MOOD 시력보호 스탠드",
+       "the-mood-시력보호-스탠드",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "이케아(IKEA) 단스탠드 라인",
+       "이케아-ikea-단스탠드-라인",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "루시아이 모노 머쉬룸 LED 조명",
+       "루시아이-모노-머쉬룸-led-조명",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "뢰프모나드",
+       "뢰프모나드",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       5,
+       0,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       5,
+       3,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       4,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       4,
+       1,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       4,
+       1,
+       0
+      ]
+     }
     }
    },
    {
@@ -1839,6 +2153,71 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      27,
+      7,
+      2,
+      0
+     ],
+     "kin": [
+      17,
+      8,
+      2,
+      9
+     ],
+     "stay": [],
+     "new": [
+      [
+       "버블 램프",
+       "버블-램프",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "신넬리그 50cm",
+       "신넬리그-50cm",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "마렌 펜던트",
+       "마렌-펜던트",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       3,
+       1,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       10,
+       9,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       5,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       8,
+       7,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       6,
+       5,
+       0
+      ]
+     }
     }
    },
    {
@@ -2015,6 +2394,87 @@
        1
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      20,
+      5,
+      3,
+      5
+     ],
+     "kin": [
+      3,
+      7,
+      7,
+      16
+     ],
+     "stay": [
+      [
+       "진성전자 LED T5 조명 간접조명",
+       "진성전자-led-t5-조명-간접조명",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "더쎈 LED T5 간접조명",
+       "더쎈-led-t5-간접조명",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "동양조명 LED T5 간접조명 20W",
+       "동양조명-led-t5-간접조명-20w",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "장수램프",
+       "장수램프",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "남영전구 LED T5",
+       "남영전구-led-t5",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "더쎈 LED 에코 디밍 T5 간접조명",
+       "더쎈-led-에코-디밍-t5-간접조명",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       7,
+       3,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       7,
+       5,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       5,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       8,
+       7,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       3,
+       0,
+       2
+      ]
+     }
     }
    }
   ],
@@ -2711,6 +3171,87 @@
        2
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-20",
+     "seen": [
+      22,
+      7,
+      5,
+      5
+     ],
+     "kin": [
+      11,
+      7,
+      6,
+      15
+     ],
+     "stay": [
+      [
+       "탬버린즈 퍼퓸 밤",
+       "탬버린즈-퍼퓸-밤",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "스멜럽 고체향수 프라이빗검",
+       "스멜럽-고체향수-프라이빗검",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "러쉬 팬지 솔리드 퍼퓸",
+       "러쉬-팬지-솔리드-퍼퓸",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "new": [
+      [
+       "탬버린즈 퍼퓸 밤 (Suede Pear, Chamo 등)",
+       "탬버린즈-퍼퓸-밤-suede-pear-chamo-등",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "라임유 솔리드 퍼퓸 3g",
+       "라임유-솔리드-퍼퓸-3g",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "탐니크 러셀브",
+       "탐니크-러셀브",
+       "serpapi/naver-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       11,
+       8,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       5,
+       0,
+       2
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       3,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       5,
+       2,
+       1
+      ],
+      "serpapi/naver-ai-mode": [
+       10,
+       6,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       4,
+       3,
+       1
+      ]
+     }
     }
    },
    {
@@ -2883,6 +3424,77 @@
        3
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-20",
+     "seen": [
+      21,
+      13,
+      2,
+      1
+     ],
+     "kin": [
+      12,
+      10,
+      4,
+      11
+     ],
+     "stay": [
+      [
+       "돌체앤가바나 라이트 블루",
+       "돌체앤가바나-라이트-블루",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "new": [
+      [
+       "아쿠아 디 파르마 – 피코 디 아말피",
+       "아쿠아-디-파르마-피코-디-아말피",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "디올 옴므 코롱",
+       "디올-옴므-코롱",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "아쿠아 디 파르마 - 미르토 디 파나레아",
+       "아쿠아-디-파르마-미르토-디-파나레아",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       10,
+       4,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       9,
+       7,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       3,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       4,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       6,
+       3,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       4,
+       1,
+       0
+      ]
+     }
     }
    },
    {
@@ -3055,6 +3667,77 @@
        5
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-20",
+     "seen": [
+      26,
+      4,
+      3,
+      1
+     ],
+     "kin": [
+      15,
+      7,
+      7,
+      5
+     ],
+     "stay": [
+      [
+       "Baccarat Rouge 540",
+       "baccarat-rouge-540-2",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "new": [
+      [
+       "YSL 리브르 인텐스",
+       "ysl-리브르-인텐스",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "다니엘트루스 오일퍼퓸",
+       "다니엘트루스-오일퍼퓸",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "샤넬 블루 드 샤넬 오 드 퍼퓸(EDP)",
+       "샤넬-블루-드-샤넬-오-드-퍼퓸-edp",
+       "serpapi/naver-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       5,
+       4,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       6,
+       4,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       3,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       7,
+       5,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       7,
+       6,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       5,
+       4,
+       0
+      ]
+     }
     }
    }
   ],
@@ -3757,6 +4440,87 @@
        3
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      26,
+      11,
+      8,
+      4
+     ],
+     "kin": [
+      8,
+      10,
+      11,
+      20
+     ],
+     "stay": [
+      [
+       "템버린즈 샤워리바디워시 포그",
+       "템버린즈-샤워리바디워시-포그",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "럽센트 나이트블루밍",
+       "럽센트-나이트블루밍",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "아브카 24시간 퍼퓸 바디워시 파우더리 머스크",
+       "아브카-24시간-퍼퓸-바디워시-파우더리-머스크",
+       "openai/gpt-6-luna"
+      ]
+     ],
+     "new": [
+      [
+       "쿤달 - 허니앤마카다미아 퍼퓸 바디워시",
+       "쿤달-허니앤마카다미아-퍼퓸-바디워시",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "912 퍼퓸 모이스처 바디워시 화이트 블랑",
+       "912-퍼퓸-모이스처-바디워시-화이트-블랑",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "쿤달 허니 앤 마카다미아 퍼퓸 바디워시 화이트머스크",
+       "쿤달-허니-앤-마카다미아-퍼퓸-바디워시-화이트머스크",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       6,
+       0,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       14,
+       12,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       2,
+       1
+      ],
+      "serpapi/google-ai-overview": [
+       13,
+       7,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       5,
+       1,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       7,
+       4,
+       1
+      ]
+     }
     }
    },
    {
@@ -3925,6 +4689,87 @@
        5
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      14,
+      9,
+      6,
+      6
+     ],
+     "kin": [
+      10,
+      9,
+      3,
+      13
+     ],
+     "stay": [
+      [
+       "일리윤 MD 레드이치 케어오일",
+       "일리윤-md-레드이치-케어오일",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "더마비 데일리 모이스처 바디오일",
+       "더마비-데일리-모이스처-바디오일",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "더마비 세라엠디 리페어 오일",
+       "더마비-세라엠디-리페어-오일",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "new": [
+      [
+       "떼르디 아로망 슬리밍오일",
+       "떼르디-아로망-슬리밍오일",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "뉴트로지나 세사미 바디 오일",
+       "뉴트로지나-세사미-바디-오일",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "오피신 유니버셀 불리 윌 앙띠끄 바디 오일",
+       "오피신-유니버셀-불리-윌-앙띠끄-바디-오일",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       8,
+       2,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       7,
+       2,
+       3
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       1,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       5,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       5,
+       0,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       7,
+       6,
+       0
+      ]
+     }
     }
    },
    {
@@ -4097,6 +4942,87 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      7,
+      5,
+      1,
+      9
+     ],
+     "kin": [
+      5,
+      5,
+      2,
+      10
+     ],
+     "stay": [
+      [
+       "트리셀 바디 스무디 스크럽 2.00",
+       "트리셀-바디-스무디-스크럽-2-00",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "일리윤 시카 아크네 클리어 바디워시",
+       "일리윤-시카-아크네-클리어-바디워시",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "메르필 AC+ 바디스크럽",
+       "메르필-ac-바디스크럽",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "new": [
+      [
+       "스킨유 결케어 리얼 슈가 스크럽",
+       "스킨유-결케어-리얼-슈가-스크럽",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "메르필 AC+ 바디스크럽",
+       "메르필-ac-바디스크럽",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "플루 퍼퓸드 씨솔트 스크럽 & 슈가 바디스크럽",
+       "플루-퍼퓸드-씨솔트-스크럽-슈가-바디스크럽",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       4,
+       0,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       6,
+       4,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       1,
+       0,
+       1
+      ],
+      "serpapi/google-ai-overview": [
+       1,
+       1,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       6,
+       1,
+       3
+      ],
+      "serpapi/naver-ai-overview": [
+       4,
+       1,
+       2
+      ]
+     }
     }
    }
   ],
@@ -4797,6 +5723,87 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      18,
+      6,
+      12,
+      3
+     ],
+     "kin": [
+      15,
+      3,
+      11,
+      10
+     ],
+     "stay": [
+      [
+       "닥터유 단백질칩",
+       "닥터유-단백질칩",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "프롬잇 프로틴칩",
+       "프롬잇-프로틴칩",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "플라이밀 단백질바",
+       "플라이밀-단백질바",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "MBTI 단백칩 (어니언 & 사워크림)",
+       "mbti-단백칩-어니언-사워크림",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "틴코볼 미니 단백질 초코볼 밀크",
+       "틴코볼-미니-단백질-초코볼-밀크",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "건강공장 플틴 쿠키",
+       "건강공장-플틴-쿠키",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       9,
+       4,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       6,
+       3,
+       2
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       7,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       5,
+       1,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       8,
+       5,
+       0
+      ]
+     }
     }
    },
    {
@@ -4965,6 +5972,87 @@
        5
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      18,
+      14,
+      22,
+      21
+     ],
+     "kin": [
+      12,
+      15,
+      23,
+      25
+     ],
+     "stay": [
+      [
+       "몽쉘",
+       "몽쉘",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "빈츠",
+       "빈츠",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "오예스",
+       "오예스",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "노브랜드 코코넛 로쉐+로쉐초코 묶음 세트",
+       "노브랜드-코코넛-로쉐-로쉐초코-묶음-세트",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "앤디스 민크크림 씬 초콜릿",
+       "앤디스-민크크림-씬-초콜릿",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "과자몰 31종 간식박스",
+       "과자몰-31종-간식박스",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       12,
+       1,
+       9
+      ],
+      "google/gemini-3.5-flash-lite": [
+       15,
+       3,
+       6
+      ],
+      "openai/gpt-6-luna": [
+       11,
+       1,
+       2
+      ],
+      "serpapi/google-ai-overview": [
+       9,
+       4,
+       1
+      ],
+      "serpapi/naver-ai-mode": [
+       14,
+       2,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       14,
+       7,
+       2
+      ]
+     }
     }
    },
    {
@@ -5137,6 +6225,87 @@
        5
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      23,
+      10,
+      3,
+      9
+     ],
+     "kin": [
+      18,
+      7,
+      3,
+      17
+     ],
+     "stay": [
+      [
+       "새우깡",
+       "새우깡",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "농심 육포깡",
+       "농심-육포깡",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "꼬깔콘 쌈장 삼겹살 맛",
+       "꼬깔콘-쌈장-삼겹살-맛",
+       "serpapi/naver-ai-overview"
+      ]
+     ],
+     "new": [
+      [
+       "앤티앤스 프레첼",
+       "앤티앤스-프레첼",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "구운감자",
+       "구운감자",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "롯데웰푸드 오잉 노가리칩 청양마요맛",
+       "롯데웰푸드-오잉-노가리칩-청양마요맛",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       6,
+       3,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       12,
+       8,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       2,
+       0,
+       1
+      ],
+      "serpapi/google-ai-overview": [
+       11,
+       7,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       5,
+       4,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       9,
+       1,
+       5
+      ]
+     }
     }
    }
   ],
@@ -5843,6 +7012,82 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      19,
+      10,
+      1,
+      3
+     ],
+     "kin": [
+      17,
+      9,
+      2,
+      5
+     ],
+     "stay": [
+      [
+       "야키 오리지널 미니 크로스백",
+       "야키-오리지널-미니-크로스백",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "르마스크 동행 미니크로스백 #002",
+       "르마스크-동행-미니크로스백-002",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "Travelon Anti-Theft Classic Mini",
+       "travelon-anti-theft-classic-mini",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "아이띵소 더블 포착 백",
+       "아이띵소-더블-포착-백",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "로우로우 코듀로이 스트링 크로스백 미니 214",
+       "로우로우-코듀로이-스트링-크로스백-미니-214",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       7,
+       5,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       7,
+       4,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       4,
+       4,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       8,
+       4,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       4,
+       0,
+       1
+      ]
+     }
     }
    },
    {
@@ -6019,6 +7264,87 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      17,
+      14,
+      7,
+      13
+     ],
+     "kin": [
+      15,
+      16,
+      7,
+      13
+     ],
+     "stay": [
+      [
+       "Chanel",
+       "chanel-2",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "셀린느",
+       "셀린느",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "루이 비통",
+       "루이-비통",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "Coach",
+       "coach",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "시크리드",
+       "시크리드",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "JILLSTUART NEW YORK",
+       "jillstuart-new-york-korean-fashion-brand",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       12,
+       0,
+       6
+      ],
+      "google/gemini-3.5-flash-lite": [
+       9,
+       2,
+       4
+      ],
+      "openai/gpt-6-luna": [
+       6,
+       3,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       9,
+       3,
+       3
+      ],
+      "serpapi/naver-ai-mode": [
+       3,
+       1,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       12,
+       8,
+       0
+      ]
+     }
     }
    },
    {
@@ -6191,6 +7517,82 @@
        2
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      25,
+      13,
+      5,
+      2
+     ],
+     "kin": [
+      15,
+      14,
+      5,
+      11
+     ],
+     "stay": [
+      [
+       "샘소나이트",
+       "샘소나이트",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "투미",
+       "투미",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "new": [
+      [
+       "쌤소나이트 LITE-GEO LITE 15.6″",
+       "쌤소나이트-lite-geo-lite-15-6",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "SARTU TYE SHOULDER BAG",
+       "sartu-tye-shoulder-bag",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "SUNBURN PROJECT TWO-WAY OFF BAG",
+       "sunburn-project-two-way-off-bag",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       10,
+       4,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       14,
+       7,
+       2
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       2,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       9,
+       9,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       8,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       1,
+       0,
+       0
+      ]
+     }
     }
    }
   ],
@@ -6880,6 +8282,82 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      33,
+      5,
+      1,
+      2
+     ],
+     "kin": [
+      9,
+      7,
+      6,
+      19
+     ],
+     "stay": [
+      [
+       "365플레이스 80매 5권 세트",
+       "365플레이스-80매-5권-세트",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "비오파파 가죽 6공 회사 업무용 만년 A5 다이어리",
+       "비오파파-가죽-6공-회사-업무용-만년-a5-다이어리",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "모닝글로리 빅PP SP 노트",
+       "모닝글로리-빅pp-sp-노트",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "다이소 하드커버 가죽 노트 (A5/미니)",
+       "다이소-하드커버-가죽-노트-a5-미니",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "다이소 크라프트 밴딩 노트",
+       "다이소-크라프트-밴딩-노트",
+       "openai/gpt-6-luna"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       9,
+       4,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       13,
+       11,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       4,
+       4,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       6,
+       6,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       4,
+       4,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       5,
+       4,
+       0
+      ]
+     }
     }
    },
    {
@@ -7056,6 +8534,87 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      19,
+      13,
+      8,
+      5
+     ],
+     "kin": [
+      15,
+      12,
+      3,
+      15
+     ],
+     "stay": [
+      [
+       "Hobonichi Techo",
+       "hobonichi-techo-2",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "Purpose Planner",
+       "purpose-planner",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "양지 다이어리 2027년 유즈어리 25A",
+       "양지-다이어리-2027년-유즈어리-25a",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "new": [
+      [
+       "코쿠요 캠퍼스 B5",
+       "코쿠요-캠퍼스-b5",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "양지 다이어리 2027년 유즈어리 25A",
+       "양지-다이어리-2027년-유즈어리-25a",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "모트모트 데이브레이커 다이어리 플래너 A6",
+       "모트모트-데이브레이커-다이어리-플래너-a6",
+       "serpapi/google-ai-overview"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       13,
+       6,
+       1
+      ],
+      "google/gemini-3.5-flash-lite": [
+       10,
+       2,
+       3
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       3,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       10,
+       7,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       8,
+       1,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       1,
+       0,
+       0
+      ]
+     }
     }
    },
    {
@@ -7228,6 +8787,87 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      18,
+      6,
+      10,
+      4
+     ],
+     "kin": [
+      11,
+      8,
+      3,
+      16
+     ],
+     "stay": [
+      [
+       "GoodNotes",
+       "goodnotes-2",
+       "serpapi/naver-ai-overview"
+      ],
+      [
+       "MyStudyLife",
+       "mystudylife",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "Notion",
+       "notion-2",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "행운의 스터디플래너 (31DAYS)",
+       "행운의-스터디플래너-31days",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "인디고 혼자공부 메타 스터디 플래너",
+       "인디고-혼자공부-메타-스터디-플래너",
+       "serpapi/naver-ai-mode"
+      ],
+      [
+       "행운의 스터디플래너-6MONTH",
+       "행운의-스터디플래너-6month",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       13,
+       6,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       10,
+       7,
+       1
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       1,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       4,
+       2,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       7,
+       2,
+       0
+      ],
+      "serpapi/naver-ai-overview": [
+       1,
+       0,
+       1
+      ]
+     }
     }
    }
   ],
@@ -7917,6 +9557,66 @@
        2
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      10,
+      5,
+      8,
+      0
+     ],
+     "kin": [
+      5,
+      4,
+      7,
+      7
+     ],
+     "stay": [],
+     "new": [
+      [
+       "콩(KONG) 클래식 시리즈",
+       "콩-kong-클래식-시리즈",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "버디부 스니피볼",
+       "버디부-스니피볼",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "바잇미 강아지 노즈워크 장난감 강아지 분리불안",
+       "바잇미-강아지-노즈워크-장난감-강아지-분리불안",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       10,
+       2,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       3,
+       2,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       2,
+       1,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       3,
+       2,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       5,
+       3,
+       0
+      ]
+     }
     }
    },
    {
@@ -8093,6 +9793,82 @@
        4
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      15,
+      9,
+      0,
+      2
+     ],
+     "kin": [
+      4,
+      3,
+      3,
+      16
+     ],
+     "stay": [
+      [
+       "KONG Extreme",
+       "kong-extreme",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "기그위 무독성 장난감",
+       "기그위-무독성-장난감",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "new": [
+      [
+       "콩(KONG) 토이 시리즈",
+       "콩-kong-토이-시리즈",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "KONG Extreme 시리즈",
+       "kong-extreme-시리즈",
+       "serpapi/google-ai-overview"
+      ],
+      [
+       "몬드리안 공",
+       "몬드리안-공",
+       "serpapi/naver-ai-mode"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       1,
+       0,
+       0
+      ],
+      "google/gemini-3.5-flash-lite": [
+       6,
+       5,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       3,
+       1,
+       1
+      ],
+      "serpapi/google-ai-overview": [
+       3,
+       3,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       10,
+       5,
+       1
+      ],
+      "serpapi/naver-ai-overview": [
+       3,
+       1,
+       0
+      ]
+     }
     }
    },
    {
@@ -8261,6 +10037,77 @@
        1
       ]
      ]
+    },
+    "again": {
+     "week": "2026-12-27",
+     "seen": [
+      8,
+      5,
+      2,
+      2
+     ],
+     "kin": [
+      4,
+      5,
+      3,
+      5
+     ],
+     "stay": [
+      [
+       "펫모닝 도그토이 미니로프",
+       "펫모닝-도그토이-미니로프",
+       "anthropic/claude-haiku-5.5"
+      ],
+      [
+       "댄 디즈니 로프장난감",
+       "댄-디즈니-로프장난감",
+       "anthropic/claude-haiku-5.5"
+      ]
+     ],
+     "new": [
+      [
+       "리스펫 강아지 터그놀이 장난감 파스텔러버 로프세트",
+       "리스펫-강아지-터그놀이-장난감-파스텔러버-로프세트",
+       "google/gemini-3.5-flash-lite"
+      ],
+      [
+       "KONG 퍼피 구디본 로프",
+       "kong-퍼피-구디본-로프",
+       "openai/gpt-6-luna"
+      ],
+      [
+       "딩동펫 반려동물 캐롯 로프 실타래 장난감 6종 세트",
+       "딩동펫-반려동물-캐롯-로프-실타래-장난감-6종-세트",
+       "google/gemini-3.5-flash-lite"
+      ]
+     ],
+     "by": {
+      "anthropic/claude-haiku-5.5": [
+       5,
+       1,
+       2
+      ],
+      "google/gemini-3.5-flash-lite": [
+       5,
+       3,
+       0
+      ],
+      "openai/gpt-6-luna": [
+       1,
+       1,
+       0
+      ],
+      "serpapi/google-ai-overview": [
+       3,
+       2,
+       0
+      ],
+      "serpapi/naver-ai-mode": [
+       3,
+       1,
+       0
+      ]
+     }
     }
    }
   ],

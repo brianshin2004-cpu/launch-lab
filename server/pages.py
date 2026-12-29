@@ -381,6 +381,29 @@ class Pages:
 <section class="gocard"><div><h2>조건을 확인했다면, 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
         return self.doc("/supplier-questions", "공급처에 물어볼 조건표: AI가 함께 말한 것 | Launch Lab", f"\"{rows[0]['q']['text']}\" 등 질문 {len(rows)}개에서 서로 다른 AI가 함께 말한 조건을 세어, 첫 발주 전에 공급처에 물을 말로 바꿨습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="market", trail=[("market", "시장 탐정")])
 
+    # ---- AI에게 다시 물으면
+    def turned(self):
+        """AI가 이번 주에 부른 이름이 지난 3주에도 있었나. 합친 횟수와 이번 주 답변을 이름마다 이어야 보인다"""
+        x = market.turnover(self.cats())
+        if not x or not x["n"]:
+            return None
+        pct, part = lambda a, n: f"{a / n * 100:.0f}%", x["new"] / x["n"]  # noqa: E731
+        big = "절반쯤은" if .45 <= part <= .55 else f"10개 중 {part * 10:.0f}개는"
+        def line(r):  # noqa: E306
+            keep = ", ".join(e(n) for n, _, _ in r["x"]["stay"]) or "없음"
+            return f"""<tr><td data-th="질문"><span><a href="{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a></span></td><td data-th="이번 주"><span class="num">{r['n']}</span></td><td data-th="새 이름"><span class="rate"><b class="num">{r['new']}개 ({pct(r['new'], r['n'])})</b><i class="meter"><i style="width:{r['new'] / r['n'] * 100:.1f}%"></i></i></span></td><td data-th="4주 내내"><span><b class="num">{r['stay']}개</b> <small>{keep}</small></span></td><td><a class="btn small" href="/?ask={quote(r['q']['slug'], safe='')}">이 물건 계산하기</a></td></tr>"""
+        first, last = x["ai"][0], x["ai"][-1]
+        most, least = x["rows"][0], x["rows"][-1]
+        ai = "".join(f"<li><b>{e(n)}</b>: 이번 주에 부른 이름 {a}개 중 지난 3주에 없던 이름 <b class=\"num\">{b}개 ({pct(b, a)})</b>, 4주 내내 {c}개</li>" for n, a, b, c in x["ai"])
+        body = f"""<h1>AI가 이번 주에 부른 이름, {big} 지난 3주에 없던 이름입니다</h1>
+<p class="lead1">같은 AI에게 같은 질문을 4주 동안 한 주에 한 번씩 물은 기록을 이름마다 이었습니다. 질문 {len(x['rows'])}개에서 이번 주에 부른 이름 {x['n']:,}번 중 <b>{x['new']:,}번({pct(x['new'], x['n'])})</b>은 그 AI가 지난 3주 동안 한 번도 부르지 않은 이름이고, 4주 내내 부른 이름은 <b>{x['stay']:,}번({pct(x['stay'], x['n'])})</b>뿐입니다.</p>
+<div class="grid2"><section class="card"><h2>첫 주문을 앞두고 있다면</h2><ul class="why"><li>오늘 AI가 부른 이름을 따라 주문하면, 물건이 도착할 때는 부르지 않는 이름일 수 있습니다.</li><li>한 번 보고 정하지 말고 다음 측정에도 남는지 보세요. 새 측정은 일요일에 나옵니다. <a href="/sunday.ics">달력에 넣기</a></li><li>이름은 바뀌어도 AI들이 함께 말한 조건은 공급처에 물어 맞출 수 있습니다. <a href="/supplier-questions">조건표 보기</a></li></ul></section>
+<section class="card"><h2>물건에 따라, AI에 따라 다릅니다</h2><ul class="why"><li>새 이름이 가장 많은 질문: "{e(most['q']['text'])}" {most['n']}개 중 {most['new']}개</li><li>새 이름이 가장 적은 질문: "{e(least['q']['text'])}" {least['n']}개 중 {least['new']}개</li><li>지난 3주에 없던 이름의 비율은 {e(first[0])} {pct(first[2], first[1])}, {e(last[0])} {pct(last[2], last[1])}로 벌어졌습니다.</li></ul></section></div>
+<section class="card"><h2>어떻게 셌나요 {tag('calc')}</h2><ul class="why"><li>젠랭크 질문 페이지에는 4주를 합친 횟수와 이번 주 답변이 따로 있습니다. 둘을 AI와 이름마다 이으면 "이번 주에 나온 이름이 앞선 3주에 몇 번 있었나"가 나옵니다. 이 값은 젠랭크 화면에 없고 Launch Lab이 계산했습니다.</li><li>이름 하나를 AI마다 따로 셉니다. 4주를 다 묻지 못한 AI는 뺐습니다. 질문마다 가장 최근 4주이고, 가장 새것은 {day(x['week'])} 주까지입니다.</li><li>표기가 달라 처음 보는 이름으로 잡혔을 수 있습니다. 비슷해 보이는 이름을 모두 같은 것으로 쳐서 가장 넉넉하게 다시 세어도 <b>{x['kin']:,}번({pct(x['kin'], x['n'])})</b>이 지난 3주에 없던 이름입니다.</li><li>AI가 부르지 않는다고 안 팔린다는 뜻은 아닙니다. 질문 {len(x['rows'])}개만 본 것이라 다른 물건까지 넓혀 말할 수 없습니다.</li><li>계산: <a href="https://github.com/brianshin2004-cpu/launch-lab/blob/main/server/market.py" target="_blank" rel="noopener">server/market.py의 again</a>. 자료: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> API <code>/questions/질문/results</code>의 <code>responses</code>와 <code>cells_4w</code> {tag('real')}</li></ul><details><summary>AI마다 보기</summary><ul>{ai}</ul></details></section>
+<section class="leads turned"><h2>질문 {len(x['rows'])}개 모두 보기</h2><div class="scroll"><table><thead><tr><th>손님의 질문</th><th>이번 주에 부른 이름</th><th>지난 3주에 없던 이름</th><th>4주 내내 부른 이름</th><th>해 보기</th></tr></thead><tbody>{''.join(line(r) for r in x['rows'])}</tbody></table></div></section>
+<section class="gocard"><div><h2>내 물건은 몇 개까지 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
+        return self.doc("/ask-again", f"AI에게 다시 물으면 같은 걸 추천할까? 질문 {len(x['rows'])}개 4주 기록 | Launch Lab", f"AI가 이번 주에 부른 이름 {x['n']:,}번 중 {x['new']:,}번({pct(x['new'], x['n'])})은 그 AI가 지난 3주에 부르지 않은 이름이었습니다. 첫 주문 전에 물건별로 확인하세요. 출처: GenRank.com", body, "og-again.png", read=max(c["read"] for _, c in self.cats()), here="market", trail=[("market", "시장 탐정")])
+
     def event(self, d, name, title, text, now):
         """그날 오전 10시(한국 시간)에 알려 주는 달력 파일"""
         at = f"{d:%Y%m%d}"
@@ -496,6 +519,7 @@ class Pages:
         finds = "".join(self.find(f, x) for f, x in top if f["key"] != star)
         body = f"""{self.desk(star, self.store.get(star), '시장 탐정', 'AI 추천 데이터 속 숨은 차이를 찾아, 나만의 창업 전략을 실험해 보세요.')}
 {self.common()}
+{'<p><a href="/ask-again">AI에게 다시 물으면 같은 걸 추천할까? 4주 기록 보기</a></p>' if market.turnover(self.cats()) else ''}
 {self.lead(99, True)}
 {self.rankings()}
 <section class="stack"><h2>다른 분야에서 찾은 것</h2><div class="finds">{finds}</div></section>
@@ -586,11 +610,15 @@ class Pages:
         if w:
             x = q["needs"]
             need = f"""<section class="card"><h2>AI들이 함께 말한 조건 {tag('calc')}</h2><p class="sub">{day(x['week'])} 주 답변 {x['asked']}개에 나온 이름은 {x['names'][0]}가지였고, 셋 중 둘 이상이 함께 말한 조건은 아래와 같습니다. 주문하기 전에 공급처에 물어보세요.</p><ul class="why">{''.join(f'<li><b>{e(t)}</b> <span class="num">{a}/{x["asked"]}</span> {e(ask)}</li>' for t, a, ask in w)}</ul><p class="tiny sub"><a href="/supplier-questions">세는 방법과 다른 물건의 조건표</a></p></section>"""
+        same, z = "", q.get("again")
+        if z:
+            m, names3 = sum(z["seen"]), lambda L: ", ".join(e(n) for n, _, _ in L)
+            same = f"""<section class="card"><h2>다시 물으면 같은 이름을 부를까요? {tag('calc')}</h2><p>{day(z['week'])} 주에 AI가 부른 이름 {m}개 중 <b>{z['seen'][0]}개</b>는 그 AI가 지난 3주 동안 부르지 않은 이름이고, <b>{z['seen'][market.PAST]}개</b>는 4주 내내 부른 이름입니다.{f" 내내 부른 이름: {names3(z['stay'])}." if z['stay'] else ''}</p>{'<p class="tiny sub"><a href="/ask-again">세는 방법과 다른 물건</a></p>' if market.turnover(self.cats()) else ''}</section>"""
         others = "".join(f'<li><a href="{url("questions", x["slug"])}">{e(x["text"])}</a></li>' for x in c["questions"] if x is not q)
         body = f"""<h1>"{e(q['text'])}"</h1><p class="lead">손님이 AI에게 이렇게 물으면 어떤 이름이 나올까요? {period(q)} 측정{f", 월 검색 {q['volume']:,}번" if q['volume'] else ''}. {gr('q', slug)}</p>
 <div class="grid2"><section class="card"><h2>AI가 말한 이름 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">답변 가운데 이름이 나온 횟수, 많은 순서로 {len(L)}개</p>{rows}</section>
 <section class="card"><h2>새 가게가 볼 점 {tag('calc')}</h2><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section></div>
-{need}
+{need}{same}
 {self.go(k, c['name'], slug)}
 <section class="card"><h2><a href="{url('market', market.slug_of(k))}">{e(c['name'])}</a>의 다른 질문</h2><ul>{others}</ul></section>"""
         return self.doc(url("questions", slug), f"{q['text']} AI 답변 분석 | Launch Lab", f"\"{q['text']}\" AI 답변에 {'가장 자주 나온 이름: ' + names([x[1] for x in L], max(14, 42 - len(q['text']))) if L else '나온 이름이 아직 없습니다'}. {day(q['week'])} 주 측정, 출처: GenRank.com", body, read=c["read"], trail=[("market", "시장 탐정"), (url("market", market.slug_of(k))[1:], c["name"])], here="market")
@@ -600,7 +628,7 @@ class Pages:
         """사이트맵에 싣는 주소: (주소, 자료를 읽은 날)"""
         when = lambda c: datetime.datetime.fromtimestamp(c["read"], market.KST).date().isoformat()  # noqa: E731
         L, out, seen = self.cats(), [("/", None), ("/test", None), ("/types", None), ("/simulation", None)], set()
-        has = {"/market": L, "/empty-seats": market.empty(L)["free"], "/supplier-questions": self.common(True)}  # 이번 주에 할 말이 없는 페이지는 싣지 않는다
+        has = {"/market": L, "/empty-seats": market.empty(L)["free"], "/supplier-questions": self.common(True), "/ask-again": market.turnover(L)}  # 이번 주에 할 말이 없는 페이지는 싣지 않는다
         out += [(p, max((when(c) for _, c in L), default=None)) for p, x in has.items() if x]
         out += [(url("market", market.slug_of(k)), when(c)) for k, c in L]
         for x in market.ABROAD:
@@ -648,9 +676,9 @@ class Pages:
         if name in GAME:
             return 200, html, self.shell(name)
         kind, _, slug = name.partition("/")
-        if kind not in ("test", "simulation", "types", "market", "brands", "questions", "empty-seats", "supplier-questions"):
+        if kind not in ("test", "simulation", "types", "market", "brands", "questions", "empty-seats", "supplier-questions", "ask-again"):
             return None
-        if name in ("test/", "simulation/", "types/", "market/", "empty-seats/", "supplier-questions/"):
+        if name in ("test/", "simulation/", "types/", "market/", "empty-seats/", "supplier-questions/", "ask-again/"):
             return 301, "", f"/{kind}"
         if slug.endswith("/"):
             slug = slug[:-1]
@@ -671,6 +699,8 @@ class Pages:
             return self.empties()
         if kind == "supplier-questions" and not slug:
             return self.supplier()
+        if kind == "ask-again" and not slug:
+            return self.turned()
         if kind == "market":
             if not slug:
                 return self.markets()

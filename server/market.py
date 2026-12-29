@@ -111,7 +111,7 @@ def collect(key, read, known=""):
         # 답변에 한 번이라도 나온 이름은 모두 found 에 있다. 분야 상위권 이름이 여기 없으면 그 이름으로는 0번이다
         said, asked = {e["slug"]: a for e, a, _ in found}, max((b for _, _, b in found), default=0)
         questions.append({
-            "slug": q["slug"], "text": q["text"], "volume": volume(q), "needs": needs(q["slug"], r.get("responses"), r.get("week_start")), "week": r["cells_4w"]["to_week"], "from": r["cells_4w"]["from_week"],
+            "slug": q["slug"], "text": q["text"], "volume": volume(q), "needs": needs(q["slug"], r.get("responses"), r.get("week_start")), "again": again(r), "week": r["cells_4w"]["to_week"], "from": r["cells_4w"]["from_week"],
             "found": len(found), "brands": [[e["slug"], e["name"], a, b] for e, a, b in found[:TOP]],
             "top": [[b["slug"], said.get(b["slug"], 0), asked, sum(e["slug"] != b["slug"] and kin(b["name"], e["name"]) for e, _, _ in found)] for b in brands], "place": [place.get(e["slug"]) for e, _, _ in found[:TOP]], "listed": len(rows),
         })
@@ -167,6 +167,65 @@ def needs(slug, answers, week):
         groups = [g for g in groups if g not in same] + [([name] + [x for g in same for x in g[0]], by.union(*(g[1] for g in same)))]
     return {"week": week, "asked": len(L), "names": [len(groups), sum(len(g[1]) == 1 for g in groups), max((len(g[1]) for g in groups), default=0)],
             "said": [[t, sum(bool(re.search(rx, x)) for x in texts)] for t, rx, _ in WORDS[slug]]}
+
+
+PAST = 3  # 이번 주 말고 견주는 지난 측정 수. 젠랭크는 같은 질문을 AI마다 한 주에 한 번 묻고 4주를 묶어 준다
+
+
+def again(r):
+    """AI가 이번 주에 부른 이름을, 그 AI가 같은 질문에 지난 3주 동안 몇 번 불렀나. 젠랭크 화면에는 합친 횟수와 이번 주 답변이 따로 있어
+    이 둘을 이름마다 이어야 보인다. 4주를 다 묻지 못한 AI와 주가 어긋난 응답은 세지 않는다. 셀 것이 없으면 None
+
+    seen  지난 3주에 [0번, 1번, 2번, 3번] 부른 이름의 수. 같은 이름도 AI마다 따로 센다
+    kin   비슷해 보이는 이름을 모두 같은 것으로 쳐 가장 넉넉하게 다시 센 것 (표기가 갈려 처음으로 보인 것은 아닌지)
+    by    AI마다 [이번 주에 부른 이름, 처음 부른 것, 3주 내내 부른 것]
+    """
+    try:
+        four, live = r["cells_4w"], [x for x in r["responses"] if x.get("status") in (None, "ok")]
+        if r["week_start"] != four["to_week"]:
+            return None
+        who, had = {e["id"]: e for e in r["entities"]}, {}
+        for c in four["cells"]:
+            if c["trials"] == PAST + 1 and c["mentions"] and c["entity_id"] in who:
+                had.setdefault(c["model_id"], {})[c["entity_id"]] = c["mentions"]
+        rows = []
+        for x in live:
+            mine, now = had.get(x["model_id"], {}), {}
+            for e in sorted(x["entities"], key=lambda e: e.get("rank") or 99):
+                now.setdefault(e["id"], len(now))
+            for i, at in now.items():
+                if i in mine:  # 이번 주에 한 번 나왔으므로 나머지가 지난 3주다
+                    name = who[i]["name"]
+                    like = sum(n for j, n in mine.items() if j == i or kin(name, who[j]["name"]) or kin(who[j]["name"], name))
+                    rows.append((x["model_id"], who[i], at, mine[i] - 1, min(PAST, like - 1)))
+    except (KeyError, TypeError, AttributeError):
+        return None
+    if not rows:
+        return None
+    count = lambda k: [sum(x[k] == n for x in rows) for n in range(PAST + 1)]  # noqa: E731
+
+    def pick(n):  # 답변에서 먼저 부른 이름부터 셋. 같은 이름은 한 번만
+        out = {}
+        for m, e, *_ in sorted((x for x in rows if x[3] == n), key=lambda x: (x[2], x[0])):
+            out.setdefault(e["id"], [e["name"], e["slug"], m])
+        return list(out.values())[:PAST]
+
+    by = {m: [len(L), sum(x[3] == 0 for x in L), sum(x[3] == PAST for x in L)] for m in {x[0]: 0 for x in rows} if (L := [x for x in rows if x[0] == m])}
+    return {"week": r["week_start"], "seen": count(3), "kin": count(4), "stay": pick(PAST), "new": pick(0), "by": by}
+
+
+def turnover(cats):
+    """분야를 모두 합쳐: 이번 주에 부른 이름 가운데 지난 3주에 없던 것이 얼마나 되나. 질문이 열 개가 안 되면 말하지 않는다"""
+    rows = [{"key": k, "cat": c["name"], "q": q, "x": q["again"], "n": sum(q["again"]["seen"]), "new": q["again"]["seen"][0], "stay": q["again"]["seen"][PAST]} for k, c in cats for q in c["questions"] if q.get("again")]
+    if len(rows) < 10:
+        return None
+    ai, names = {}, {m: s for _, c in cats for m, s in c["surfaces"].items()}
+    for r in rows:
+        for m, v in r["x"]["by"].items():
+            ai[m] = [a + b for a, b in zip(ai.get(m, [0, 0, 0]), v)]
+    n = sum(r["n"] for r in rows)
+    return {"rows": sorted(rows, key=lambda r: (-r["new"] / r["n"], -r["n"])), "n": n, "new": sum(r["new"] for r in rows), "stay": sum(r["stay"] for r in rows), "kin": sum(r["x"]["kin"][0] for r in rows), "week": max(r["x"]["week"] for r in rows),
+            "ai": sorted(([names.get(m, m), *v] for m, v in ai.items()), key=lambda v: -v[2] / v[1])}
 
 
 def wants(q, most=3):
@@ -266,6 +325,7 @@ def seats(cats):
         "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
         **({"shift": [m["moved"], len(m["top"]), m["before"]]} if (m := changes(c)) and m["week"] == c["week"] else {}),  # 지난 측정과 견주어 10위 안에서 순위가 달라진 이름 수
         "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": q["needs"]["names"][::2]} if (w := wants(q)) else {}),
+                  **({"re": [sum(x["seen"]), x["seen"][0], x["seen"][PAST], x["week"], *[[[n, c["surfaces"].get(m, m)] for n, _, m in x[k][:2]] for k in ("stay", "new")], x["kin"][0]]} if (x := q.get("again")) else {}),
                   **({"was": [q["was"]["week"], *[[n, s, a, b] for s, n, a, b in q["was"]["top"][:1]]]} if q.get("was") else {})} for q in c["questions"] if q["brands"]],
     } for k, c in cats if any(q["brands"] for q in c["questions"])]
 

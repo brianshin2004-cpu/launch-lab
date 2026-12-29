@@ -174,7 +174,7 @@ class T(unittest.TestCase):
         seen = 0
         for u, r in self.html.items():
             h = r[2]
-            L = re.findall(r'<i style="width:([\d.]+)%"></i></span><span class="n">(.*?)</span>', h) + [(w, n) for n, w in re.findall(r'<b>(\d+/\d+)(?: <i>[\d.]+%</i>)?</b></div><div class="meter[^"]*"><i style="width:([\d.]+)%">', h)]
+            L = re.findall(r'<i style="width:([\d.]+)%"></i></span><span class="n">(.*?)</span>', h) + [(w, n) for n, w in re.findall(r'<b>(\d+/\d+)(?: <i>[\d.]+%</i>)?</b></div><div class="meter[^"]*"><i style="width:([\d.]+)%">', h)] + [(w, n) for n, w in re.findall(r'<b class="num">\d+개 \((\d+%)\)</b><i class="meter"><i style="width:([\d.]+)%">', h)]
             self.assertEqual(len(L), len(re.findall(r'<i style="width:', h)), u)
             for w, n in L:
                 n = text(n); a = re.fullmatch(r"(\d+)/(\d+)(?: ([\d.]+)%)?", n); v = int(a[1]) / int(a[2]) * 100 if a else float(re.fullmatch(r"([\d.]+)(?:번|%)", n)[1])
@@ -375,6 +375,41 @@ class T(unittest.TestCase):
             for q in c["questions"]:
                 q.pop("needs", None)
         P = pages.Pages(s); self.assertEqual(P.common(), ""); self.assertIsNone(P.supplier()); self.assertEqual(P.route("/supplier-questions")[0], 404); self.assertNotIn('"nn"', json.dumps(market.seats(P.cats()))); self.assertEqual(P.route("/market")[0], 200)
+
+    def asked_again(self, **over):
+        """AI 둘에게 4주 물은 응답. a는 가(4번), 나(1번), 다(2번)를, b는 3주만 물어서 세지 않는다"""
+        cell = lambda i, m, n, of=4: {"entity_id": i, "model_id": m, "mentions": n, "trials": of}  # noqa: E731
+        return {"week_start": "2026-12-27", "entities": [{"id": i, "name": n, "slug": f"s{i}"} for i, n in ((1, "가나 무드등"), (2, "다라 스탠드"), (3, "마바 조명"), (4, "가나"))],
+                "responses": [{"model_id": "a", "status": "ok", "entities": [{"id": 1, "rank": 2}, {"id": 2, "rank": 1}, {"id": 3, "rank": 3}, {"id": 1, "rank": 5}]}, {"model_id": "b", "status": "ok", "entities": [{"id": 1, "rank": 1}]}],
+                "cells_4w": {"to_week": "2026-12-27", "from_week": "2026-12-06", "cells": [cell(1, "a", 4), cell(2, "a", 1), cell(3, "a", 2), cell(4, "a", 2), cell(1, "b", 1, 3)]}, **over}
+
+    def test_repeat_is_counted_for_each_ai(self):
+        x = market.again(self.asked_again()); self.assertEqual((x["seen"], x["by"], x["week"]), ([1, 1, 0, 1], {"a": [3, 1, 1]}, "2026-12-27")); self.assertEqual((x["new"], x["stay"]), ([["다라 스탠드", "s2", "a"]], [["가나 무드등", "s1", "a"]]))
+        r = self.asked_again(); r["entities"][1]["name"] = "가나 스탠드"  # 이름이 비슷하면 가장 넉넉하게 센 쪽에서만 전에도 부른 것이 된다
+        y = market.again(r); self.assertEqual((y["seen"][0], y["kin"][0]), (1, 0)); self.assertEqual(sum(y["seen"]), sum(y["kin"]))
+        for bad in ({"week_start": "2026-12-20"}, {"cells_4w": None}, {"responses": None}, {"responses": []}, {"entities": None}, {"responses": [None]}, {"cells_4w": {"to_week": "2026-12-27", "cells": []}}):
+            self.assertIsNone(market.again(self.asked_again(**bad)), bad)
+        self.assertIsNone(market.again({}))
+
+    def test_ask_again_page_says_only_what_was_counted(self):
+        cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]; x = market.turnover(cats); qs = [q["again"] for _, c in cats for q in c["questions"] if q.get("again")]
+        self.assertEqual((x["n"], x["new"], x["stay"]), tuple(sum(f(q["seen"]) for q in qs) for f in (sum, lambda s: s[0], lambda s: s[3]))); self.assertEqual(sum(v[1] for v in x["ai"]), x["n"]); self.assertEqual(sum(v[2] for v in x["ai"]), x["new"]); self.assertLessEqual(x["kin"], x["new"])
+        t = self.html["/ask-again"][2]; self.assertEqual(t.count("이 물건 계산하기"), len(x["rows"])); self.assertIn("/og-again.png", t)
+        for w in (f"{x['n']:,}번 중 <b>{x['new']:,}번({x['new'] / x['n'] * 100:.0f}%)</b>", f"<b>{x['stay']:,}번(", f"<b>{x['kin']:,}번(", "안 팔린다는 뜻은 아닙니다", "넓혀 말할 수 없습니다", "GenRank.com", "Launch Lab이 계산했습니다"):
+            self.assertIn(w, t)
+        for u in ("/", "/market", "/questions/home-lighting-best-mood-light"):
+            self.assertIn('/ask-again"', self.html[u][2], u)
+        self.assertEqual(pages.Pages().route("/ask-again/")[0], 301); self.assertEqual(pages.Pages().route("/ask-again/x")[0], 404)
+        s = market.Store(); s.now = copy.deepcopy(s.base); all_q = [q for c in s.now.values() for q in c["questions"] if q.get("again")]
+        for q in all_q:  # 늘 같은 이름만 부른 주라면 제목이 뒤집혀야 한다
+            n = sum(q["again"]["seen"]); q["again"].update(seen=[0, 0, 0, n], kin=[0, 0, 0, n], new=[], by={m: [v[0], 0, v[0]] for m, v in q["again"]["by"].items()})
+        h = pages.Pages(s).route("/ask-again")[2]; self.assertNotIn("절반", one(r"<h1[^>]*>(.*?)</h1>", h)); self.assertIn("10개 중 0개는", h)
+        for q in all_q[9:]:
+            q["again"] = None
+        P = pages.Pages(s); self.assertIsNone(market.turnover(P.cats())); self.assertEqual(P.route("/ask-again")[0], 404); self.assertNotIn("/ask-again", [u for u, _ in P.all()]); self.assertNotIn("/ask-again", P.route("/market")[2]); self.assertNotIn("/ask-again", P.route("/questions/" + all_q[0]["slug"])[2])
+        for q in all_q:
+            q.pop("again", None)
+        self.assertNotIn('"re"', json.dumps(market.seats(P.cats()))); self.assertEqual({P.route(u)[0] for u in ("/", "/market", "/questions/" + all_q[0]["slug"])}, {200})
 
     def test_odd_answers_do_not_stop_the_weekly_read(self):
         slug = "home-lighting-best-mood-light"; one = {"model_id": "a", "status": "ok", "response_text": "밝기 조절", "entities": [{"name": "가나"}]}  # noqa: E702

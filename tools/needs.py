@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""받아 둔 답변으로 조건을 다시 세어 shared/market.json 에 넣고, 낱말표(shared/needs.json)가 아무 데나 걸리는 말이 아닌지 견준다.
+"""받아 둔 답변으로 조건과 다시 부른 이름을 세어 shared/market.json 에 넣고, 낱말표(shared/needs.json)가 아무 데나 걸리는 말이 아닌지 견준다.
 
     python3 tools/needs.py          세어서 견준 값만 보인다
     python3 tools/needs.py --save   market.json 과 needs.json 의 checked 에 적는다
@@ -29,6 +29,7 @@ for k in market.CATEGORIES:
         where[q["slug"]] = k
         if q["slug"] in seen:
             q["needs"] = market.needs(q["slug"], seen[q["slug"]]["responses"], seen[q["slug"]]["week_start"])
+            q["again"] = market.again(seen[q["slug"]])
 hit = lambda rx, slug: sum(bool(re.search(rx, re.sub(r"https?://[^\s)\]]+", "", r["response_text"] or ""))) for r in seen[slug]["responses"])  # noqa: E731
 own, other = [], []
 for slug in seen:
@@ -44,6 +45,11 @@ checked = {"week": max(d["week_start"] for d in seen.values()), "words": len(own
 print(checked, {k: len(v) if isinstance(v, list) else v for k, v in x.items()})
 for r in x["rows"]:
     print(r["q"]["text"][:24], r["x"]["week"], r["x"]["names"], r["x"]["said"])
+t = market.turnover(cats)
+if t:
+    print(f"이번 주에 부른 이름 {t['n']}번 중 지난 3주에 없던 것 {t['new']} ({t['new'] / t['n']:.1%}), 비슷한 이름을 묶으면 {t['kin']} ({t['kin'] / t['n']:.1%}), 3주 내내 {t['stay']} ({t['stay'] / t['n']:.1%})")
+    for v in t["ai"]:
+        print("  ", *v)
 if "--save" in sys.argv:
     market.save(store)
     f = ROOT / "shared/needs.json"
