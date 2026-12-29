@@ -71,7 +71,7 @@ function needs(st, seat) {
 }
 
 // AI 추천을 주문에 어떻게 쓸까: 이번 주에 부른 이름이 지난 3주에도 있었는지(re)와 함께 말한 조건
-const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 중 ${fresh ? h`<b>${fresh}개는 지난 3주에 없던 이름</b>입니다.` : '지난 3주에 없던 이름은 없습니다.'}${seat.needs ? h` 이름보다 함께 말한 조건을 보세요: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
+const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 ${fresh ? h`중 <b>${fresh}개는 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? h` 이름보다 함께 말한 조건을 보세요: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
 // 휴대폰에서 물건과 수량 바로 아래에 놓는 짧은 답: 몇 개, 왜, AI가 부르는 이름, 다음에 할 일. 넓은 화면에서는 계산서가 바로 옆에 있어 숨긴다
 const sells = a => { const n = Math.round(a.mine.soon * 100); return n ? h`석 달 안에 100번 중 <b>${n}번</b>${n < 80 ? '만' : ''} 다 나갑니다.` : h`<b>100번 모두</b> 석 달 넘게 걸립니다.`; };
 export function quick(st) {
@@ -136,5 +136,5 @@ export function back(st) {
 export function order(st, main = true) { // main: 이 화면의 제목인가
   const t = 'ord-t', head = raw('내일 첫 재고, <br class="wbr">몇 개 주문할까?');
   if (!solve(st)) return main ? h`<section class="ord0" id="order" aria-labelledby="${t}">${night(st)}<h1 class="h1" id="${t}">${head}</h1><div class="warn" role="status"><p><b>지금은 AI 추천 측정값이 비어 있어 수량을 계산하지 못합니다.</b></p><p>없는 값을 지어내서 채우지 않습니다. 잠시 뒤 다시 불러와 주세요. 게임은 예시 데이터로 지금도 할 수 있습니다.</p><div class="row"><button type="button" class="pbtn go" data-act="reload">다시 불러오기</button><a class="pbtn" href="${page('market')}">저장된 시장 분석 보기</a></div></div></section>` : '';
-  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="ord-l"><div class="ord-h">${main ? h`${night(st)}<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`}<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p></div>${form(st)}<div class="heard" id="heard">${heard(st)}</div>${main ? again(st) : ''}</div><div class="slip" id="slip" aria-live="polite">${slip(st)}</div></section>`;
+  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="ord-l"><div class="ord-h">${main ? h`${night(st)}<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`}<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p></div>${form(st)}${main ? again(st) : ''}<details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div><div class="slip" id="slip" aria-live="polite">${slip(st)}</div></section>`;
 }

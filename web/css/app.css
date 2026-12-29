@@ -409,8 +409,8 @@ dialog:has(.mo){max-height:calc(100dvh - 20px)}dialog:has(.cine){background:#1d2
 .ord0{display:grid;gap:14px}.ord0 .warn{display:grid;gap:10px;padding:16px 18px;max-width:46em}.ord0 .row .pbtn{flex:1 1 200px;text-align:center;text-decoration:none}
 .load progress{display:block;margin-inline:auto}.deepb{display:none}.calc2{display:grid;gap:14px}@media(max-width:900px){.deepb{display:block;width:100%}.calc2:not(.on){display:none}}
 /* 여백: 구역과 구역 사이는 넓게, 한 구역 안은 좁게. 글 속의 작은 단추는 누르는 넓이만 남기고 줄 간격을 벌리지 않는다 */
-.home{gap:54px}.more1+.more1{margin-top:-40px}.home h2{text-wrap:balance}p .link,dd .link{margin-block:-11px}.resume1{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding-block:7px}
-@media(max-width:900px){.home{gap:44px}.ord{display:flex;flex-direction:column;align-items:stretch;gap:12px}.ord-l,.ord-f{display:contents}.ord .slip{order:2;margin-top:10px}.ord-f details{order:1}.ord .heard{order:4;margin-top:14px}.ord .ag{order:5;margin-top:30px}}
+.home{gap:54px}.home>.more1{margin-top:-40px}#spot{gap:0}#spot .more1{padding-bottom:4px}.home h2{text-wrap:balance}p .link,dd .link{margin-block:-11px}.resume1{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding-block:7px}
+@media(max-width:900px){.home{gap:44px}.ord{display:flex;flex-direction:column;align-items:stretch;gap:12px}.ord-l,.ord-f{display:contents}.ord .ag{order:2;margin-top:26px}.ord .slip{order:3;margin-top:24px}.ord-f details{order:1}.ord .fh{order:4;margin-top:8px}}
 @media(max-width:700px){.home,.home:has(.ngt){gap:42px}.ord{gap:9px}.mail1{grid-template-columns:58px minmax(0,1fr);align-items:center}.mail1 .mbox{width:58px}.mail1 .mt{display:contents}.mt>*{grid-column:1/-1}.mt>h3:first-child{grid-column:2}.mt .cap{width:100%}}
 /* 공급처에 확인할 조건 */
 .needs{scroll-margin-top:74px;border:3px solid #1d2b38;background:#e6f4ec;padding:13px 15px 14px;margin:14px 0 6px;display:grid;gap:8px}.needs h2{font-size:18px;line-height:1.35}.needs ul{list-style:none;margin:0;padding:0;border-top:2px solid #1d2b38}.needs li{border-bottom:1px solid #1d2b3833}.needs label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:400}.needs label span{margin-left:auto;color:var(--sub);font-size:14px;white-space:nowrap}.needs input{width:20px;height:20px;flex:none;accent-color:#1d2b38}.needs .pbtn{width:100%}
@@ -422,3 +422,7 @@ dialog:has(.mo){max-height:calc(100dvh - 20px)}dialog:has(.cine){background:#1d2
 /* 좁은 화면에서는 답과 편지 단추가 수량 바로 아래(.quick)에 이미 있다. 계산서에서는 되풀이하지 않는다 */
 @media(max-width:900px){.slip>.upto,.slip>[data-act=setn],.slip .next1 [data-act=tomail],.slip>.weekly{display:none}.weekly{font-size:13.5px;padding-top:8px}}
 @media(max-width:700px){.giftw>.row .pbtn{width:100%}.sendrow .btn{flex-basis:100%}}
+/* 좁은 화면에서만 접는 묶음. 넓은 화면에서는 펼친 채로 두고 제목 줄을 숨긴다 */
+.fold1>summary{font-weight:700;font-size:15.5px;min-height:44px;padding:10px 0;color:var(--ink)}@media(min-width:701px){.fold1[open]>summary{display:none}}
+.idx{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.65}.ag-d .prf{gap:8px;font-size:15px}.ag-d .prf li>i i{height:12px}
+@media(max-width:700px){.bar.slim nav{grid-auto-columns:auto;justify-content:space-evenly}.bar.slim nav a,.bar.slim nav button{padding-inline:4px}}@media(max-width:900px){.slip .judge{border-top:0}.slip .judge>div:first-child{padding-top:0}}

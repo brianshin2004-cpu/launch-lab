@@ -395,7 +395,7 @@ class Pages:
         first, last = x["ai"][0], x["ai"][-1]
         most, least = x["rows"][0], x["rows"][-1]
         ai = "".join(f"<li><b>{e(n)}</b>: 이번 주에 부른 이름 {a}개 중 지난 3주에 없던 이름 <b class=\"num\">{b}개 ({pct(b, a)})</b>, 4주 내내 {c}개</li>" for n, a, b, c in x["ai"])
-        body = f"""<h1>AI가 이번 주에 부른 이름, {big} 지난 3주에 없던 이름입니다</h1>
+        body = f"""<h1>AI가 이번 주에 부른 이름, {big} 지난 3주에 안 부르던 이름입니다</h1>
 <p class="lead1">같은 AI에게 같은 질문을 4주 동안 한 주에 한 번씩 물은 기록을 이름마다 이었습니다. 질문 {len(x['rows'])}개에서 이번 주에 부른 이름 {x['n']:,}번 중 <b>{x['new']:,}번({pct(x['new'], x['n'])})</b>은 그 AI가 지난 3주 동안 한 번도 부르지 않은 이름이고, 4주 내내 부른 이름은 <b>{x['stay']:,}번({pct(x['stay'], x['n'])})</b>뿐입니다.</p>
 <div class="grid2"><section class="card"><h2>첫 주문을 앞두고 있다면</h2><ul class="why"><li>오늘 AI가 부른 이름을 따라 주문하면, 물건이 도착할 때는 부르지 않는 이름일 수 있습니다.</li><li>한 번 보고 정하지 말고 다음 측정에도 남는지 보세요. 새 측정은 일요일에 나옵니다. <a href="/sunday.ics">달력에 넣기</a></li><li>이름은 바뀌어도 AI들이 함께 말한 조건은 공급처에 물어 맞출 수 있습니다. <a href="/supplier-questions">조건표 보기</a></li></ul></section>
 <section class="card"><h2>물건에 따라, AI에 따라 다릅니다</h2><ul class="why"><li>새 이름이 가장 많은 질문: "{e(most['q']['text'])}" {most['n']}개 중 {most['new']}개</li><li>새 이름이 가장 적은 질문: "{e(least['q']['text'])}" {least['n']}개 중 {least['new']}개</li><li>지난 3주에 없던 이름의 비율은 {e(first[0])} {pct(first[2], first[1])}, {e(last[0])} {pct(last[2], last[1])}로 벌어졌습니다.</li></ul></section></div>
@@ -429,7 +429,11 @@ class Pages:
         """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
         cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
 <p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
-        return f"""{self.lead(3)}<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{self.free(4)}</details><details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 여덟 개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
+        lead, idx = self.lead(3), "".join(f'<li><a href="{self.links}{url("market", market.slug_of(k))}"><b>{e(c["name"])}</b></a> ' + ", ".join(f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>' for q in c["questions"]) + "</li>" for k, c in self.cats())
+        head = re.search(r"<h2>(.*?)</h2>", lead)
+        lead = f'<details class="more1"><summary>{head[1]}</summary>{lead.replace(head[0], "", 1)}</details>' if head else ""
+        total = sum(len(c["questions"]) for _, c in self.cats())
+        return f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건과 분야마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다.</p><ul class="idx">{idx}</ul></details>{lead}<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{self.free(4)}</details><details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 여덟 개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
 
     def shell(self, name):
         title, desc, image = GAME[name]
