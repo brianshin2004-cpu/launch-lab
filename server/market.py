@@ -243,6 +243,18 @@ def changes(cat):
     return {**m, "new": new, "up": sorted(up, key=lambda x: x[2] - x[3]), "down": sorted(down, key=lambda x: x[3] - x[2]), "same": len(stay) - len(up) - len(down), "moved": len(up) + len(down) + len(new)}
 
 
+def since(new, old):
+    """질문마다 바로 앞 측정의 상위 이름을 달아 둔다(was). 새로 읽을 때 지난 값을 버리면 무엇이 바뀌었는지 말할 수 없다. 앞 측정이 없으면 만들지 않는다"""
+    before = {q["slug"]: q for q in (old or {}).get("questions", [])}
+    for q in new["questions"]:
+        p = before.get(q["slug"])
+        if p and p.get("brands") and p["week"] < q["week"]:
+            q["was"] = {"week": p["week"], "top": p["brands"][:3]}
+        elif p and p.get("was") and p["week"] == q["week"]:
+            q["was"] = p["was"]
+    return new
+
+
 def difficulty(cat):
     return min(0.95, max(0.1, 0.1 + 0.6 * cat["top5_rate"] + 0.3 * cat["top5_share"]))
 
@@ -252,7 +264,9 @@ def seats(cats):
     return [{
         "key": k, "name": c["name"], "week": c["week"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
         "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
-        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": q["needs"]["names"][::2]} if (w := wants(q)) else {})} for q in c["questions"] if q["brands"]],
+        **({"shift": [m["moved"], len(m["top"]), m["before"]]} if (m := changes(c)) and m["week"] == c["week"] else {}),  # 지난 측정과 견주어 10위 안에서 순위가 달라진 이름 수
+        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": q["needs"]["names"][::2]} if (w := wants(q)) else {}),
+                  **({"was": [q["was"]["week"], *[[n, s, a, b] for s, n, a, b in q["was"]["top"][:1]]]} if q.get("was") else {})} for q in c["questions"] if q["brands"]],
     } for k, c in cats if any(q["brands"] for q in c["questions"])]
 
 
@@ -364,6 +378,6 @@ class Store:
                 return
             new = collect(key, self.read, (cat or {}).get("week", ""))
             if new and new["brands"] and all(b["trials"] for b in new["brands"]) and new["week"] >= (self.now.get(key) or {"week": ""})["week"]:
-                self.now[key] = new
+                self.now[key] = since(new, cat)
         except Exception:  # 무엇이 잘못되든 저장본으로 계속 답한다
             pass

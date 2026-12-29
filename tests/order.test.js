@@ -66,4 +66,13 @@ ok('질문마다 한 자리', seats.length === 3 && s.type === 'home' && seats[2
   const x = has[0], [t0] = x.needs[0], V1 = st => String(H.slip({ seats: all, order: O.fresh(x), ...st })); ok('표시한 조건이 남음', /checked/.test(V1({ had: { [x.slug]: [t0, '없어진 조건'] } })) && V1({ had: { [x.slug]: [t0, '없어진 조건'] } }).includes(`${x.needs.length}개 중 1개 확인`)); for (const had of [null, {}, 3, { [x.slug]: 'x' }, { [x.slug]: null }]) ok('깨진 표시도 열림', !/checked/.test(V1({ had })));
   const none = String(H.slip({ seats, order: O.fresh(seats[0]) })); ok('조건이 없으면 말하지 않고 글 단추는 남음', !/class="needs"/.test(none) && /data-act="letter"/.test(none) && /아래 네 가지/.test(O.letter(o, s)));
 }
+{ // 다시 올 이유: 실제로 견준 값만 말하고, 재고를 셀 날을 달력에 넣는다
+  const W = x => String(H.weekly({ ...s, ...x })); ok('견줄 측정이 없으면 다음 날짜만', !/순위|바뀌었/.test(W({})) && /다음 측정은/.test(W({})) && /sunday\.ics/.test(W({})));
+  ok('달라진 수', /조명 상위 이름 10개 중 <b>5개<\/b>의 순위가 12월 20일 주와 달라졌습니다/.test(W({ shift: [5, 10, '2026-12-20'] })), W({ shift: [5, 10, '2026-12-20'] })); ok('그대로면 그대로라고', /조명 상위 이름 10개의 순위는 12월 20일 주와 같습니다/.test(W({ shift: [0, 10, '2026-12-20'] })));
+  const c = W({ was: ['2026-12-20', ['나', 'b-2', 9, 24]] }), k = W({ was: ['2026-12-20', [s.top[0][0], 'b-1', 3, 24]] }); ok('질문의 1위가 바뀜', /1위가 <b>나<\/b>에서/.test(c) && /9\/24/.test(c) && !/<b>가<\/b><\/b>/.test(c), c); ok('1위가 같으면 횟수만', !/바뀌었/.test(k) && /3\/24/.test(k), k);
+  const day = O.today(), base = { ...o, at: day, from: day, name: '무드등', best: 40, months: 3, mid: Array.from({ length: O.SPAN }, (_, i) => (i + 1) * 10), week: '2026-12-27', top: ['가', 6, 24], sold: null, seen: null, n: 100 }, B = x => String(V.book({ seats, sheets: [{ ...base, ...x }] })), on = t => /again\.ics\?on=(\d{4}-\d\d-\d\d)/.exec(t)?.[1];
+  ok('아직 적지 않았으면 한 달 뒤', on(B({})) === O.plus(day, 30)); ok('시작한 지 오래면 내일', on(B({ from: O.plus(day, -200) })) === O.plus(day, 1));
+  const run = { from: O.plus(day, -10), sold: 10, seen: day }, t = O.track({ ...base, ...run }); ok('떨어지기 세 주 전', on(B(run)) === O.plus(t.out, -21) && !t.again, [on(B(run)), t.out]); ok('이미 다시 주문할 때면 달력 대신 지금', !on(B({ ...run, sold: 60 })) && /다시 주문할 때입니다/.test(B({ ...run, sold: 60 }))); ok('다 나갔거나 하나도 못 팔았으면 날짜를 지어내지 않음', !on(B({ ...run, sold: 100 })) && !on(B({ ...run, sold: 0 })));
+  const q = String(H.quick({ seats, order: o })), l = String(H.slip({ seats, order: o })); ok('짧은 답과 계산서가 같은 단추를 갖고, 좁은 화면에서 한쪽을 숨긴다', /data-act="tomail"/.test(q) && /next1"><button[^>]*data-act="tomail"/.test(l) && /class="weekly"/.test(q) && /class="weekly"/.test(l));
+}
 print(`order.js ${n}개 검사, 실패 ${bad}`); if (bad) throw new Error('실패');

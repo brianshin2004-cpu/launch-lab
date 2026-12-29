@@ -400,3 +400,10 @@ dialog:has(.mo){max-height:calc(100dvh - 20px)}dialog:has(.cine){background:#1d2
 /* 공급처에 확인할 조건 */
 .needs{scroll-margin-top:74px;border:3px solid #1d2b38;background:#e6f4ec;padding:13px 15px 14px;margin:14px 0 6px;display:grid;gap:8px}.needs h2{font-size:18px;line-height:1.35}.needs ul{list-style:none;margin:0;padding:0;border-top:2px solid #1d2b38}.needs li{border-bottom:1px solid #1d2b3833}.needs label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:400}.needs label span{margin-left:auto;color:var(--sub);font-size:14px;white-space:nowrap}.needs input{width:20px;height:20px;flex:none;accent-color:#1d2b38}.needs .pbtn{width:100%}
 @media(max-width:700px){.needs{padding-inline:12px}.needs h2{font-size:15px;letter-spacing:-.03em}.needs h2 .tag{margin-left:0}}
+/* 이번 주 바뀐 것, 친구가 보낸 편지, 화면 오류 안내 */
+.weekly{font-size:14.5px;line-height:1.55;border-top:2px dashed #1d2b38;padding-top:10px;margin:0}.weekly .wk{background:#1d2b38;color:#fff;padding:1px 7px;margin-right:3px;font-size:13px}
+#giftbox:empty{display:none}main:has(.start1) #giftbox:not(:empty){margin-top:18px}.giftw{scroll-margin-top:72px}.giftw>p{font-size:15.5px}.newsm .row,.sendrow{width:100%}.sendrow .btn{flex:1 1 170px;border-width:2px}
+#boot{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 28px));background:#fff0b8;color:#1d2b38;border:3px solid #1d2b38;padding:12px 14px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}#boot p{flex:1 1 250px;font-size:15px;margin:0}
+/* 좁은 화면에서는 답과 편지 단추가 수량 바로 아래(.quick)에 이미 있다. 계산서에서는 되풀이하지 않는다 */
+@media(max-width:900px){.slip>.upto,.slip>[data-act=setn],.slip .next1 [data-act=tomail],.slip>.weekly{display:none}.weekly{font-size:13.5px;padding-top:8px}}
+@media(max-width:700px){.giftw>.row .pbtn{width:100%}.sendrow .btn{flex-basis:100%}}

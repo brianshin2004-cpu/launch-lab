@@ -17,6 +17,7 @@ const envelope = raw(`<svg class="env" viewBox="0 0 32 22" shape-rendering="cris
 
 const later = at => { const [y, m] = at.split('-'); return `${+y + 2}년 ${+m}월`; }, src = (k, slug, t) => h`<a class="src" href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
 const name = r => `${O.thing(r.seat.text)} ${int(r.o.n)}개`, by = (st, id) => (st.mail || []).find(r => r.id === id);
+const thing = seat => O.thing(seat.text);
 export const capOf = st => Number.isFinite(st.cap) ? Math.min(F.CAPS[1], Math.max(F.CAPS[0], st.cap)) : F.CAP;
 // 처음 편지와 견줄 만한 변화인가. 물건도 바꾸고 값도 바꿨으면 새 편지를 받는 편이 맞다
 export const kindred = w => !!w.a && w.diff.length > 0 && (w.diff.length === 1 || !w.diff.some(d => d.k === 'ask'));
@@ -31,13 +32,23 @@ const measured = (seat) => { const [n, slug, said, asked] = seat.top[0] || [], [
 const basis = seat => h`<div class="bss"><div><h3>실제로 잰 것 ${tag('real')}</h3>${measured(seat)}</div><div><h3>계산으로 지어낸 것 ${tag('calc')}</h3><ul class="lines"><li>편지, 매출, 통장, 재고, 만족도는 모두 가상입니다. 실제 판매를 보장하지 않습니다.</li><li>처음 적혀 있는 값과 생활비 월 160만원, 다른 수입 월 100만원, 주 35시간은 가정입니다 ${tag('guess')}</li></ul></div></div>`;
 const rules = st => h`<details class="how" data-keep="howto" ${st.howto ? 'open' : ''}><summary>24개월은 어떤 규칙으로 살았나요?</summary><ul class="why"><li>같은 주문으로 가게를 ${F.LIVES}번 열고, 남은 돈이 딱 한가운데인 미래에서 편지가 옵니다.</li>${F.RULE.map(t => h`<li>${t}.</li>`)}</ul></details>`;
 
-function letter(r, st, before) {
+function letter(r, st, before, who = '') { // who: 친구가 보낸 편지면 그 이름
   const x = r.sum, t = F.write(r, r.code, before), c = CEO[r.code] || CEO.TCW;
-  return h`<article class="paper1" id="letter" tabindex="-1" aria-label="2년 뒤의 내가 보낸 편지"><header><div class="frm">${pic(personSvg(r.code, ANIMALS[r.code].name))}</div><p><b>2년 뒤의 나</b>, ${c.name}<br><span class="sub">${r.kind === 'play' ? `${x.months}개월을 직접 살아 본 뒤` : `${later(r.at)}에서 보냄`} ${tag('calc')}</span></p>${envelope}</header>
+  return h`<article class="paper1" id="${who ? 'giftletter' : 'letter'}" tabindex="-1" aria-label="2년 뒤의 ${who || '내'}${who ? '' : '가'} 보낸 편지"><header><div class="frm">${pic(personSvg(r.code, ANIMALS[r.code].name))}</div><p><b>2년 뒤의 ${who || '나'}</b>, ${c.name}<br><span class="sub">${r.kind === 'play' ? `${x.months}개월을 직접 살아 본 뒤` : `${later(r.at)}에서 보냄`} ${tag('calc')}</span></p>${envelope}</header>
   ${r.kind === 'play' || r.rule ? '' : h`<p class="warn tiny">경쟁이 세지는 규칙이 생기기 전에 받은 편지입니다. 계산서에서 편지를 다시 받으면 지금 규칙으로 계산합니다.</p>`}<div class="ink" data-ink="${r.id}">${t.map(p => h`<p>${p}</p>`)}</div><button type="button" class="link skip" data-act="skip" hidden>한 번에 읽기</button>
   <dl class="ends"><div><dt>마지막 통장</dt><dd class="${x.gain < 0 ? 'neg' : 'pos'}">${won(x.own)}</dd></div><div><dt>${x.months}개월 매출</dt><dd>${won(x.revenue)}</dd></div>${x.goods === false ? '' : h`<div><dt>남은 재고</dt><dd>${int(x.stock)}개</dd></div>`}<div><dt>고객 만족도</dt><dd>${x.joy}점</dd></div></dl></article>`;
 }
 const odds = r => h`<p class="odds">이 주문으로 100번 살아 보면 시작한 돈보다 늘어난 미래가 <b>${r.odds.grew}번</b>, 도중에 문을 닫은 미래가 <b class="${r.odds.dead ? 'neg' : ''}">${r.odds.dead}번</b>입니다. 이 편지는 그 가운데 하나입니다. ${tag('calc')}</p>${r.kind === 'play' ? '' : h`<p class="odds"><b>홍보도 과제도 하지 않은 미래입니다.</b> 직접 운영하면 달라질까요? <button type="button" class="btn small" data-act="orderplay" data-id="${r.id}">이 미래 뒤집으러 가기</button></p>`}`;
+// 편지를 남에게: 링크는 같은 미래를 다시 살려 열고, 그림은 어디에나 올린다
+const pass = r => h`<div class="row sendrow">${F.canSend(r) ? h`<button type="button" class="btn" data-act="sendmail" data-id="${r.id}">친구에게 편지 보내기</button>` : ''}<button type="button" class="btn" data-act="mailcard" data-id="${r.id}">편지를 그림으로 저장</button></div>`;
+// 친구가 보낸 편지. 첫 화면 맨 위에 놓인다
+export function gift(st) {
+  const x = F.unwrap(st.gift); if (!x) return ''; const seat = (st.seats || []).find(s => s.slug === x.o.ask), r = st.opened, mine = h`<button type="button" class="pbtn go" data-act="mymail">내 주문으로 편지 받기</button>`, shut = h`<button type="button" class="link" data-act="shutgift">닫기</button>`;
+  if (!seat || st.giftbad) return h`<section class="newsm" id="gift" tabindex="-1">${mailbox(false)}<div><h2>${josa(x.name, '이', '가')} 보낸 편지를 열 수 없습니다</h2><p>${seat ? '편지를 되살리다가 멈췄습니다.' : '편지를 쓴 질문이 이번 주 젠랭크 자료에 없습니다.'} 대신 내 주문으로 한 통 받아 보세요.</p><div class="row">${mine}${shut}</div></div></section>`;
+  const what = h`<b>${thing(seat)} ${int(x.o.n)}개</b>`; if (!r) return h`<section class="newsm" id="gift" tabindex="-1">${mailbox(true)}<div><h2>${x.name}의 2년 뒤에서 편지가 왔습니다</h2><p>${what}를 주문하고 24개월을 살아 본 ${josa(x.name, '이', '가')} 보냈습니다. 잘됐을까요, 문을 닫았을까요?</p><div class="row"><button type="button" class="pbtn go" data-act="opengift" ${st.busy ? 'disabled' : ''}>${st.busy ? '편지를 가져오는 중' : '편지 열기'}</button>${shut}</div></div></section>`;
+  return h`<section class="win giftw" id="gift" tabindex="-1"><div class="slip-h"><h2>${x.name}의 2년 뒤에서 온 편지</h2><span>가상 결과</span></div><p>${what}, 사 오는 값 ${won(x.o.cost)}, 파는 값 ${won(x.o.price)}, ${x.o.ads ? `광고비 월 ${won(x.o.ads)}으로` : '광고 없이'} 24개월을 살았습니다.</p>${letter(r, st, null, x.name)}
+  ${r.same ? '' : h`<p class="warn tiny">편지를 보낸 뒤 젠랭크 측정이나 게임 규칙이 바뀌어, ${josa(x.name, '이', '가')} 본 숫자와 다를 수 있습니다.</p>`}<p><b>나라면 몇 개를 주문했을까요?</b> 내 물건과 값을 적으면 2년 뒤의 내가 답장합니다.</p><div class="row">${mine}<button type="button" class="pbtn" data-act="takegift">이 주문을 내 계산서에 넣기</button>${shut}</div><p class="tiny sub">난이도와 수요는 GenRank.com이 ${O.said(seat.week)} 주까지 잰 값을 썼습니다. ${src('q', seat.slug, '질문 원본')} ${tag('real')}</p></section>`;
+}
 const voice = r => h`<div class="f vce"><label for="voice">누구 말투로 읽을까요?</label><select id="voice" data-voice="${r.id}">${CODES.map(c => h`<option value="${c}" ${c === r.code ? 'selected' : ''}>${ANIMALS[c].name}, ${CEO[c].name}</option>`)}</select><small>말투만 바뀌고 숫자는 같습니다.</small></div>`;
 const chips = d => h`<ul class="chg">${d.map(x => h`<li><b>${x.name}</b> ${x.from} <span aria-label="에서">→</span> ${x.to}</li>`)}</ul>`;
 
@@ -80,7 +91,7 @@ export function post(st) {
     : view === 'box' ? h`<h3 role="status">${fresh ? '편지가 도착했습니다' : '받아 둔 편지가 있습니다'}</h3><p>${name(on)}를 주문한 ${later(on.at)}의 내가 보냈습니다.</p><button type="button" class="pbtn go" data-act="readmail" data-id="${on.id}">편지 열기</button>${money}`
     : view === 'two' ? h`<h3>두 미래를 나란히 놓았습니다</h3>${chips(F.diff(a, b))}<p>아래에서 무엇이 왜 달라졌는지 보세요.</p>`
     : view === 'back' ? h`<h3>시계를 2년 앞으로 되돌렸습니다</h3><p>받은 편지는 그대로 있습니다. 다시 읽어 보고 무엇을 바꿀지 정하세요.</p>`
-    : h`<h3>${b ? '바꾼 미래에서 온 편지입니다' : '이 미래, 바꾸고 싶다면'}</h3><p>${b ? '처음 편지와 무엇이 달라졌는지 견줘 보세요.' : '아직 주문하지 않았습니다. 하나만 바꾸고 같은 2년을 다시 살아 볼 수 있습니다.'}</p>${b ? h`<button type="button" class="pbtn go" data-act="showtwo">두 미래 비교 보기</button>` : ''}<button type="button" class="pbtn ${b ? '' : 'go'}" data-act="rewind">과거로 돌아가기</button>${voice(on)}`;
+    : h`<h3>${b ? '바꾼 미래에서 온 편지입니다' : '이 미래, 바꾸고 싶다면'}</h3><p>${b ? '처음 편지와 무엇이 달라졌는지 견줘 보세요.' : '아직 주문하지 않았습니다. 하나만 바꾸고 같은 2년을 다시 살아 볼 수 있습니다.'}</p>${b ? h`<button type="button" class="pbtn go" data-act="showtwo">두 미래 비교 보기</button>` : ''}<button type="button" class="pbtn ${b ? '' : 'go'}" data-act="rewind">과거로 돌아가기</button>${pass(on)}${voice(on)}`;
   const right = view === 'letter' || view === 'back' ? h`${letter(on, st, b ? a : null)}${on.odds && w.same ? odds(on) : ''}` : basis(on && view === 'two' ? on.seat : seat);
   return h`<section class="pof" id="post" aria-label="미래 우체국" aria-busy="${busy ? 'true' : 'false'}"><div class="duo1"><div class="win"><div class="slip-h"><h2>미래 우체국</h2><span>${fresh ? '새 편지 1통' : `편지함 ${(st.mail || []).length}통`}</span></div><div class="mail1"><div class="mb">${mailbox(!!on)}${fresh ? h`<em class="new1" aria-hidden="true">1</em>` : ''}</div><div class="mt">${left}</div></div>${view === 'back' ? back(w, st) : ''}${rules(st)}${list(st)}</div>
   <div class="win"><div class="slip-h"><h2>${view === 'letter' || view === 'back' ? '도착한 편지' : '편지의 재료'}</h2><span>${view === 'letter' || view === 'back' ? '가상 결과' : O.thing(seat.text)}</span></div>${right}${view === 'letter' || view === 'back' ? h`<details class="how" data-keep="basis" ${st.basis ? 'open' : ''}><summary>이 편지의 근거 보기</summary>${basis(on.seat)}</details>` : ''}</div></div>${view === 'two' ? two(w, st) : ''}</section>`;
@@ -97,5 +108,5 @@ export function mailOf(x, st) { const r = (st.mail || []).find(y => y.o.ask === 
 // 직접 운영한 24개월이 끝났을 때
 export function gameLetter(st) {
   const g = st.game; if (!g?.over || !g.ledger.length) return ''; const r = F.fromGame(g, turn(g, st.me?.code).to), open = st.played === r.id;
-  return h`<section class="pof fun" id="post"><div class="win"><div class="slip-h"><h2>미래 우체국</h2><span>직접 운영한 ${g.month}개월</span></div>${open ? h`${letter(r, st)}<div class="row"><button type="button" class="pbtn go" data-act="again">새 운으로 다시 살아 보기</button><button type="button" class="pbtn" data-go="compare">다른 전략이었다면?</button></div>` : h`<div class="mail1"><div class="mb">${mailbox(true)}<em class="new1" aria-hidden="true">1</em></div><div class="mt"><h3>${g.month}개월을 산 내가 편지를 보냈습니다</h3><p>이번 판의 장부에서 확인된 일만 적혀 있습니다. 창업 전날의 나에게 보내는 편지입니다.</p><button type="button" class="pbtn go" data-act="playmail" data-id="${r.id}">편지 열기</button></div></div>`}</div></section>`;
+  return h`<section class="pof fun" id="post"><div class="win"><div class="slip-h"><h2>미래 우체국</h2><span>직접 운영한 ${g.month}개월</span></div>${open ? h`${letter(r, st)}<div class="row"><button type="button" class="pbtn go" data-act="again">새 운으로 다시 살아 보기</button><button type="button" class="pbtn" data-go="compare">다른 전략이었다면?</button></div>${pass(r)}` : h`<div class="mail1"><div class="mb">${mailbox(true)}<em class="new1" aria-hidden="true">1</em></div><div class="mt"><h3>${g.month}개월을 산 내가 편지를 보냈습니다</h3><p>이번 판의 장부에서 확인된 일만 적혀 있습니다. 창업 전날의 나에게 보내는 편지입니다.</p><button type="button" class="pbtn go" data-act="playmail" data-id="${r.id}">편지 열기</button></div></div>`}</div></section>`;
 }

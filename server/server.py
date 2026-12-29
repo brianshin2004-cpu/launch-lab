@@ -23,6 +23,7 @@ PROXY_HOPS = max(1, int(os.environ.get("PROXY_HOPS", "1")))  # 방문자 주소�
 ROUTES = [(re.compile(r["path"]), set(r["query"])) for r in json.loads((ROOT / "shared/routes.json").read_text("utf8"))["allow"]]
 LANGS = {"ko", "en", "ja"}
 SERVICE = "LaunchLab.GenRank"
+VERSION = os.environ.get("RENDER_GIT_COMMIT", "")[:7]  # 공개된 버전이 어느 커밋인지. Render가 넣어 준다
 KEY_RE = re.compile(r"^grk_[A-Za-z0-9_\-]{8,200}$")
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("font/woff2", ".woff2")
@@ -362,7 +363,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self.send(400, {"error": "잘못된 요청"})
         if u.path == "/api/status":
-            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "saved": resting(), "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
+            return self.send(200, {"key": bool(KEYS.key), "editable": not PUBLIC and not KEYS.fixed, "saved": resting(), "version": VERSION, "quota": {} if PUBLIC or QUOTA.get("on") != today() else dict(QUOTA)})
         if u.path == "/api/me" and PUBLIC:  # 서버가 나를 어떤 주소로 세는지 (배포 확인용, 본인 것만 보임)
             return self.send(200, {"you": self.visitor(), "hops": len([x for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()])})
         if u.path.startswith("/api/gr/"):
@@ -371,6 +372,9 @@ class Handler(BaseHTTPRequestHandler):
             if not allowed(path, q):
                 return self.send(404, {"error": "허용하지 않는 주소", "code": "NOT_ALLOWED"})
             return self.send(*for_game(path, q, self.visitor()))
+        if u.path == "/again.ics":
+            on = PAGES.again((urllib.parse.parse_qs(u.query).get("on") or [""])[-1])
+            return self.send(200, on.encode(), "text/calendar; charset=utf-8") if on else self.send(404, b"Not found", "text/plain")
         path = urllib.parse.unquote(u.path)
         found = page(path)
         if not found:

@@ -12,6 +12,8 @@ import { levelOf } from './game.js';
 import { fansOf } from './buzz.js';
 import { endingOf } from './ending.js';
 import { DEX, pairOf, pickOf } from './quips.js';
+import { write } from './future.js';
+import { thing, said } from './order.js';
 
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 export const TIERS = [['새내기', '#dff0e4', '#8fc7a3'], ['고급', '#d6eef0', '#6fb7bd'], ['희귀', '#e5dcf5', '#a58ad0'], ['전설', '#fff0b8', '#e3b23c']];
@@ -106,7 +108,7 @@ function pen(c) {
   const text = (s, px, y, size, weight = 600, color = CHAR, align = 'left', max) => { set(size, weight); while (max && size > 18 && x.measureText(s).width > max) set(--size, weight); x.fillStyle = color; x.textAlign = align; x.fillText(s, px, y); return size; };
   const wrap = (s, max, size, weight) => { set(size, weight); const out = []; let line = ''; for (const w of String(s).split(' ')) { const t = line ? `${line} ${w}` : w; if (x.measureText(t).width <= max) { line = t; continue; } if (line) out.push(line); line = w; while (x.measureText(line).width > max) { let k = line.length - 1; while (k > 1 && x.measureText(line.slice(0, k)).width > max) k--; out.push(line.slice(0, k)); line = line.slice(k); } } if (line) out.push(line); return out; };
   const para = (s, px, y, max, size, weight, color, lines, align = 'left', gap = 1.32) => { let L = wrap(s, max, size, weight); while (L.length > lines && size > 24) L = wrap(s, max, size -= 2, weight); if (align === 'center' && L.length > 1) for (let m = max - 20; m > max * 0.5; m -= 20) { const T = wrap(s, m, size, weight); if (T.length > L.length) break; L = T; } /* 마지막 줄에 한 낱말만 남지 않게 */ set(size, weight); x.fillStyle = color; x.textAlign = align; L.slice(0, lines).forEach((l, i) => x.fillText(l, px, y + i * size * gap)); return y + (Math.min(L.length, lines) - 1) * size * gap; };
-  return { x, box, text, para };
+  return { x, box, text, para, wrap };
 }
 const CROWN = [[0, 2, 1, 4, '#f0c04a'], [3, 1, 2, 5, '#f0c04a'], [7, 2, 1, 4, '#f0c04a'], [0, 4, 8, 3, '#f0c04a'], [1, 5, 1, 1, '#d8405b'], [4, 5, 1, 1, '#5bb7d6'], [6, 5, 1, 1, '#d8405b'], [0, 7, 8, 1, INK]];
 function figure(x, code, cx, foot, k, tier = 0) { // 받침대 위의 피규어
@@ -167,5 +169,20 @@ export function drawBattle(c, st) {
   if (n < 2) text('친구의 링크가 예전 것이라 최종 자산으로만 겨뤘습니다', W / 2, 960, 30, 600, CHAR, 'center', W - 100);
   x.fillStyle = CHAR; x.fillRect(0, 1240, W, 110); text(`"${d.a.brand}" ${d.a.months}개월 vs "${d.b.brand}" ${d.b.months}개월`, W / 2, 1284, 32, 800, '#ffffff', 'center', W - 80); text(site(), W / 2, 1326, 26, 600, '#d9d2e2', 'center', W - 80);
 }
-export const DRAW = { ceo: drawCeo, news: drawNews, battle: drawBattle };
+// 4. 2년 뒤의 내가 보낸 편지. 화면에 나온 글과 숫자를 그대로 옮긴다
+export function drawMail(c, st) {
+  const { x, box, text, wrap } = pen(c), r = st.letter, s = r.sum, own = r.kind !== 'play', T = write(r), top = own && r.seat.top?.[0], [y, m] = own ? r.at.split('-') : [];
+  x.fillStyle = CREAM; x.fillRect(0, 0, W, H); const HUES = ['#d9481c', CREAM, '#3a6ea5', CREAM]; for (const e of [0, H - 28]) for (let i = 0; i < 18; i++) { x.fillStyle = HUES[i % 4]; x.fillRect(i * 60, e, 60, 28); } // 항공 우편 봉투의 띠
+  x.fillStyle = '#c9e6d5'; x.fillRect(0, 28, W, 236); x.fillStyle = CHAR; x.fillRect(0, 258, W, 6); x.save(); x.beginPath(); x.rect(0, 28, W, 230); x.clip(); if (!drawAnimal(x, r.code, 146, 256, 0.62)) paint(x, person(r.code), 70, 94, 7); x.restore();
+  text('2년 뒤의 나에게서', 290, 98, 34, 700, '#35566a'); text(own ? '편지가 왔습니다' : `${s.months}개월을 살고 왔습니다`, 290, 168, 64, 900, CHAR, 'left', own ? 560 : 740); text(own ? `${thing(r.seat.text)} ${int(r.o.n)}개를 주문한 미래` : `직접 운영한 "${r.name}"`, 290, 222, 34, 700, CHAR, 'left', own ? 560 : 740);
+  if (own) { box(880, 58, 150, 166, '#ffffff', CHAR, 5); text(`${+y + 2}`, 955, 132, 50, 900, '#d9481c', 'center'); text(`${+m}월`, 955, 184, 40, 800, CHAR, 'center'); }
+  const y0 = 316, y1 = 1026; let size = 38, L; do { L = T.map(t => wrap(t, W - 128, size, 600)); if ((L.flat().length * 1.42 + (L.length - 1) * 0.62) * size <= y1 - y0) break; } while (--size > 22);
+  let at = y0 + size; for (const p of L) { for (const line of p) { text(line, 64, at, size, 600); at += size * 1.42; } at += size * 0.62; }
+  const ends = [['마지막 통장', won(s.own), s.gain < 0 ? '#fde2d8' : '#cdeadb'], [`${s.months}개월 매출`, won(s.revenue), '#fff0b8'], s.goods === false ? null : ['남은 재고', `${int(s.stock)}개`, '#e5dcf5'], ['고객 만족도', `${s.joy}점`, '#d6e6f5']].filter(Boolean), w = (W - 80 - (ends.length - 1) * 14) / ends.length;
+  ends.forEach(([n, v, fill], i) => { const bx = 40 + i * (w + 14); box(bx, 1052, w, 100, fill, CHAR, 5); text(n, bx + w / 2, 1090, 25, 600, '#54505c', 'center'); text(v, bx + w / 2, 1134, 36, 800, CHAR, 'center', w - 24); });
+  if (own) text(`같은 주문으로 100번 살아 보니 돈이 는 미래 ${r.odds.grew}번, 문 닫은 미래 ${r.odds.dead}번`, W / 2, 1198, 30, 700, CHAR, 'center', W - 80);
+  if (top) text(`"${r.seat.text}" AI 답변 ${top[3]}번 중 ${top[0]} ${top[2]}번 (GenRank.com, ${said(r.seat.week)} 주)`, W / 2, 1242, 25, 600, '#54505c', 'center', W - 80);
+  text('게임이 계산한 가상 결과, 실제 판매 보장 아님', 42, 1300, 25, 600, '#54505c'); text(site(), W - 42, 1300, 25, 600, '#54505c', 'right', 460);
+}
+export const DRAW = { ceo: drawCeo, news: drawNews, battle: drawBattle, mail: drawMail };
 export const paintCards = st => { const L = [...document.querySelectorAll('canvas[data-card]')]; if (L.length) ready().then(() => L.forEach(c => c.isConnected && DRAW[c.dataset.card]?.(c, st))); };

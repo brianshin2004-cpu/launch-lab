@@ -30,7 +30,7 @@ if __name__ == "__main__":
     store = market.load()
     for key in market.CATEGORIES + market.ABROAD:
         if "--all" in sys.argv or market.stale(store.get(key)):
-            store[key] = market.collect(key, read)
+            store[key] = market.since(market.collect(key, read), store.get(key))
             market.save(store)
         elif "moves" not in store[key]:  # 지난 측정 순위만 빠진 분야는 그것만 읽는다
             store[key]["moves"] = market.moves(market.ranks(key, read))

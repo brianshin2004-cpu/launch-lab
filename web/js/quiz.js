@@ -162,8 +162,8 @@ export function match(a, b) { // 창업 궁합
 
 // 링크에 담는 친구 정보. 주소의 # 뒤라서 서버로 가지 않는다. 받은 값은 모두 확인하고 쓴다.
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-const text = (x, n) => String(x ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
+export const unb = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+export const text = (x, n) => String(x ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
 const int = (x, a, b) => Number.isFinite(+x) ? Math.round(Math.min(b, Math.max(a, +x))) : null;
 export const pack = o => b64(JSON.stringify(o));
 export function unpack(hash) {

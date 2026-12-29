@@ -19,6 +19,7 @@ GAME = {
     "": ("첫 재고 몇 개 주문할까? | 나도 CEO 재질일까?", "내일 첫 재고를 주문하는 1인 판매자를 위한 24개월 창업 생존 게임. 물건과 값을 고르면 석 달 안에 팔릴 수량이 바로 나오고, 그 주문으로 가게를 엽니다. 출처: GenRank.com", "og.png"),
     "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
     "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og.png"),
+    "letter": ("2년 뒤에서 편지가 왔습니다 | 나도 CEO 재질일까?", "첫 주문을 앞둔 친구가 2년 뒤의 자신에게서 받은 편지입니다. 열어 보고, 내 주문으로도 한 통 받아 보세요. 편지 속 숫자는 가상이고 AI 추천 데이터 출처는 GenRank.com입니다.", "og-letter.png"),
 }
 NAV = [("", "창업 게임", "게임"), ("empty-seats", "주인 없는 질문", "빈자리"), ("market", "시장 탐정", "탐정"), ("test", "유형 테스트", "유형")]  # 끝은 휴대폰에서 쓰는 짧은 이름
 
@@ -380,13 +381,25 @@ class Pages:
 <section class="gocard"><div><h2>조건을 확인했다면, 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
         return self.doc("/supplier-questions", "공급처에 물어볼 조건표: AI가 함께 말한 것 | Launch Lab", f"\"{rows[0]['q']['text']}\" 등 질문 {len(rows)}개에서 서로 다른 AI가 함께 말한 조건을 세어, 첫 발주 전에 공급처에 물을 말로 바꿨습니다. 출처: GenRank.com", body, read=max(c["read"] for _, c in L), here="market", trail=[("market", "시장 탐정")])
 
-    def ics(self, now=None):
-        """새 측정이 나오는 다음 일요일 오전 10시(한국 시간)를 달력에 넣는 파일"""
-        now = now or datetime.datetime.now(market.KST)
-        d = datetime.date.fromisoformat(market.this_week(now)) + datetime.timedelta(days=7)
+    def event(self, d, name, title, text, now):
+        """그날 오전 10시(한국 시간)에 알려 주는 달력 파일"""
         at = f"{d:%Y%m%d}"
-        return "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Launch Lab//order sheet//KO", "BEGIN:VEVENT", f"UID:order-{at}@launch-lab", f"DTSTAMP:{now.astimezone(datetime.timezone.utc):%Y%m%dT%H%M%SZ}", f"DTSTART:{at}T010000Z", f"DTEND:{at}T011500Z",
-                            "SUMMARY:첫 주문 계산서 다시 보기", "DESCRIPTION:이번 주 AI 추천 측정이 새로 나옵니다. 팔린 수를 적고 다시 주문할 때인지 봅니다.", f"URL:{SITE}/", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:첫 주문 계산서 다시 보기", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""])
+        return "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Launch Lab//order sheet//KO", "BEGIN:VEVENT", f"UID:{name}-{at}@launch-lab", f"DTSTAMP:{now.astimezone(datetime.timezone.utc):%Y%m%dT%H%M%SZ}", f"DTSTART:{at}T010000Z", f"DTEND:{at}T011500Z",
+                            f"SUMMARY:{title}", f"DESCRIPTION:{text}", f"URL:{SITE}/", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", f"DESCRIPTION:{title}", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""])
+
+    def ics(self, now=None):
+        """새 측정이 나오는 다음 일요일"""
+        now = now or datetime.datetime.now(market.KST)
+        return self.event(datetime.date.fromisoformat(market.this_week(now)) + datetime.timedelta(days=7), "order", "첫 주문 계산서 다시 보기", "이번 주 AI 추천 측정이 새로 나옵니다. 팔린 수를 적고 다시 주문할 때인지 봅니다.", now)
+
+    def again(self, on, now=None):
+        """재고를 다시 세어 볼 날. 주소에는 날짜만 있고 무엇을 얼마나 주문했는지는 담지 않는다. 쓸 수 없는 날짜면 None"""
+        now = now or datetime.datetime.now(market.KST)
+        try:
+            d = datetime.date.fromisoformat(on) if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", on) else None
+        except ValueError:
+            d = None
+        return self.event(d, "again", "재고 세고 다시 주문할지 정하기", "첫 주문 계산서에 지금까지 팔린 수를 적으면 남은 재고가 떨어질 날과 다시 주문할 수량이 나옵니다.", now) if d and 0 <= (d - now.date()).days <= 1100 else None
 
     # ---- 게임 화면
     def spot(self):
@@ -401,8 +414,10 @@ class Pages:
         about = {"@type": "WebApplication", "name": "나도 CEO 재질일까? - Launch Lab", "url": f"{SITE}/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": GAME[""][1],
                  "image": f"{SITE}/og.png", "isBasedOn": "https://www.genrank.com", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}
         data = json.dumps(market.seats(self.cats()), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-        spot = f'<section id="spot"{" hidden" if name else ""}><!--spot-->{self.spot()}<script type="application/json" id="seats">{data}</script><!--/spot--></section>'
-        body = {"": S["home"].replace('<div id="slot"></div>', f'<div id="slot">{spot}</div>'), "test": S["quiz"] + self.asked(), "simulation": self.about()}[name]
+        home = name in ("", "letter")  # 친구가 보낸 편지는 첫 화면 위에 놓인다. 편지 내용은 주소의 # 뒤에 있어 서버는 모른다
+        spot = f'<section id="spot"{"" if home else " hidden"}><!--spot-->{self.spot()}<script type="application/json" id="seats">{data}</script><!--/spot--></section>'
+        front = S["home"].replace('<div id="slot"></div>', f'<div id="slot">{spot}</div>')
+        body = {"": front, "letter": front, "test": S["quiz"] + self.asked(), "simulation": self.about()}[name]
         return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -411,15 +426,16 @@ class Pages:
 <body>
 <header id="top">{S['top']}</header>
 <main id="app" tabindex="-1">{body}</main>
-{spot if name else ''}
+{'' if home else spot}
 <footer id="foot">{S['foot']}</footer>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>자바스크립트를 켜야 시뮬레이션을 돌릴 수 있습니다.</noscript>
+<script src="js/boot.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
-"""
+""".replace(f'<link rel="canonical" href="{SITE}/letter">', f'<link rel="canonical" href="{SITE}/">')  # 편지 주소는 첫 화면과 같은 내용이라 검색에는 첫 화면만 남긴다
 
     def asked(self):
         q = "".join(f"<li><b>{e(t)}</b><br>{' / '.join(e(a) for a in pair)}</li>" for t, pair in S["questions"])

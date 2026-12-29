@@ -5,6 +5,7 @@ import { cfgOf, planOf, signalOf, thing, today, said, LIMIT } from './order.js';
 import { MARKETS, RULES } from './markets.js';
 import { ownCash, funds, joyOf } from './state.js';
 import { won, int, josa, store } from './fmt.js';
+import { unb, text as clean } from './quiz.js';
 
 export const LIVES = 100, CAP = 20000000, CAPS = [0, 1e9], SURE = 60; // 100번 가운데 60번 이상 나을 때만 낫다고 말한다
 const RULE = ['파는 값과 한 달 광고비는 계산서에 적은 그대로 둡니다', '재고는 한 달 반 치를 남기도록 달마다 다시 주문합니다. 한 번에 통장의 절반까지만 씁니다', '통장에 석 달 치 고정비가 없으면 광고비를 40%로 줄입니다', '사건이 생기면 게임이 정해 둔 기본 선택을 따릅니다', '기력이 30 아래면 한 달 쉽니다. 해외에는 나가지 않습니다', '홍보와 과제는 하지 않습니다. 일곱째 달부터 비슷한 가게가 늘어 구매율이 깎이고(노리는 질문의 1위가 적게 나올수록 덜), 소식 없는 가게는 조금씩 잊힙니다'];
@@ -135,6 +136,20 @@ export const headline = r => { const x = r.sum; return x.dead ? `${x.months}개�
 
 // 직접 운영한 24개월 -> 편지. 다시 돌리지 않고 그 판의 장부만 읽는다
 export const fromGame = (g, code) => ({ id: `play.${g.seed}.${g.month}`, kind: 'play', name: g.cfg.brand.name, code: code || 'TCW', sum: sum(g), read: true, tip: null });
+
+// ---- 친구에게 보내는 편지. 글을 보내지 않고 주문과 몇 번째 미래였는지만 보낸다. 받은 쪽에서 같은 운으로 다시 살아 보면 같은 편지가 나온다
+export const canSend = r => r.kind !== 'play' && !r.kr && r.rule === RULES; // 직접 운영한 판이나 가정값을 고친 편지는 주문만으로 되살릴 수 없다
+export const wrap = (r, name) => ({ n: name, q: r.o.ask, o: Object.keys(LIMIT).map(k => r.o[k]), c: r.cap, t: r.code, k: r.k, b: r.best, d: r.at, y: r.sum.own, v: r.rule });
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi ? v : null; // 범위를 벗어난 값을 가까운 값으로 바꾸면 보낸 것과 다른 편지가 된다
+export function unwrap(hash) { // 받은 값은 모두 확인하고 쓴다
+  const m = /^#mail=([A-Za-z0-9_-]{8,900})$/.exec(hash || ''); if (!m) return null;
+  try {
+    const d = JSON.parse(unb(m[1])), o = Object.entries(LIMIT).map(([k, [lo, hi]], i) => [k, whole(d.o[i], lo, hi)]), x = { cap: whole(d.c, ...CAPS), k: whole(d.k, 0, LIVES - 1), best: whole(d.b, 0, LIMIT.n[1]), own: whole(d.y, -1e12, 1e12) };
+    if (typeof d.q !== 'string' || !/^[a-z0-9-]{3,120}$/.test(d.q) || !Array.isArray(d.o) || o.some(([, v]) => v == null) || Object.values(x).some(v => v == null) || !Object.hasOwn(TONE, d.t) || !/^\d{4}-\d\d-\d\d$/.test(d.d) || !Number.isFinite(Date.parse(d.d))) return null;
+    const plan = { ask: d.q, ...Object.fromEntries(o) }; return blocked(plan, x.cap) ? null : { ...x, name: clean(d.n, 10) || '친구', o: plan, code: d.t, at: d.d, rule: d.v };
+  } catch { return null; }
+}
+export function relive(x, seat) { const r = send(x.o, seat, { cap: x.cap, code: x.code, best: x.best, k: x.k, now: x.at }); return { ...r, same: x.rule === RULES && r.sum.own === x.own }; } // same: 보낸 사람이 본 숫자와 같은가
 
 // ---- 편지함: 이 브라우저에만 남는다
 export const KEY = 'launchlab.letters', MOST = 8;

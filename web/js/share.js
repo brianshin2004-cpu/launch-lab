@@ -1,16 +1,17 @@
 // 친구에게 보내는 링크와 저장용 그림. 링크 정보는 주소의 # 뒤에 있어 서버로 가지 않는다.
 import { CEO, pack } from './quiz.js';
-import { root } from './places.js';
+import { root, served } from './places.js';
 import { DRAW } from './cards.js';
 import { person, shop, paint, LOOKS, INK } from './pixel.js';
 import { ready, drawAnimal } from './animals.js';
-import { won } from './fmt.js';
+import { won, int } from './fmt.js';
+import { thing } from './order.js';
 import { ownCash, funds } from './state.js';
 import { grades } from './report.js';
 import { overall, turn, growth } from './ceo.js';
 
-export const shareUrl = (kind, o) => `${location.origin}${root()}#${kind}=${pack(o)}`;
-export const shareText = (kind, st) => kind === 'ceo' ? `나는 "${CEO[st.me.code].name}"래. 너는 어떤 사장님이야? 우리 창업 궁합 보자.` : `내 가게 "${st.game.cfg.brand.name}", ${st.game.month}개월 뒤 ${won(Math.max(0, ownCash(st.game)))} 남겼어. 이길 수 있어?`;
+export const shareUrl = (kind, o) => `${location.origin}${root()}${kind === 'mail' && served() ? 'letter' : ''}#${kind}=${pack(o)}`;
+export const shareText = (kind, st, r) => kind === 'mail' ? `${thing(r.seat.text)} ${int(r.o.n)}개를 주문하기 전에 2년 뒤의 내가 편지를 보냈어. 잘됐는지 망했는지 열어 봐.` : kind === 'ceo' ? `나는 "${CEO[st.me.code].name}"래. 너는 어떤 사장님이야? 우리 창업 궁합 보자.` : `내 가게 "${st.game.cfg.brand.name}", ${st.game.month}개월 뒤 ${won(Math.max(0, ownCash(st.game)))} 남겼어. 이길 수 있어?`;
 
 // 휴대폰에서는 인스타그램이나 카카오톡으로 바로 보낼 수 있게 공유 창을 열고, 컴퓨터에서는 저장한다
 async function saveAs(c, name) {
@@ -20,7 +21,7 @@ async function saveAs(c, name) {
 }
 export async function saveCard(kind, st) {
   await ready(); const c = document.createElement('canvas'); DRAW[kind](c, st); const b = (st.game?.cfg.brand.name || '').replace(/[\\/:*?"<>|]/g, '');
-  return saveAs(c, `${{ ceo: '사장님도감', news: '창업결과', battle: '창업대결' }[kind]}${b ? `-${b}` : ''}.png`);
+  return saveAs(c, `${{ ceo: '사장님도감', news: '창업결과', battle: '창업대결', mail: '2년뒤에서온편지' }[kind]}${b ? `-${b}` : ''}.png`);
 }
 
 export async function drawReport(st) { // CEO 성적표 1080 x 1350: 등급, 유형 변화, 올라선 단계, 과목 점수

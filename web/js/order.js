@@ -20,7 +20,7 @@ export const fix = (k, v) => clamp(Math.round(+v || 0), ...LIMIT[k]);
 
 export const KIND = { 'products-home-decor': 'home', 'products-home-lighting': 'home', 'products-beauty-fragrance': 'scent', 'products-beauty-bath': 'scent', 'products-food-snacks': 'food', 'products-fashion-bags': 'fashion', 'products-office-notebooks': 'hobby', 'products-pets-toys': 'hobby' };
 // 서버가 HTML에 넣어 준 자료(#seats)를 질문마다 한 자리로 편다
-export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', fw: c.week, field: c.field, types: c.types, hard: c.hard })));
+export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', fw: c.week, field: c.field, types: c.types, hard: c.hard, shift: c.shift })));
 // 처음 보일 질문: 가장 많이 찾는 것
 export const first = seats => [...seats].sort((a, b) => b.volume - a.volume)[0];
 export function mend(o, seats) { // 저장된 값이 낡았거나 깨졌으면 고친다

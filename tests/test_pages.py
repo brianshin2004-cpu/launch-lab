@@ -413,6 +413,27 @@ class T(unittest.TestCase):
         at = datetime.datetime(2026, 12, 28, 21, 0, tzinfo=market.KST); t = pages.Pages().ics(at); self.assertIn("DTSTART:20270103T010000Z", t); self.assertIn("DTSTAMP:20261228T120000Z", t)
         self.assertTrue(all(len(x.encode()) <= 200 for x in t.split("\r\n"))); self.assertIn("DTSTART:20270110", pages.Pages().ics(at.replace(year=2027, month=1, day=3))); self.assertEqual(pages.Pages().route("/sunday.ics")[1], "text/calendar; charset=utf-8")
 
+    def test_reminder_carries_only_a_date(self):
+        at = datetime.datetime(2026, 12, 29, 9, 0, tzinfo=market.KST); P = pages.Pages(); t = P.again("2027-01-29", at); self.assertIn("DTSTART:20270129T010000Z", t); self.assertTrue(all(len(x.encode()) <= 200 for x in t.split("\r\n")))
+        self.assertTrue(P.again("2026-12-29", at)); self.assertTrue(P.again("2028-02-29", at))
+        for bad in ("", "2026-12-28", "2027-02-29", "2027-1-9", "2040-01-01", "2027-01-29\r\nX:1", "2027-01-29\n", "٢٠٢٧-01-29", "99999-01-01"): self.assertIsNone(P.again(bad, at), bad)
+
+    def test_sent_letter_opens_on_the_front_page(self):
+        code, kind, t = pages.Pages().route("/letter"); self.assertEqual((code, kind), (200, "text/html; charset=utf-8")); self.assertEqual(t.count('id="spot"'), 1); self.assertEqual(t.count('id="seats"'), 1); self.assertNotIn('id="spot" hidden', t); self.assertIn("og-letter.png", t); self.assertTrue((ROOT / "web/og-letter.png").exists())
+        self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', t), [pages.SITE + "/"]); self.assertNotIn("/letter<", pages.Pages().sitemap()); self.assertEqual(t.count("<h1"), 1)
+
+    def test_page_trouble_is_announced_before_the_app_loads(self):
+        for u in ("/", "/letter", "/test", "/simulation"): t = pages.Pages().route(u)[2]; self.assertLess(t.index('src="js/boot.js"'), t.index('type="module" src="js/main.js"'))
+
+    def test_last_week_is_kept_and_compared_only_when_measured(self):
+        key = "products-home-lighting"; old = json.loads(json.dumps(market.load()[key])); new = json.loads(json.dumps(old)); week = "2027-01-03"
+        for q in new["questions"]: q["week"] = week
+        gone, changed = old["questions"][0]["slug"], new["questions"][1]; old["questions"] = old["questions"][1:]; changed["brands"] = [["x-1", "새 이름", 20, 24], *changed["brands"]]
+        got = {q["slug"]: q for q in market.since(new, old)["questions"]}; self.assertNotIn("was", got[gone]); self.assertEqual(got[changed["slug"]]["was"], {"week": old["questions"][0]["week"], "top": old["questions"][0]["brands"][:3]})
+        again = market.since(json.loads(json.dumps({**new, "questions": [{k: v for k, v in q.items() if k != "was"} for q in new["questions"]]})), new); self.assertEqual({q["slug"]: q.get("was") for q in again["questions"]}, {s: q.get("was") for s, q in got.items()})  # 같은 주를 다시 읽어도 잃지 않는다
+        x = market.seats([(key, new)])[0]; self.assertEqual([q["was"][0] for q in x["asks"] if "was" in q], [q["week"] for q in old["questions"] if q["brands"]]); self.assertFalse(any("was" in q for q in market.seats([(key, market.load()[key])])[0]["asks"])); self.assertEqual(market.since({"questions": [dict(changed)]}, None)["questions"][0]["slug"], changed["slug"])
+        c = market.load()[key]; m = market.changes(c); self.assertEqual(market.seats([(key, c)])[0]["shift"], [m["moved"], len(m["top"]), m["before"]]); self.assertNotIn("shift", market.seats([(key, {**c, "week": week})])[0]); self.assertNotIn("shift", market.seats([(key, {**c, "moves": None})])[0])
+
     def test_no_key_and_small_part_of_index(self):
         t = (ROOT / "shared/market.json").read_text("utf8"); self.assertNotIn("grk_", t); self.assertNotIn("response_text", t)
         d = json.loads(t); self.assertLessEqual(len(d), 10); self.assertLessEqual(max(len(c["brands"]) for c in d.values()), 10)

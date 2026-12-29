@@ -1,5 +1,5 @@
 """가짜 젠랭크를 띄워 서버를 시험한다. 실제 키도 실제 젠랭크도 쓰지 않는다."""
-import json, os, socket, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+import datetime, json, os, socket, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -143,6 +143,11 @@ class T(unittest.TestCase):
                 st, h2, body = self.ask(a, If_None_Match=tag); self.assertEqual((st, body, h2["ETag"]), (304, b"", h["ETag"]), a)
             self.assertEqual(self.ask(a, If_None_Match='W/"old"')[0], 200)
         self.assertIsNone(self.ask("/api/status")[1]["ETag"])
+
+    def test_reminder_file(self):
+        day = (datetime.date.today() + datetime.timedelta(days=30)).isoformat(); s, h, b = self.ask(f"/again.ics?on={day}"); self.assertEqual((s, h["Content-Type"]), (200, "text/calendar; charset=utf-8")); self.assertIn(day.replace("-", "").encode(), b)
+        for q in ("", "?on=", "?on=x", "?on=2020-01-01", "?on=%0d%0aX", "?ON=" + day): self.assertEqual(self.ask("/again.ics" + q)[0], 404, q)
+        self.assertEqual(json.loads(self.req("/api/status")[1])["version"], "")
 
     def test_headers(self):
         self.assertIsNone(self.ask("/")[1]["Strict-Transport-Security"])
