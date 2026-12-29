@@ -49,6 +49,7 @@
 <link rel="modulepreload" href="js/buzz.js">
 <link rel="modulepreload" href="js/notes.js">
 <link rel="modulepreload" href="js/order.js">
+<link rel="modulepreload" href="js/check.js">
 <link rel="modulepreload" href="js/future.js">
 <link rel="modulepreload" href="js/ceo.js">
 <link rel="modulepreload" href="js/tour.js">
@@ -102,6 +103,8 @@
   <section class="needs" id="needs" aria-labelledby="needs-t"><h2 id="needs-t">주문 전에 공급처에 확인할 조건 <span class="tag calc">계산</span></h2><p>AI 6곳이 부른 이름은 19가지로 갈렸지만, 이 조건은 함께 말했습니다.</p>
   <ul><li><label><input type="checkbox" data-need="밝기 조절" ><b>밝기 조절</b><span class="num">6곳 중 6곳</span></label></li><li><label><input type="checkbox" data-need="무선 충전식" ><b>무선 충전식</b><span class="num">6곳 중 6곳</span></label></li><li><label><input type="checkbox" data-need="따뜻한 빛" ><b>따뜻한 빛</b><span class="num">6곳 중 6곳</span></label></li></ul><p class="tiny sub" id="hadsay">된다는 답을 받으면 표시하세요</p>
   <button type="button" class="pbtn" data-act="letter">조건까지 물어볼 글 복사<small>공급처에 그대로 보내는 질문 7개</small></button>
+  <details class="sup" data-fold="sup" ><summary>공급처 설명을 받았다면: 빠진 조건 찾기</summary><div><label for="suptext">받은 설명이나 견적 글을 붙여 넣으세요</label><textarea id="suptext" rows="5" autocomplete="off" spellcheck="false">
+</textarea><p class="tiny sub">글은 이 화면 안에서만 읽고 보내거나 저장하지 않습니다. 낱말로 찾으므로 다르게 쓴 말은 놓칠 수 있습니다. <button type="button" class="link" data-act="supeg">예시 글 넣어 보기</button></p><div id="supout" aria-live="polite"></div></div></details>
   <p class="tiny sub">12월 27일 주 AI 답변을 Launch Lab이 셌습니다. 많이 말한 조건일 뿐, 갖추면 추천되거나 더 팔린다는 뜻은 아니어서 위 계산에는 넣지 않았습니다. <a href="/supplier-questions">물건별 조건표</a> <a class="src" href="https://www.genrank.com/ko-kr/q/home-lighting-best-mood-light" target="_blank" rel="noopener">답변 원본</a></p></section><button type="button" class="btn deepb" data-act="deep" aria-expanded="" aria-controls="calc2">수량별로 자세히 보기</button><div class="calc2 " id="calc2"><table class="cols"><thead><tr><th scope="col">주문 수량</th><th scope="col" class="">20개<small>권하는 수량</small></th><th scope="col" class="me">100개<small>내 수량</small></th><th scope="col" class="">200개</th></tr></thead><tbody>
   <tr><th scope="row">내일 낼 돈</th><td class="">18만원</td><td class="me">90만원</td><td class="">180만원</td></tr>
   <tr><th scope="row">다 나가는 데 <span class="tag calc">계산</span></th><td class="">3달</td><td class="me">6달</td><td class="">7달<small>늦으면 9달</small></td></tr>

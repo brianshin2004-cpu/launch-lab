@@ -22,6 +22,7 @@ import { VOICE } from './quips.js';
 import { buzzOf, canBuzz } from './buzz.js';
 import * as Notes from './notes.js';
 import * as O from './order.js';
+import { check, lack, askback, sample } from './check.js';
 import * as F from './future.js';
 import { turn } from './ceo.js';
 import { tourAt, spent } from './tour.js';
@@ -280,6 +281,9 @@ const ACT = {
   setprice: d => { st.order.price = O.fix('price', d.id); reorder(); }, setads: d => { st.order.ads = O.fix('ads', d.id); reorder(); },
   reload: () => location.reload(), peel: () => { const s = V.solve(st); if (!s) return; const k = st.peel?.ask === s.seat.slug ? st.peel.k : 0; st.peel = { ask: s.seat.slug, k: (k + 1) % 3 }; reagain('peel'); }, deep: () => { st.deep = !st.deep; reslip(); }, toplay: () => { if (st.screen !== 'home') go('home'); ($('#play1') || $('.hero'))?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
+  askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
+  supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
+  setcost: d => { st.order.cost = O.fix('cost', d.id); reorder(); },
   letter: async () => { const { o, seat } = V.solve(st), t = O.letter(o, seat), ok = keepOrder(); try { await navigator.clipboard.writeText(t); toast(ok ? '글을 복사하고 계산서를 저장했습니다' : '글을 복사했습니다. 계산서는 이 브라우저에 저장하지 못했습니다'); } catch { open(h2p('공급처에 물어볼 글', t)); } },
   keeporder: () => { const old = st.sheets.at(-1), full = st.sheets.length === O.MOST; if (keepOrder()) toast(full && !st.sheets.some(x => O.idOf(x) === O.idOf(old)) ? `저장했습니다. ${O.MOST}개까지 보관해서 가장 오래된 ${old.name} 계산서는 지웠습니다` : `저장했습니다. ${O.said(O.sunday(O.today()))}에 새 측정이 나오면 다시 견줘 보세요`); else toast('이 브라우저에 저장하지 못했습니다. 비공개 창이거나 저장 공간이 없을 수 있습니다'); },
   droporder: d => confirmed({ title: '이 계산서를 지울까요?', gone: '계산서와 적어 둔 팔린 수', yes: '지우기' }, () => { O.drop(d.id); st.sheets = O.sheets(); draw(true); toast('계산서를 지웠습니다'); }),
@@ -384,6 +388,7 @@ const GONE = '이 질문은 이번 측정 자료에 없어 다시 계산할 수 
 const bring = r => { st.cap = r.cap; if (asked(r)) st.order = O.mend(r.o, st.seats); }; // 편지를 쓴 계획을 계산서로
 const regift = () => { const b = $('#giftbox'); if (b) b.innerHTML = st.invite === 'mail' ? V.gift(st) : ''; }, grownTo = () => turn(st.game, st.me?.code).to;
 function arrivals() { const b = $('#arrived'); if (b) b.innerHTML = V.arrived(st); }
+const resup = () => { const b = $('#supout'); if (b) b.innerHTML = String(V.checked(st)); }; // 붙여 넣는 칸은 두고 결과만 바꾼다
 function keepOrder() { const s = V.solve(st), ok = O.keep(s.o, s.seat, s.a); st.sheets = O.sheets(); const b = $('#orders'), html = V.book(st); if (ok) { if (b) b.outerHTML = html; else $('#order').insertAdjacentHTML('beforebegin', html); } return ok; }
 const h2p = (t, body) => V.letterBox(t, body);
 const QUIET = new Set(['step', 'step3', 'choose', 'reply', 'mute']); // 결과에 따라 따로 소리가 난다
@@ -399,6 +404,7 @@ dlg.addEventListener('cancel', e => { if (dlg.querySelector('.choice')) e.preven
 let cats;
 document.addEventListener('input', async e => {
   const t = e.target, d = t.dataset;
+  if (t.id === 'suptext') { (st.sup ||= {})[V.solve(st).seat.slug] = t.value; return resup(); }
   if (d.cfg || t.name && t.closest('#setup')) {
     const path = d.cfg || t.name, num = ['number', 'range'].includes(t.type);
     if (path === 'product.kind' || path === 'product.type') { const back = switchKind(st.cfg, path === 'product.kind' ? t.value : st.cfg.product.kind, path === 'product.type' ? t.value : st.cfg.drafts?.last?.[t.value]); (st.cfg.drafts.last ||= {})[st.cfg.product.kind] = st.cfg.product.type; save(); draw(true); return toast(back ? '전에 적어 둔 값으로 되돌렸습니다' : '가격과 원가를 이 종류의 추천값으로 바꿨습니다'); }
@@ -430,7 +436,7 @@ document.addEventListener('input', async e => {
 });
 document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.dataset.need) { // 공급처가 된다고 한 조건
-    const { seat } = V.solve(st), t = e.target.dataset.need, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug].filter(x => x !== t) : []; st.had = { ...(st.had || {}), [seat.slug]: e.target.checked ? [...L, t] : L }; save(); $('#hadsay').textContent = V.hadSay(st, seat); return; }
+    const { seat } = V.solve(st), t = e.target.dataset.need, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug].filter(x => x !== t) : []; st.had = { ...(st.had || {}), [seat.slug]: e.target.checked ? [...L, t] : L }; save(); $('#hadsay').textContent = V.hadSay(st, seat); resup(); return; }
   if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st.order); return later(reslip); }
   if (e.target.dataset.cap != null) { e.target.value = V.capOf(st); save(); return later(() => repost()); }
   if (e.target.dataset.voice) { st.mail = F.touch(e.target.dataset.voice, { code: e.target.value }, undefined, st.mail); return repost(); }

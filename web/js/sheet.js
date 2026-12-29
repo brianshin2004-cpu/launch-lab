@@ -6,6 +6,7 @@ import { MARKETS } from './markets.js';
 import { page } from './places.js';
 import { again } from './again.js';
 import * as O from './order.js';
+import { check, lack, tidy, MAX } from './check.js';
 import { mailOf } from './post.js';
 import { sceneSvg } from './pixel.js';
 
@@ -62,11 +63,25 @@ export function slip(st) {
 export const hadOf = (st, seat) => { const L = st.had?.[seat.slug]; return Array.isArray(L) ? (seat.needs || []).filter(([t]) => L.includes(t)).length : 0; };
 export const hadSay = (st, seat) => { const n = hadOf(st, seat), all = seat.needs.length; return n ? `${all}개 중 ${n}개 확인` : '된다는 답을 받으면 표시하세요'; };
 const apart = s => s.nn[1] * 3 < s.of * 2; // 조건과 같은 잣대: 셋 중 둘이 함께 부른 이름이 없으면 갈렸다고 한다
+// 공급처가 보낸 설명을 붙여 넣으면 빠진 조건을 찾는다(check.js). 글은 이 화면에만 있고 저장하지 않는다
+const SAY = { yes: '적혀 있음', part: '더 물어보기', no: '안 된다고 적힘', miss: '안 적혀 있음' };
+export function checked(st) {
+  const { o, seat, a } = solve(st), t = st.sup?.[seat.slug] || '', c = check(t, seat, o); if (!c) return '';
+  const L = lack(c, st.had?.[seat.slug], a.best), yes = c.rows.filter(r => r.s === 'yes').length, over = t.length > MAX, best = a.best;
+  return h`${st.supeg?.[seat.slug] === t ? h`<p class="tiny"><b>지어낸 예시 글입니다.</b> 받은 글로 바꿔 붙여 넣으세요.</p>` : ''}<p class="sup-n"><b>${c.rows.length}가지 중 ${yes}가지가 적혀 있습니다.</b>${over ? ` 글이 길어 앞 ${int(MAX)}자만 읽었습니다.` : ''}</p>
+  <ul class="sup-l">${c.rows.map(r => h`<li class="s-${r.s}"><b>${r.k}</b><span>${SAY[r.s]}</span>${r.q ? h`<q>${r.q[0]}<mark>${r.q[1]}</mark>${r.q[2]}</q>` : ''}</li>`)}</ul>
+  ${c.cost && c.cost !== o.cost && O.fix('cost', c.cost) === c.cost ? h`<p>설명의 한 개 값은 ${int(c.cost)}원, 계산서에 넣은 값은 ${int(o.cost)}원입니다. <button type="button" class="link" data-act="setcost" data-id="${c.cost}">${int(c.cost)}원으로 다시 계산</button></p>` : ''}
+  ${c.moq > best && best > 0 ? h`<p><b>최소 수량 ${int(c.moq)}개는 내일 주문해도 되는 ${int(best)}개보다 많습니다.</b> 더 적게 주문할 수 있는지도 아래 글에 넣었습니다.${c.moq !== o.n && O.fix('n', c.moq) === c.moq ? h` <button type="button" class="link" data-act="setn" data-id="${c.moq}">${int(c.moq)}개를 주문하면?</button>` : ''}</p>` : ''}
+  ${L.length ? h`<button type="button" class="pbtn go" data-act="askmiss">빠진 것만 물어볼 글 복사<small>질문 ${L.length}개</small></button>` : '<p>물어볼 것이 남지 않았습니다. 적힌 내용이 맞는지는 견본을 받아 확인하세요.</p>'}`;
+}
+const supply = (st, seat) => h`<details class="sup" data-fold="sup" ${st.folds?.sup ? 'open' : ''}><summary>공급처 설명을 받았다면: 빠진 조건 찾기</summary><div><label for="suptext">받은 설명이나 견적 글을 붙여 넣으세요</label><textarea id="suptext" rows="5" autocomplete="off" spellcheck="false">
+${tidy(st.sup?.[seat.slug] || '')}</textarea><p class="tiny sub">글은 이 화면 안에서만 읽고 보내거나 저장하지 않습니다. 낱말로 찾으므로 다르게 쓴 말은 놓칠 수 있습니다. <button type="button" class="link" data-act="supeg">예시 글 넣어 보기</button></p><div id="supout" aria-live="polite">${checked(st)}</div></div></details>`;
 function needs(st, seat) {
   if (!seat.needs?.length) return ''; const [names] = seat.nn, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug] : [];
   return h`<section class="needs" id="needs" aria-labelledby="needs-t"><h2 id="needs-t">주문 전에 공급처에 확인할 조건 ${tag('calc')}</h2><p>AI ${seat.of}곳이 부른 이름은 ${names}가지${apart(seat) ? '로 갈렸지만' : '였고'}, 이 조건은 함께 말했습니다.</p>
   <ul>${seat.needs.map(([t, n]) => h`<li><label><input type="checkbox" data-need="${t}" ${L.includes(t) ? 'checked' : ''}><b>${t}</b><span class="num">${seat.of}곳 중 ${n}곳</span></label></li>`)}</ul><p class="tiny sub" id="hadsay">${hadSay(st, seat)}</p>
   <button type="button" class="pbtn" data-act="letter">조건까지 물어볼 글 복사<small>공급처에 그대로 보내는 질문 ${4 + seat.needs.length}개</small></button>
+  ${supply(st, seat)}
   <p class="tiny sub">${O.said(seat.nw)} 주 AI 답변을 Launch Lab이 셌습니다. 많이 말한 조건일 뿐, 갖추면 추천되거나 더 팔린다는 뜻은 아니어서 위 계산에는 넣지 않았습니다. <a href="${page('supplier-questions')}">물건별 조건표</a> ${src('q', seat.slug, '답변 원본')}</p></section>`;
 }
 

@@ -59,7 +59,7 @@ python3 server/server.py
 
 - **세는 방법**: 질문 페이지에 따로 있는 4주 합계(`cells_4w`)와 이번 주 답변(`responses`)을 AI와 이름마다 잇습니다(`server/market.py`의 `again`, `needs`, `agree`).
 - **넉넉하게 다시 세면**: 비슷한 이름을 모두 같은 것으로 쳐도 29%가 안 부르던 이름입니다. 조건은 이름보다 넓은 말이라 겹치기 쉬워서 같은 낱말을 다른 분야 답변에도 대 보았습니다. 제 질문에서는 여섯 곳 중 평균 4.8곳, 다른 분야에서는 0.3곳에 나왔습니다.
-- **그래서**: 첫 화면은 따라 주문할 이름 대신 **공급처에 물어볼 조건**을 줍니다. [이름 기록](https://launch-lab-x0og.onrender.com/ask-again), [조건표](https://launch-lab-x0og.onrender.com/supplier-questions)
+- **그래서**: 첫 화면은 따라 주문할 이름 대신 **공급처에 물어볼 조건**을 줍니다. 공급처 설명을 붙여 넣으면 빠진 조건을 찾아 다시 물을 글도 만듭니다. [이름 기록](https://launch-lab-x0og.onrender.com/ask-again), [조건표](https://launch-lab-x0og.onrender.com/supplier-questions)
 - **말하지 않는 것**: 판매량이 아니고, 조건을 갖추면 추천된다는 뜻도 아닙니다. 질문 24개 밖으로 넓혀 말하지 않습니다.
 
 ## 휴대폰 화면
