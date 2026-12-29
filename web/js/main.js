@@ -43,10 +43,15 @@ function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), 
 function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } if (st.seats.length) st.order = O.mend(st.order, st.seats); /* 첫 그림을 그리기 전에 값을 고쳐도 받을 수 있게 */ st.sheets = O.sheets(); st.mail = F.mails(); }
 function visited() { /* 지난번에 본 물건에 새 측정이 나왔으면 그날 하루 맨 위에 알린다. 이름과 횟수만 이 브라우저에 남는다 */ const p = st.last, x = p && st.seats.find(s => s.slug === p.ask), day = O.today(); if (x && x.week > p.week) st.since = { ...p, day }; else if (st.since?.day !== day) st.since = null; }
 const keepLast = () => { if (st.screen === 'home' && !st.fix && st.seats?.length) try { st.last = V.mark(st); } catch { /* 계산할 수 없으면 남기지 않는다 */ } };
-function reslip() { // 적는 칸은 두고 계산서만 바꾼다. 달라진 것이 없으면 그대로 둔다
-  const box = $('#slip'), t = String(V.slip(st)), qk = $('#quick'), qt = qk && String(V.quick(st)); if (qk && (qt !== reslip.quick || qk !== reslip.qb)) { qk.innerHTML = reslip.quick = qt; reslip.qb = qk; } keepLast(); save(); repost(); reagain(); const hb = $('#heard'), ht = hb && String(V.heard(st)); if (hb && (ht !== reslip.heard || hb !== reslip.hb)) { hb.innerHTML = reslip.heard = ht; reslip.hb = hb; } if (!box || t === reslip.last && box === reslip.box) return; Object.assign(reslip, { last: t, box });
+function swap(id, view) { // 달라진 칸만 다시 그리고, 누르던 단추에 초점을 돌려준다
+  const box = $(id); if (!box) return; const t = String(view(st)), old = swap[id]; if (old && old.t === t && old.box === box) return; swap[id] = { t, box };
   const f = box.contains(document.activeElement) ? document.activeElement.dataset.act : ''; box.innerHTML = t; if (f) box.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
 }
+function reslip() { // 적는 칸은 두고 답만 바꾼다
+  const sum = $('#ordsum'); if (sum) sum.textContent = V.orderSum(st.order);
+  swap('#quick', V.quick); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip);
+}
+const show = (id, focus = id) => { $(id)?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); $(focus)?.focus({ preventScroll: true }); };
 // ---- 미래 우체국 (post.js). 계산은 모두 이 브라우저에서 하고 서버나 젠랭크를 부르지 않는다
 function repost(at) { // 우체국만 다시 그린다. at: 그린 다음 보여 줄 곳
   const box = $('#post'); if (!box || st.screen !== 'home') return; const t = String(V.post(st)), f = box.contains(document.activeElement) ? document.activeElement : null, id = f?.id, act = f?.dataset.act;
@@ -105,7 +110,7 @@ function notes() { // 첫 화면과 결과 화면에 창업 노트를 붙인다
 function put(html) { const spot = $('#spot'), app = $('#app'); if (app.contains(spot)) app.after(spot); app.innerHTML = html; return spot; }
 // 오래 걸리는 일. 그 사이 다른 화면으로 갔으면 진행 표시로 덮지 않고, 끝나도 끌고 오지 않는다
 let trips = 0;
-function job() { const at = ++trips, gone = () => at !== trips; setTimeout(() => { const e = !gone() && $('#app .load progress')?.parentElement; /* 못 받았다는 화면에는 붙이지 않는다 */ if (e && !e.querySelector('.late')) e.insertAdjacentHTML('beforeend', '<p class="late sub" role="status">응답이 늦습니다. 서버가 깨어나거나 젠랭크의 1분 제한을 기다리는 중일 수 있습니다. 이 화면을 그대로 두면 이어집니다.</p>'); }, 5000); return { gone, say: (m, v) => { if (!gone()) { put(V.loading(m, v)).hidden = true; } } }; }
+function job() { const at = ++trips, gone = () => at !== trips; setTimeout(() => { const e = !gone() && $('#app .load progress')?.parentElement; /* 못 받았다는 화면에는 붙이지 않는다 */ if (e && !e.querySelector('.late')) e.insertAdjacentHTML('beforeend', V.late()); }, V.LATE); return { gone, say: (m, v) => { if (!gone()) { put(V.loading(m, v)).hidden = true; } } }; }
 function draw(keep) {
   drawn++; clearTimeout(st.typing);
   if (!keep) { trips++; trail(); }
@@ -280,6 +285,11 @@ const ACT = {
   playmail: d => { st.played = d.id; save(); draw(true); $('#letter')?.focus({ preventScroll: true }); ink($('#letter .ink')); },
   setprice: d => { st.order.price = O.fix('price', d.id); reorder(); }, setads: d => { st.order.ads = O.fix('ads', d.id); reorder(); },
   reload: () => location.reload(), peel: () => { const s = V.solve(st); if (!s) return; const k = st.peel?.ask === s.seat.slug ? st.peel.k : 0; st.peel = { ask: s.seat.slug, k: (k + 1) % 3 }; reagain('peel'); }, deep: () => { st.deep = !st.deep; reslip(); }, toplay: () => { if (st.screen !== 'home') go('home'); ($('#play1') || $('.hero'))?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); },
+  // 첫 화면의 세 장면 (reply.js): 답하기 직전, 2년 뒤의 내가 말리고, 고친 답을 보낸다
+  waitup: () => { reslip(); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); }, toqty: () => { show('#order', '#o-n'); },
+  agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; reorder(); show('#said'); },
+  copyreply: d => { const n = O.fix('n', d.id); if (n !== st.order.n) { st.order.n = n; reorder(); } return ACT.letter(); },
+  paste: () => { (st.folds ||= {}).sup = true; const e = $('.sup'); if (!e) return; e.open = true; show('.sup', '#suptext'); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
   askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
   supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
@@ -446,7 +456,7 @@ document.addEventListener('change', e => { if (e.target.dataset.need) { // 공�
   if (e.target.dataset.plan?.startsWith('prices.')) { save(); return later(() => draw(true)); } if (e.target.dataset.plan || e.target.dataset.cfg || e.target.dataset.asm || e.target.closest('#setup')) save(); });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const id = e.target.id;
-  if (id === 'orderform') { document.activeElement?.blur(); return $('#slip').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'nearest' }); }
+  if (id === 'orderform') return document.activeElement?.blur(); // 답은 바로 아래에 이미 나와 있다
   if (e.target.classList.contains('soldf')) { const f = e.target, v = f.elements.sold.value; if (v === '') { toast('팔린 수를 적어 주세요'); return f.elements.sold.focus(); } const x = st.sheets.find(y => O.idOf(y) === f.dataset.id), ok = O.mark(f.dataset.id, v, f.elements.from.value); st.sheets = O.sheets(); draw(true); return toast(!ok ? '이 브라우저에 저장하지 못했습니다' : x && +v > x.n ? `주문한 ${x.n}개까지만 적었습니다` : '적었습니다'); }
   if (id === 'ownform') { const v = $('#ownname').value.trim(); return v ? draft(null, v) : toast('출시할 제품 이름을 적어 주세요'); }
   if (id === 'shopform') { if (!st.draft.name.trim()) { toast('첫 제품 이름을 적어 주세요'); return $('#d-name').focus(); } return over(openShop); }
@@ -464,7 +474,7 @@ document.addEventListener('submit', async e => {
 });
 
 matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
-keepNumbers(document.body); restore(); seats(); visited(); keepLast(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'), spot = location.hash === '#needs'; if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.draft) findCat(); if (spot) $('#needs')?.scrollIntoView(); // 조건표에서 왔으면 조건 칸으로
+keepNumbers(document.body); restore(); seats(); visited(); keepLast(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'), spot = location.hash === '#needs'; if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.screen === 'home') save(); /* 보기만 하고 가도 다음 주에 달라진 것을 알려 줄 수 있게 */ if (st.draft) findCat(); if (spot) $('#needs')?.scrollIntoView(); // 조건표에서 왔으면 조건 칸으로
 async function take(slug) { // 시장 탐정에서 고른 질문. 못 읽어도 가게는 열 수 있다
   try { const r = await fetch(`/clue/${encodeURIComponent(slug)}.json`), c = r.ok ? await r.json() : null, d = st.draft; if (!c || c.key !== d.category?.key) return;
     const name = Q.askName(c.text); Object.assign(d, { clue: c, how: 'write' }, name ? { item: null, name, line: '' } : {});

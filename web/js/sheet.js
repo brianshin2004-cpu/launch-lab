@@ -4,14 +4,14 @@ import { josa } from './fmt.js';
 import { link } from './genrank.js';
 import { MARKETS } from './markets.js';
 import { page } from './places.js';
-import { again } from './again.js';
 import * as O from './order.js';
 import { check, lack, tidy, MAX } from './check.js';
 import { mailOf } from './post.js';
-import { sceneSvg } from './pixel.js';
+import { night, ring, quick, wait, reply } from './reply.js';
+import { empty } from './states.js';
 
 // 직접 그린 픽셀 숫자 (한 칸 5 x 7). 글꼴 파일을 받지 않아도 어느 휴대폰에서나 같은 모양이다
-const DIGIT = ['01110100011001110101110011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100011000011110100011000101110', '11111000010001000100001000010000100', '01110100011000101110100011000101110', '01110100011000101111000011000101110'];
+const DIGIT = ['01110100011000110001100011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100011000011110100011000101110', '11111000010001000100001000010000100', '01110100011000101110100011000101110', '01110100011000101111000011000101110'];
 export function digits(n) {
   const s = String(n), px = [...s].flatMap((c, i) => [...DIGIT[c]].flatMap((b, k) => b === '1' ? [`M${i * 6 + k % 5} ${Math.floor(k / 5)}h1v1h-1z`] : [])).join('');
   return raw(`<svg class="dg" viewBox="0 0 ${s.length * 6 - 1} 7" style="aspect-ratio:${s.length * 6 - 1}/7" role="img" aria-label="${s}" shape-rendering="crispEdges"><path d="${px}" fill="currentColor"/></svg>`);
@@ -46,7 +46,7 @@ export function slip(st) {
   ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`${int(a.best)}개는 100번 돌려 80번은 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
   <div><dt>수익성</dt><dd>${a.loss ? h`<b class="neg">팔수록 적자, 주문 보류</b>. 수량을 줄여도 해결되지 않습니다.` : none ? h`<b class="neg">판단 보류</b>. 팔리는 수가 너무 적습니다.` : b.money < 0 ? h`<b class="neg">적자 위험, 주문 보류 검토</b>. ${int(b.n)}개를 다 팔아도 ${won(-b.money)}이 빕니다. ${sunk ? h`석 달 광고비 ${won(O.SOON * o.ads)}이 남는 돈보다 큽니다. <button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}` : h`<b class="pos">석 달 안에 돈이 남는 주문</b>. ${int(b.n)}개 기준으로 ${won(b.money)}이 손에 남습니다.`}</dd></div>${seat.re ? h`<div class="aiw"><dt>AI 추천</dt><dd>${turn(seat)} <button type="button" class="link" data-act="toward" data-id="again">맞춰 보기</button></dd></div>` : ''}</dl>
   ${a.loss ? h`<button type="button" class="btn fixn" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로</button>` : !none && o.n !== a.best ? h`<button type="button" class="btn fixn" data-act="setn" data-id="${a.best}">${int(a.best)}개로 ${over ? '줄이기' : '늘리기'}</button>` : ''}
-  <div class="slip-a next1"><button type="button" class="pbtn go" data-act="tomail">2년 뒤의 나에게서 편지 받기<small>이 주문으로 24개월을 살아 본 결과</small></button><button type="button" class="pbtn" data-act="orderplay">이 주문으로 가게 열기<small>24개월 생존 게임 시작</small></button></div>${weekly(seat)}
+  ${weekly(seat)}
   ${needs(st, seat)}<button type="button" class="btn deepb" data-act="deep" aria-expanded="${!!st.deep}" aria-controls="calc2">${st.deep ? '자세한 계산 접기' : '수량별로 자세히 보기'}</button><div class="calc2 ${st.deep ? 'on' : ''}" id="calc2"><table class="cols"><thead><tr><th scope="col">주문 수량</th>${cols.map(c => h`<th scope="col" class="${c.n === o.n ? 'me' : ''}">${int(c.n)}개${c.n === o.n ? h`<small>내 수량</small>` : c.n === a.best && !none ? h`<small>권하는 수량</small>` : ''}</th>`)}</tr></thead><tbody>
   <tr><th scope="row">내일 낼 돈</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${won(c.pay)}</td>`)}</tr>
   <tr><th scope="row">다 나가는 데 ${tag('calc')}</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${span(c.months)}${c.late > c.months ? h`<small>늦으면 ${span(c.late)}</small>` : ''}</td>`)}</tr>
@@ -87,15 +87,7 @@ function needs(st, seat) {
 
 // AI 추천을 주문에 어떻게 쓸까: 이번 주에 부른 이름이 지난 3주에도 있었는지(re)와 함께 말한 조건
 const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 ${fresh ? h`중 <b>${fresh}개는 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? h` 이름보다 함께 말한 조건을 보세요: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
-// 휴대폰에서 물건과 수량 바로 아래에 놓는 짧은 답: 몇 개, 왜, AI가 부르는 이름, 다음에 할 일. 넓은 화면에서는 계산서가 바로 옆에 있어 숨긴다
 const sells = a => { const n = Math.round(a.mine.soon * 100); return n ? h`석 달 안에 100번 중 <b>${n}번</b>${n < 80 ? '만' : ''} 다 나갑니다.` : h`<b>100번 모두</b> 석 달 넘게 걸립니다.`; };
-export function quick(st) {
-  const s = solve(st); if (!s) return ''; const { o, seat, a } = s, none = a.loss || a.best < 5, b = a.row(Math.max(1, a.best)), [top, slug, said, asked] = seat.top[0] || [], [one] = seat.field[0] || [], lead = seat.lead;
-  return h`${a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : none ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span>${o.n === a.best ? '' : h`<button type="button" class="btn small" data-act="setn" data-id="${a.best}" aria-label="${int(a.best)}개로 바꾸기">바꾸기</button>`}</p>`}
-  <p>${a.loss ? `적어도 ${won(a.floor)}에는 팔아야 합니다.` : none ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다.' : h`${int(o.n)}개는 ${sells(a)}`}</p>
-  ${top && seat.re ? h`<p class="q-ai">${turn(seat)} <span class="tiny">출처 GenRank.com ${src('q', seat.slug, '원본')} <button type="button" class="link" data-act="toward" data-id="again">맞춰 보기</button></span></p>` : top ? h`<p class="q-ai">AI에게 물으면 1위는 <b>${top}</b>, 답변 ${asked}번 중 <b>${said}번</b>.${seat.needs ? h` ${apart(seat) ? '이름은 갈려도 조건은 겹칩니다' : '함께 말한 조건'}: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : lead && one && one !== top && lead[1] >= 20 && !lead[2] ? h` 분야 1위 ${josa(one, '은', '는')} ${lead[0] ? `${lead[0]}번뿐` : '한 번도 안 나옵니다'}.` : ''} <span class="tiny">출처 GenRank.com ${src('q', seat.slug, '원본')}</span></p>` : ''}
-  <button type="button" class="pbtn go" data-act="tomail">2년 뒤의 나에게서 편지 받기<small>이 주문으로 24개월을 살아 본 내가 보냅니다</small></button>${weekly(seat)}`;
-}
 
 // 고른 질문에서 실제로 잰 것: 이 질문의 1위와, 분야 1위가 여기서는 몇 번 나왔나
 export function heard(st) {
@@ -107,13 +99,13 @@ export function heard(st) {
 }
 
 const field = (o, k, t, unit, step) => h`<div class="f"><label for="o-${k}">${t}</label><div class="unit"><input id="o-${k}" data-ord="${k}" type="number" inputmode="numeric" min="${O.LIMIT[k][0]}" max="${O.LIMIT[k][1]}" step="${step}" value="${o[k]}"><span>${unit}</span></div></div>`;
-export const orderSum = o => `${o.ads ? `광고비 월 ${won(o.ads)}` : '광고 없이'}, 비슷한 물건 ${won(o.ref)}으로 계산 중. 바꾸기`;
-export function form(st) {
+export const orderSum = o => `광고비 ${o.ads ? `월 ${won(o.ads)}` : '없음'}, 시세 ${won(o.ref)}. 바꾸기`;
+export function form(st) { // 공장에 보낼 답장처럼 생긴 입력칸. 네 값 가운데 무엇을 바꿔도 아래 답(#quick)과 계산서가 바로 바뀐다
   const s = solve(st); if (!s) return ''; const { o } = s, cats = [...new Map(st.seats.map(x => [x.key, x.cat]))];
-  return h`<form class="ord-f" id="orderform" novalidate><div class="f"><label for="o-ask">무엇을 주문하나요?</label><select id="o-ask" data-ord="ask">${cats.map(([k, name]) => h`<optgroup label="${name}">${st.seats.filter(x => x.key === k).map(x => h`<option value="${x.slug}" ${x.slug === o.ask ? 'selected' : ''}>${O.thing(x.text)}</option>`)}</optgroup>`)}</select></div>
-  <div class="f"><label for="o-n">몇 개를 생각하고 있나요?</label><div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}"><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div></div><div class="quick" id="quick">${quick(st)}</div>
-  <div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p>
-  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(o)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div></details></form>`;
+  return h`<form class="ord-f mymsg" id="orderform" novalidate><div class="f what"><label for="o-ask">물건</label><select id="o-ask" data-ord="ask">${cats.map(([k, name]) => h`<optgroup label="${name}">${st.seats.filter(x => x.key === k).map(x => h`<option value="${x.slug}" ${x.slug === o.ask ? 'selected' : ''}>${O.thing(x.text)}</option>`)}</optgroup>`)}</select></div>
+  <div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><span><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}" aria-label="주문할 수량"><b aria-hidden="true">개요</b></span><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div>
+  <div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}</div>
+  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(o)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p></details></form>`;
 }
 
 // 보관한 계산서: 주문한 뒤 다시 와서 볼 것
@@ -133,8 +125,6 @@ function sheet(x, st) {
 }
 export function book(st) { const L = st.sheets || []; return L.length ? h`<section class="book1" id="orders"><h2>내 계산서</h2>${L.slice(0, 3).map(x => sheet(x, st))}${L.length > 3 ? h`<details data-keep="olds" ${st.olds ? 'open' : ''}><summary>지난 계산서 ${L.length - 3}개 더 보기</summary><div class="book1">${L.slice(3).map(x => sheet(x, st))}</div></details>` : ''}</section>` : ''; }
 
-// 첫 화면의 장면: 주문 전날 밤, 공장에서 온 메시지. 이 계산서를 여는 순간이다
-const night = st => h`<div class="ngt"><div class="eve-s" aria-hidden="true">${raw(sceneSvg(0, 0, '내 가게', 'TGW', 0))}${raw(sceneSvg(2, 3, '태오네', 'PCW', 0))}</div><p class="eve-m"><span>박 공장장, 밤 11:40</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p>${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
 export const resume = st => { const g = st.game; return g && !g.over ? h`<button type="button" class="pbtn go resume1" data-go="play">이어하기<small>${g.cfg.brand.name} ${g.month ? `${g.month}개월차` : '개업 준비 중'}</small></button>` : ''; };
 // 계산서 다음에 오는 게임: 이 주문으로 24개월을 직접 경영한다
 export const eve = st => { const live = st.game && !st.game.over, set = !!solve(st); return h`<section class="start1" id="play1" aria-labelledby="play1-t"><h2 class="eve-n" id="play1-t">나도 <em>CEO</em> 재질일까?</h2><p>${set ? '이 주문으로 ' : ''}가게를 열고 <b>2,000만원으로 24개월</b>을 버티는 창업 생존 게임입니다. 일곱째 달부터 경쟁이 세집니다.</p>
@@ -146,10 +136,12 @@ export const mark = st => { const s = solve(st); return s && { ask: s.seat.slug,
 export function back(st) {
   const p = st.since, seat = p && (st.seats || []).find(x => x.slug === p.ask), top = seat?.top[0]; if (!top || !(seat.week > p.week) || !Array.isArray(p.top) || p.top.length !== 3) return '';
   const o = O.mend(st.order, st.seats), now = o.ask === p.ask && o.n === p.n ? mark(st).best : 0, [name, said, asked] = p.top;
-  return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.said(p.week)} 주에 보신 <b>${O.thing(seat.text)}</b>, 그사이 ${O.said(seat.week)} 주 측정이 나왔습니다.</p><ul class="lines"><li>AI 답변의 1위: ${name === top[0] ? h`그대로 ${name}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>` : h`${name} ${said}/${asked}번에서 <b>${top[0]} ${top[2]}/${top[3]}번</b>으로`}</li>${seat.re ? h`<li>이번 주에 부른 이름 ${seat.re[0]}개 중 <b>${seat.re[1]}개</b>가 지난 3주에 없던 이름</li>` : ''}${p.best && now && p.best !== now ? h`<li>같은 조건에서 권하는 수량: ${int(p.best)}개에서 <b>${int(now)}개</b>로</li>` : ''}</ul></section>`;
+  return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.said(p.week)} 주에 보신 <b>${O.thing(seat.text)}</b>, 그사이 ${O.said(seat.week)} 주 측정이 나왔습니다.</p><ul class="lines"><li>AI 답변의 1위: ${name === top[0] ? h`그대로 ${name}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>` : h`${name} ${said}/${asked}번에서 <b>${top[0]} ${top[2]}/${top[3]}번</b>으로`}</li>${seat.re ? h`<li>이번 주에 부른 이름 ${seat.re[0]}개 중 <b>${seat.re[1]}개</b>는 지난 3주에 안 부르던 이름</li>` : ''}${p.best && now && p.best !== now ? h`<li>같은 조건에서 권하는 수량: ${int(p.best)}개에서 <b>${int(now)}개</b>로</li>` : ''}</ul></section>`;
 }
-export function order(st, main = true) { // main: 이 화면의 제목인가
-  const t = 'ord-t', head = raw('내일 첫 재고, <br class="wbr">몇 개 주문할까?');
-  if (!solve(st)) return main ? h`<section class="ord0" id="order" aria-labelledby="${t}">${night(st)}<h1 class="h1" id="${t}">${head}</h1><div class="warn" role="status"><p><b>지금은 AI 추천 측정값이 비어 있어 수량을 계산하지 못합니다.</b></p><p>없는 값을 지어내서 채우지 않습니다. 잠시 뒤 다시 불러와 주세요. 게임은 예시 데이터로 지금도 할 수 있습니다.</p><div class="row"><button type="button" class="pbtn go" data-act="reload">다시 불러오기</button><a class="pbtn" href="${page('market')}">저장된 시장 분석 보기</a></div></div></section>` : '';
-  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="ord-l"><div class="ord-h">${main ? h`${night(st)}<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`}<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p></div>${form(st)}${main ? again(st) : ''}<details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div><div class="slip" id="slip" aria-live="polite">${slip(st)}</div></section>`;
+export function order(st, main = true) { // 세 장면(reply.js)과 계산서. main: 이 화면의 제목인가
+  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p>`;
+  if (!solve(st)) return main ? h`<section class="ord ord0" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, '')}${ring()}${empty()}</div></section>` : '';
+  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
+  <section class="y1" id="wait" tabindex="-1" aria-labelledby="wait-t">${wait(st)}</section><section class="n2" id="said" tabindex="-1" aria-labelledby="said-t">${reply(st)}</section>
+  <div class="sheet1"><div class="slip" id="slip" aria-live="polite">${slip(st)}</div><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div></section>`;
 }

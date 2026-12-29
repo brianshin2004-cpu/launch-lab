@@ -16,7 +16,7 @@ import { josa } from './fmt.js';
 import { moodOf } from './life.js';
 import { DEX, pairOf } from './quips.js';
 import { order, book, eve, resume, back } from './sheet.js';
-import { again } from './again.js';
+import { again, fact } from './again.js';
 import { post, arrived, gift } from './post.js';
 import { ENDINGS, endsShelf } from './ending.js';
 
@@ -39,7 +39,7 @@ export function home(st) { // 첫 화면은 바로 쓰는 계산서다. 친구�
   <div class="row">${r ? h`<button class="pbtn go" data-act="accept">${r.item ? '같은 아이템으로 도전하기' : '도전하기'}</button>` : ''}${guest ? '' : saved}<button class="pbtn ${f ? 'go' : ''}" ${test[0] === 'me' ? h`data-go="me"` : h`data-act="quiz"`}>${test[1]}</button><button class="pbtn" data-act="own">바로 창업하기</button>${guest ? saved : ''}${g?.over ? h`<button class="pbtn" data-go="result">지난 결과 보기<small>${g.cfg.brand.name} ${g.month}개월차</small></button>` : ''}</div>
   ${st.me ? h`<p class="tiny sub"><button class="link" data-act="quiz">테스트 다시 하기</button></p>` : ''}</div>
   ${proofCase()}</section>`;
-  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : h`${resume(st)}${back(st)}`}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${guest ? again(st) : ''}${post(st)}
+  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : h`${resume(st)}${back(st)}`}<div id="arrived">${arrived(st)}</div>${book(st)}${order(st, !guest)}${fact(st)}${again(st)}${post(st)}
   ${guest ? '' : h`<div class="play1">${eve(st)}${proofCase()}</div>`}<div id="slot"></div>
   ${hall(st)}<details class="more1"><summary>사장님 여덟 유형과 가게가 크는 단계</summary><div class="stack"><section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
   <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section></div></details>

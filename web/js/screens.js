@@ -4,7 +4,6 @@ import { worldMap } from './map.js';
 import { MARKETS, MARKET_FIELDS, KINDS, HARD } from './markets.js';
 import { MONTHS, TURN, unitEconomics } from './engine.js';
 import { FACTORS, VIS } from './labels.js';
-import { SPENT } from './api.js';
 import { marketPanel } from './market.js';
 import { planPanel, actBar } from './plan.js';
 import { coach, tourAt, hint } from './tour.js';
@@ -18,7 +17,8 @@ export { scoutBox } from './scout.js';
 import { tally, whyText, wayCard } from './scout.js';
 import { endingOf } from './ending.js';
 const newsCount = g => newsOf(g).length > 0;
-export { solve, slip, quick, hadSay, checked, heard, book, orderSum, mark, back } from './sheet.js';
+export { solve, slip, hadSay, checked, heard, book, orderSum, mark, back } from './sheet.js';
+export { quick, wait, reply, plan } from './reply.js';
 export { again } from './again.js';
 import { gameLetter } from './post.js';
 export { post, two, where, capOf, kindred, arrived, gameLetter, gift } from './post.js';
@@ -42,9 +42,7 @@ export function foot(st) {
   return h`<div class="row between"><span>데이터 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>${week ? ` (측정 주 ${week})` : ''}. 난이도와 매출은 Launch Lab이 계산한 값이며 GenRank.com의 견해가 아닙니다.</span><span class="row"><a href="${page('types')}">창업가 도감</a><a href="${page('market')}">시장 탐정</a><button class="link" data-act="assume">가정값 보기</button></span></div>`;
 }
 
-export const loading = (msg, v) => h`<div class="load"><h2>시장을 조사하고 있습니다</h2><progress max="1" value="${v || 0}"></progress><p class="sub" aria-live="polite">${msg}</p></div>`;
-export const failed = (msg, code, editable) => h`<div class="load"><h2>${SPENT.includes(code) ? '오늘은 이 분야를 새로 조사할 수 없습니다' : '실제 데이터를 받지 못했습니다'}</h2><p>${msg}</p><div class="row" style="justify-content:center">${SPENT.includes(code) ? h`<button class="btn go" data-go="setup">저장해 둔 분야 고르기</button>` : h`<button class="btn go" data-act="research">다시 시도</button>`}${['NO_KEY', 'UNAUTHORIZED'].includes(code) && editable ? h`<button class="btn" data-act="settings">키 연결</button>` : ''}<button class="btn" data-act="usesample">예시 데이터로 계속</button></div></div>`;
-
+export { loading, late, failed, LATE } from './states.js';
 export const letterBox = (t, body) => h`<h2>${t}</h2><p class="sub" style="margin:6px 0 10px">이 브라우저에서는 바로 복사하지 못했습니다. 아래 글을 길게 눌러 복사하세요.</p><textarea readonly rows="8" aria-label="${t}">${body}</textarea><div class="row" style="margin-top:12px"><button class="btn go" data-act="close">닫기</button></div>`;
 
 export const VIEWS = { todo: '할 일', news: '소식', market: '시장', books: '장부' };

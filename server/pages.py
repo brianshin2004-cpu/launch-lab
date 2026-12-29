@@ -453,7 +453,7 @@ class Pages:
         return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
-{head(f'/{name}', title, desc, image, PRELOAD["main.js"] + chr(10) + ld({"@graph": [about] if name else [site, about]}))}
+{head(f'/{name}', title, desc, image, '<link rel="stylesheet" href="css/home.css">' + chr(10) + PRELOAD["main.js"] + chr(10) + ld({"@graph": [about] if name else [site, about]}))}
 </head>
 <body>
 <header id="top">{S['top']}</header>
