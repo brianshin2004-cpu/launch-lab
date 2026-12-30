@@ -4,12 +4,12 @@ export const INK = '#1d2b38';
 export const LOOKS = ['#e4572e', '#2a9d8f', '#3a6ea5', '#e0a11b', '#b0507a']; // 가게 색
 const SKIN = '#f6c9a0', BLUSH = '#ee9a86';
 
-function grid(rows, map, ox = 0, oy = 0) { // 글자 그림 -> 사각형. 같은 색이 이어지면 하나로
+export function grid(rows, map, ox = 0, oy = 0) { // 글자 그림 -> 사각형. 같은 색이 이어지면 하나로
   const out = [];
   rows.forEach((r, y) => { for (let x = 0; x < r.length;) { const c = map[r[x]]; let n = 1; while (x + n < r.length && r[x + n] === r[x]) n++; if (c) out.push([ox + x, oy + y, n, 1, c]); x += n; } });
   return out;
 }
-function outline(rects, color = INK) { // 둘레에 진한 선
+export function outline(rects, color = INK) { // 둘레에 진한 선
   const on = new Set(), edge = new Set(); for (const [x, y, w, h] of rects) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) on.add(`${x + i},${y + j}`);
   for (const k of on) { const [x, y] = k.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + a},${y + b}`; if (!on.has(n)) edge.add(n); } }
   return [...[...edge].map(k => { const [x, y] = k.split(',').map(Number); return [x, y, 1, 1, color]; }), ...rects];
