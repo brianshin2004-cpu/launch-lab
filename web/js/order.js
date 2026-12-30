@@ -73,7 +73,7 @@ export const today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().sl
 export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 export const plus = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
 export const sunday = d => plus(d, 7 - new Date(Date.parse(d)).getUTCDay()); // 다음 측정이 나오는 일요일
-export const said = d => { const [, m, x] = d.split('-'); return `${+m}월 ${+x}일`; };
+export const said = (d, now = today()) => { const [y, m, x] = d.split('-'); return `${y !== now.slice(0, 4) && Math.abs(days(now, d)) > 60 ? `${y}년 ` : ''}${+m}월 ${+x}일`; }; // 올해가 아니면 연도를 붙인다. 두 달 안쪽이면 헷갈리지 않으므로 뺀다 (12월 30일에 보는 1월 3일)
 export function sheets(box = store()) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(good) : []; } catch { return []; } }
 function put(L, box) { try { box.setItem(KEY, JSON.stringify(L)); return true; } catch { return false; } }
 export const idOf = x => `${x.at}|${x.ask}`;

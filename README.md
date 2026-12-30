@@ -65,9 +65,9 @@ python3 server/server.py
 |---|---|
 | `questions[].signals` (월 검색 226번) | 이 물건을 찾는 손님의 수 |
 | `matrix` 상위 브랜드의 `mentions / trials` | 분야의 난이도. 상위 이름에 몰려 있을수록 새 가게가 덜 팔림 |
-| `results.cells_4w` (1위가 24번 중 6번) | 이 질문에서 경쟁이 깎는 몫 |
+| `results.cells_4w` (1위가 24번 중 6번) | 일곱째 달부터 경쟁이 깎는 몫. 24개월 편지와 게임에 쓰고, 석 달 뒤 64개에는 들어가지 않음 |
 
-이 값과 내가 적은 원가, 파는 값으로 가게를 100번 열어 가운데 값을 씁니다(`web/js/order.js` `signalOf`, `curves`, `answer`).
+이 값과 내가 적은 원가, 파는 값으로 가게를 100번 열어 가운데 값을 씁니다(`web/js/order.js` `signalOf`, `curves`, `answer`). 처음 적힌 9,000원과 27,000원은 Launch Lab이 정한 출발값(가정)입니다. 내 값으로 바꾸면 수량도 바뀝니다.
 
 **디자인 규칙** (`web/css/home.css` 첫머리에 그대로 적혀 있습니다)
 
@@ -89,6 +89,8 @@ python3 server/server.py
 | 여섯 곳이 모두 부른 이름이 있는 물건 | 24개 중 5개 |
 | 나온 이름 가운데 한 곳만 부른 이름 | 561가지 중 429가지 (76%) |
 
+향수 3개는 12월 20일 주, 나머지 21개는 12월 27일 주에 잰 값입니다.
+
 - **주문 전에 뜻하는 것**: AI 한 곳에 물어보고 그 이름을 따라 주문하면, 다른 AI를 쓰는 손님은 못 들어 본 이름일 수 있고 도착할 때는 그 AI도 부르지 않을 수 있습니다. 그래서 답장에는 이름 대신 함께 말한 조건을 묻습니다.
 - **세는 방법**: 답변 원문(`responses`)과 4주 합계(`cells_4w`)를 AI와 이름마다 잇습니다(`server/market.py`의 `needs`, `agree`, `again`).
 - **넉넉하게 다시 세면**: 비슷한 이름을 모두 같은 것으로 쳐도 29%가 안 부르던 이름입니다. 조건은 이름보다 넓은 말이라 겹치기 쉬워서 같은 낱말을 다른 분야 답변에도 대 보았습니다. 제 질문에서는 여섯 곳 중 평균 4.8곳, 다른 분야에서는 0.3곳에 나왔습니다.
@@ -96,7 +98,7 @@ python3 server/server.py
 
 ## 빈 결과, 느린 응답, 오류
 
-네 가지 화면이 [`web/js/states.js`](web/js/states.js) 한 파일에 있고 [`tests/states.test.js`](tests/states.test.js)가 확인합니다. 어느 때에도 숫자를 지어내서 채우지 않습니다.
+네 가지 화면이 [`web/js/states.js`](web/js/states.js) 한 파일에 있고 [`tests/states.test.js`](tests/states.test.js)가 확인합니다. 지어낸 숫자를 실제 값처럼 보이지 않습니다.
 
 ```js
 // 늦을 때: 5초가 지나면 기다리는 화면 아래에 까닭을 덧붙인다
@@ -126,7 +128,7 @@ export const empty = () => h`<div role="status"><b>지금은 AI 추천 측정값
 | `/market/{분야}` | [조명](https://launch-lab-x0og.onrender.com/market/home-lighting) | 상위 브랜드, 난이도, 질문별 차이 |
 | `/brands/{브랜드}` | [Byredo Blanche](https://launch-lab-x0og.onrender.com/brands/byredo-blanche) | 순위, AI마다 나온 횟수, 가까운 경쟁자 |
 
-모두 서버가 HTML로 그리고 제목, 설명, 공유 그림이 따로 있으며 [사이트맵](https://launch-lab-x0og.onrender.com/sitemap.xml)에 실립니다. 첫 화면 아래 **물건 24개와 분야 8개를 따로 보기**에서도 갑니다.
+모두 서버가 HTML로 그리고 제목과 설명이 따로 있고 공유 그림을 답니다. 주소는 [사이트맵](https://launch-lab-x0og.onrender.com/sitemap.xml)에 실립니다. 첫 화면 아래 **물건 24개와 분야 8개를 따로 보기**에서도 갑니다.
 
 ## 다시 오는 이유
 

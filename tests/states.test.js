@@ -21,7 +21,7 @@ for (const [code, editable, go, not] of [
 const Api = await import('../web/js/api.js');
 globalThis.URLSearchParams ||= class { toString() { return ''; } }; // 맥의 jsc에는 없다. 없으면 요청 전에 멈춰 까닭이 모두 '서버 꺼짐'으로 보인다
 for (const [reply, code, say] of [
-  [() => { throw new TypeError('끊김'); }, 'SERVER', /서버가 꺼져/],
+  [() => { throw new TypeError('끊김'); }, 'SERVER', /서버에 연결하지 못했습니다\. 인터넷을 확인하고 다시 시도해 주세요/],
   [() => ({ ok: false, status: 503, json: async () => ({ code: 'UNAVAILABLE' }) }), 'UNAVAILABLE', /잠시 응답하지 않습니다/],
   [() => ({ ok: false, status: 429, json: async () => ({ code: 'QUOTA_EXCEEDED', retry_after_seconds: 7200 }) }), 'QUOTA_EXCEEDED', /약 2시간 뒤/],
 ]) { globalThis.fetch = async () => reply(); let e; try { await Api.categories(); } catch (x) { e = x; } ok(`받지 못한 까닭 ${code}`, e instanceof ApiError && e.code === code && say.test(e.message) && say.test(String(V.failed(e.message, e.code, false)))); }

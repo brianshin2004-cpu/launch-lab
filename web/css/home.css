@@ -104,7 +104,7 @@ dialog.bury{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-h
 
 /* ---- 젠랭크 답변에서 찾은 것: 초록 바탕 */
 .fact{background:var(--measured);padding:64px var(--edge);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start;scroll-margin-top:54px}
-.home .fact h2{font-size:clamp(30px,3.6vw,48px);line-height:1.25;margin-bottom:16px}.fact-l{grid-row:1/3;grid-column:2;display:grid;gap:16px;justify-items:start}.fact-l ul{list-style:none;margin:0;padding:0;width:100%;border-top:2px solid var(--ink)}.fact-l li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}.fact-l li .ln{text-align:left}
+.home .fact h2{font-size:clamp(30px,3.6vw,48px);line-height:1.25;margin-bottom:16px}.fact-l{grid-row:1/3;grid-column:2;display:grid;gap:16px;justify-items:start}.fact-l ul{list-style:none;margin:0;padding:0;width:100%;border-top:2px solid var(--ink)}.fact-l li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}.fact-l li .ln{text-align:left}.y1 .from{grid-column:1/-1}
 .why1{display:grid;gap:16px;padding-top:12px}.fact figure{margin:0;display:grid;gap:8px;max-width:330px}.wall{display:block;width:100%;height:auto}
 .fact-n{display:grid;gap:16px}
 .ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:start;scroll-margin-top:72px}.ag-h{display:grid;gap:12px}.ag-h em{font-style:normal}

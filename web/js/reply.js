@@ -10,7 +10,7 @@ import { nightSvg } from './night.js';
 import { solve } from './sheet.js';
 import * as O from './order.js';
 
-const pic = s => raw(String(s)), src = (slug, t) => h`<a href="${link('ko', 'q', slug)}" target="_blank" rel="noopener">${t}</a>`;
+const pic = s => raw(String(s)), src = (slug, t, k = 'q') => h`<a href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'], said = n => COUNT[n] || int(n);
 const spend = o => (o.ads ? '물건값과 광고비' : '물건값'); // 석 달 돈에서 뺀 것. 광고비도 뺐으면 광고비까지 말한다
 const money = r => `${r.money < 0 ? '-' : r.money > 0 ? '+' : ''}${won(Math.abs(r.money))}`, end = r => `${r.left ? `${int(r.left)}개 남고` : '다 나가고'} ${money(r)}`;
@@ -29,11 +29,11 @@ export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}
 export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop: false }))}<p><span>박 공장장</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>`;
 // 값을 바꿀 때마다 바로 바뀌는 줄
 export function quick(st) {
-  const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p, top = seat.top[0];
+  const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p;
   return h`${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
   <button type="button" class="cta" data-act="waitup">이대로 답장하기</button><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
-  <p class="small1">100번 돌린 가운데 값. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${top ? `, AI 답변 ${top[3]}번 중 1위 ${top[0]} ${top[2]}번` : ''} (${O.said(seat.week)} 주) ${src(seat.slug, '원본')}</p>`;
+  <p class="small1">100번 돌린 가운데 값. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 
 // ---- 둘째 장면: 2년 뒤의 내가 끼어든다. 네모 하나가 물건 하나(많으면 몇 개)
@@ -47,7 +47,7 @@ const WORD = {
   short: p => ['잠깐,', '돈이 비어.', h`${int(p.b.n)}개를 다 팔아도 ${won(-p.b.money)}이 모자랐어.${p.o.ads ? ` 석 달 광고비가 ${won(p.o.ads * O.SOON)}이었어.` : ''}`],
 };
 export function wait(st) {
-  const p = plan(st); if (!p) return ''; const { o, a, b, m, kind } = p, [one, two, why] = WORD[kind](p), [y, mon] = O.today().split('-'), code = st.me?.code && ANIMALS[st.me.code] ? st.me.code : 'TCW';
+  const p = plan(st); if (!p) return ''; const { o, seat, a, b, m, kind } = p, [one, two, why] = WORD[kind](p), [y, mon] = O.today().split('-'), code = st.me?.code && ANIMALS[st.me.code] ? st.me.code : 'TCW';
   const rows = kind === 'loss' ? [] : kind === 'ok' ? o.n < a.best ? [m, b] : [m] : kind === 'thin' ? [m] : o.n === b.n ? [m] : [m, b], k = Math.max(1, Math.ceil(Math.max(...rows.map(r => r.n), 1) / 100));
   const again = h`<button type="button" class="ln" data-act="toqty">수량 다시 고르기</button>`, send = (n, t) => h`<button type="button" class="cta dark" data-act="agree" data-id="${n}">${t}</button>`;
   const act = kind === 'over' ? h`${send(a.best, `${int(a.best)}개로 바꿔서 답장하기`)}<button type="button" class="ln" data-act="agree" data-id="${o.n}">그래도 ${int(o.n)}개로 답장하기</button>`
@@ -57,7 +57,7 @@ export function wait(st) {
     : kind === 'short' && o.ads ? h`<button type="button" class="cta dark" data-act="setads" data-id="0">광고 없이 다시 계산하기</button>${again}` : h`<button type="button" class="cta dark" data-act="toqty">값을 다시 고르기</button>`}<button type="button" class="ln" data-act="askfirst">수량은 미루고 조건부터 묻기</button>`;
   return h`<div class="y1-l"><p class="held"><span>아직 안 보냄</span><b>${int(o.n)}개요</b></p><div class="sender">${pic(personSvg(code, `2년 뒤의 나, ${ANIMALS[code].name}`))}<p><b>2년 뒤의 나</b><br>${+y + 2}년 ${+mon}월에서 보냄</p></div>
   <h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p></div>${rows.length ? h`<div class="y1-r">${rows.map(r => boxes(r, k))}<p class="small1">${rows.some(r => r.left) ? '검은 칸은 석 달 뒤에도 남은 물건입니다. ' : ''}${k > 1 ? `한 칸은 ${k}개입니다. ` : ''}돈은 석 달 동안 판 돈에서 수수료, 세금, 배송비와 ${josa(spend(o), '을', '를')} 뺀 값입니다. 첫 주문이 바로 정하는 것은 이 석 달이고, 24개월 뒤 통장은 편지에서 따로 셉니다. 실제 판매를 보장하지 않습니다.</p></div>` : ''}
-  <div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>`;
+  <div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div><p class="small1 from">검색 수와 분야 추천 횟수는 GenRank.com이 ${O.said(seat.fw || seat.week)} 주까지 잰 값입니다. ${src(seat.key, '원본', 'c')}</p>`;
 }
 
 // ---- 셋째 장면: 보낼 답장과, 왜 그 조건을 묻는지

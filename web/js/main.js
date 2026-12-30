@@ -49,7 +49,7 @@ function swap(id, view) { // 달라진 칸만 다시 그리고, 누르던 단추
   const f = box.contains(document.activeElement) ? document.activeElement.dataset.act : ''; box.innerHTML = t; if (f) box.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
 }
 function reslip() { // 적는 칸은 두고 답만 바꾼다
-  const sum = $('#ordsum'); if (sum) sum.textContent = V.orderSum(st.order);
+  const sum = $('#ordsum'); if (sum && V.solve(st)) sum.textContent = V.orderSum(st);
   swap('#quick', V.quick); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip);
 }
 const stage = n => { const e = $('#order'); st.at = Math.max(st.at || 0, +e?.dataset.at || 0, n); if (e) e.dataset.at = st.at; }; // 첫 화면의 장면은 누른 만큼만 나온다: 0 오늘 밤, 1 2년 뒤, 2 답장과 계산서
@@ -81,7 +81,7 @@ function ink(box) { // 한 글자씩 적히는 효과. 글은 처음부터 자�
 let held = false, drawn = 0; const waiting = [], flush = () => { held = false; for (const f of waiting.splice(0)) f(); };
 function later(work) { const at = drawn, run = () => { if (at === drawn) work(); }; if (held) waiting.push(run); else setTimeout(run, 0); }
 document.addEventListener('mousedown', () => { held = true; }, true); document.addEventListener('mouseup', () => setTimeout(flush, 0), true); addEventListener('blur', () => setTimeout(flush, 0));
-function reorder() { clearTimeout(st.typing); V.solve(st); const f = $('#orderform'); if (!f) return; for (const e of f.querySelectorAll('[data-ord]')) e.value = st.order[e.dataset.ord]; $('#ordsum').textContent = V.orderSum(st.order); reslip(); } // 칸은 그대로 두고 값만 맞춘다
+function reorder() { clearTimeout(st.typing); V.solve(st); const f = $('#orderform'); if (!f) return; for (const e of f.querySelectorAll('[data-ord]')) e.value = st.order[e.dataset.ord]; $('#ordsum').textContent = V.orderSum(st); reslip(); } // 칸은 그대로 두고 값만 맞춘다
 // 재고에 파묻히기(bury.js). x: 물건, 남은 개수, 떠넘긴 사람
 function drown(x, done) { st.load = x; $('#order')?.scrollIntoView({ block: 'start' }); B.bury(x, { done, still: still(), title: () => titleOf(st.screen), pass: () => open(V.shareBox(st, 'bury')) }); }
 function dropped() { if (!st.dropped) return; st.dropped = false; if ($('#order')) drown(st.load, () => show('#order', '#o-n')); } // 친구가 떠넘긴 링크로 왔을 때
@@ -97,7 +97,7 @@ let shown = 'home';
 function trail() { if (st.screen === shown) return; shown = st.screen; history.pushState({ s: st.screen }, '', urlOf(st.screen)); }
 addEventListener('popstate', e => {
   if (e.state === null && readLink()) { draw(); return dropped(); }
-  if (dlg.open && !dlg.querySelector('.choice')) dlg.close();
+  B.shut(); if (dlg.open && !dlg.querySelector('.choice')) dlg.close();
   if (st.screen === 'quiz' && st.quiz.i > 0) { st.quiz.i--; history.pushState({ s: 'quiz' }, '', urlOf('quiz')); return draw(); }
   const s = e.state?.s || 'home', can = { home: true, quiz: !!st.quiz, me: !!st.me, shopnew: !!st.draft, setup: !!st.cfg, research: !!st.signals && sameSig(), play: !!st.game, result: !!st.game?.ledger.length, compare: !!st.strats };
   st.screen = shown = can[s] ? s : 'home'; if (st.screen === 'research') advice(); draw();
@@ -259,7 +259,7 @@ const firstPlanOf = () => ({ plan: Q.tactic(Q.firstPlan(E.defaultPlan(st.cfg), c
 async function openShop() {
   if (st.fix) { const seat = st.seats.find(x => x.slug === st.draft.clue?.slug); if (seat) { const cfg = draftCfg(); Object.assign(st, { cfg, signals: { KR: O.signalOf(seat) }, names: null, sigFor: 'demo', adv: null, road: [] }); return begin(firstOf(), true); } } // 고정 조건: 첫 HTML에 든 측정값만 쓴다
   const cfg = draftCfg(), real = st.key && !!cfg.product.category, { say, gone } = job(); let got, note = '';
-  try { say('가게 자리를 알아보는 중', 0); got = await Api.loadSignals(cfg, real, say, real ? ['KR'] : undefined); } catch (e) { if (gone()) return; const seat = st.seats.find(x => x.slug === st.draft.clue?.slug); got = seat ? { KR: O.signalOf(seat) } : await Api.loadSignals(cfg, false); note = `${e.message} ${seat ? `${O.said(seat.week)} 주에 재 둔 실제 값으로 시작합니다.` : '그래서 지어낸 예시 브랜드로 시작합니다.'}`; }
+  try { say('가게 자리를 알아보는 중', 0); got = await Api.loadSignals(cfg, real, say, real ? ['KR'] : undefined); if (real && got.KR.missing) { const seat = st.seats.find(x => x.slug === st.draft.clue?.slug); if (seat) got = { KR: O.signalOf(seat) }; note = seat ? `젠랭크 응답이 비어 있어 ${O.said(seat.week)} 주에 재 둔 실제 값으로 시작합니다.` : '이 분야는 젠랭크 측정값이 비어 있어 가정값으로 시작합니다.'; } } catch (e) { if (gone()) return; const seat = st.seats.find(x => x.slug === st.draft.clue?.slug); got = seat ? { KR: O.signalOf(seat) } : await Api.loadSignals(cfg, false); note = `${e.message} ${seat ? `${O.said(seat.week)} 주에 재 둔 실제 값으로 시작합니다.` : '그래서 지어낸 예시 브랜드로 시작합니다.'}`; }
   if (gone()) return; Object.assign(st, { cfg, signals: got, names: null }); // 다 불러온 뒤에 바꿔야 중간에 떠나도 하던 가게가 그대로다
   st.sigFor = real ? 'quick' : sigKey() + false; st.adv = null; st.road = []; begin(firstOf(), true); if (real) refresh(); if (note) toast(note); return note;
 }
@@ -301,7 +301,7 @@ const ACT = {
   askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
   supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
   setcost: d => { st.order.cost = O.fix('cost', d.id); reorder(); },
-  letter: async () => { const { o, seat } = V.solve(st), t = O.letter(o, seat, V.plan(st).open), ok = keepOrder(); try { await navigator.clipboard.writeText(t); toast(ok ? '글을 복사하고 계산서를 저장했습니다' : '글을 복사했습니다. 계산서는 이 브라우저에 저장하지 못했습니다'); } catch { open(h2p('공급처에 물어볼 글', t)); } },
+  letter: async () => { const p = V.plan(st), low = p.say !== p.o.n; if (low) { st.order.n = p.say; reorder(); } /* 화면의 답장과 같은 수량을 보낸다. 처음 수량을 지키기로 했으면 그 수량(plan 의 say) */ const { o, seat } = V.solve(st), t = O.letter(o, seat, p.open), ok = keepOrder(); try { await navigator.clipboard.writeText(t); toast(ok ? `${low ? `수량을 권하는 ${int(o.n)}개로 적어 ` : ''}글을 복사하고 계산서를 저장했습니다` : '글을 복사했습니다. 계산서는 이 브라우저에 저장하지 못했습니다'); } catch { open(h2p('공급처에 물어볼 글', t)); } },
   keeporder: () => { const old = st.sheets.at(-1), full = st.sheets.length === O.MOST; if (keepOrder()) toast(full && !st.sheets.some(x => O.idOf(x) === O.idOf(old)) ? `저장했습니다. ${O.MOST}개까지 보관해서 가장 오래된 ${old.name} 계산서는 지웠습니다` : `저장했습니다. ${O.said(O.sunday(O.today()))}에 새 측정이 나오면 다시 견줘 보세요`); else toast('이 브라우저에 저장하지 못했습니다. 비공개 창이거나 저장 공간이 없을 수 있습니다'); },
   droporder: d => confirmed({ title: '이 계산서를 지울까요?', gone: '계산서와 적어 둔 팔린 수', yes: '지우기' }, () => { O.drop(d.id); st.sheets = O.sheets(); draw(true); toast('계산서를 지웠습니다'); }),
   reorder: d => { const x = st.sheets.find(y => O.idOf(y) === d.id), t = x && O.track(x); if (!t) return draw(true); st.order = O.mend({ ...x, n: t.next }, st.seats); save(); draw(true); toOrder(); },
@@ -454,7 +454,7 @@ document.addEventListener('input', async e => {
 document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.dataset.need) { // 공급처가 된다고 한 조건
     const { seat } = V.solve(st), t = e.target.dataset.need, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug].filter(x => x !== t) : []; st.had = { ...(st.had || {}), [seat.slug]: e.target.checked ? [...L, t] : L }; save(); $('#hadsay').textContent = V.hadSay(st, seat); resup(); return; }
-  if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st.order); return later(reslip); }
+  if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st); return later(reslip); }
   if (e.target.dataset.cap != null) { e.target.value = V.capOf(st); save(); return later(() => repost()); }
   if (e.target.dataset.voice) { st.mail = F.touch(e.target.dataset.voice, { code: e.target.value }, undefined, st.mail); return repost(); }
   if (e.target.id === 'd-name' && !st.draft.item) { const [k, y] = Q.guessKind(e.target.value); Object.assign(st.draft, { kind: k, type: y }); return later(() => { draw(true); findCat(); }); }

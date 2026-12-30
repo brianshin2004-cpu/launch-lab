@@ -446,7 +446,7 @@ class T(unittest.TestCase):
     def test_ask_again_page_says_only_what_was_counted(self):
         cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]; x = market.turnover(cats); qs = [q["again"] for _, c in cats for q in c["questions"] if q.get("again")]
         self.assertEqual((x["n"], x["new"], x["stay"]), tuple(sum(f(q["seen"]) for q in qs) for f in (sum, lambda s: s[0], lambda s: s[3]))); self.assertEqual(sum(v[1] for v in x["ai"]), x["n"]); self.assertEqual(sum(v[2] for v in x["ai"]), x["new"]); self.assertLessEqual(x["kin"], x["new"])
-        t = self.html["/ask-again"][2]; self.assertEqual(t.count("이 물건 계산하기"), len(x["rows"])); self.assertIn("/og-again.png", t)
+        t = self.html["/ask-again"][2]; self.assertEqual(t.count("이 물건 계산하기"), len(x["rows"])); self.assertIn("/og-again.png", t); self.assertTrue(all(f'www.genrank.com/ko-kr/q/{r["q"]["slug"]}"' in t for r in x["rows"]))
         for w in (f"{x['n']:,}번 중 <b>{x['new']:,}번({x['new'] / x['n'] * 100:.0f}%)</b>", f"<b>{x['stay']:,}번(", f"<b>{x['kin']:,}번(", "안 팔린다는 뜻은 아닙니다", "넓혀 말할 수 없습니다", "GenRank.com", "Launch Lab이 계산했습니다"):
             self.assertIn(w, t)
         for u in ("/", "/market", "/questions/home-lighting-best-mood-light"):

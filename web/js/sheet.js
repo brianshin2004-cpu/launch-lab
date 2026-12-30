@@ -43,7 +43,7 @@ export function slip(st) {
   const s = solve(st); if (!s) return ''; const { o, seat, a } = s, m = a.mine, over = o.n > a.best, cols = [...new Set([a.loss ? 0 : a.best, o.n, Math.max(a.best, o.n) * 2])].filter(x => x >= 1).sort((x, y) => x - y).map(a.row);
   const none = a.loss || a.best < 5, b = a.row(Math.max(1, a.best)), sunk = !none && o.ads > 0 && b.money < 0 && b.money + O.SOON * o.ads >= 0, head = a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : a.best < 5 ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span></p>`;
   return h`<div class="slip-h"><b>첫 주문 계산서</b><span>${O.thing(seat.text)}</span></div>
-  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`${int(a.best)}개는 100번 돌려 80번은 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
+  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`${int(a.best)}개는 100번 돌려 80번 이상 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
   <div><dt>수익성</dt><dd>${a.loss ? h`<b class="neg">팔수록 적자, 주문 보류</b>. 수량을 줄여도 해결되지 않습니다.` : none ? h`<b class="neg">판단 보류</b>. 팔리는 수가 너무 적습니다.` : b.money < 0 ? h`<b class="neg">적자 위험, 주문 보류 검토</b>. ${int(b.n)}개를 다 팔아도 ${won(-b.money)}이 빕니다. ${sunk ? h`석 달 광고비 ${won(O.SOON * o.ads)}이 남는 돈보다 큽니다. <button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}` : h`<b class="pos">석 달 안에 돈이 남는 주문</b>. ${int(b.n)}개 기준으로 ${won(b.money)}이 손에 남습니다.`}</dd></div>${seat.re ? h`<div class="aiw"><dt>AI 추천</dt><dd>${turn(seat)} <button type="button" class="link" data-act="toward" data-id="again">맞춰 보기</button></dd></div>` : ''}</dl>
   ${a.loss ? h`<button type="button" class="btn fixn" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로</button>` : !none && o.n !== a.best ? h`<button type="button" class="btn fixn" data-act="setn" data-id="${a.best}">${int(a.best)}개로 ${over ? '줄이기' : '늘리기'}</button>` : ''}
   ${weekly(seat)}
@@ -99,13 +99,13 @@ export function heard(st) {
 }
 
 const field = (o, k, t, unit, step) => h`<div class="f"><label for="o-${k}">${t}</label><div class="unit"><input id="o-${k}" data-ord="${k}" type="number" inputmode="numeric" min="${O.LIMIT[k][0]}" max="${O.LIMIT[k][1]}" step="${step}" value="${o[k]}"><span>${unit}</span></div></div>`;
-export const orderSum = o => `광고비 ${o.ads ? `월 ${won(o.ads)}` : '없음'}, 시세 ${won(o.ref)}. 바꾸기`;
+export const orderSum = st => { const { o, seat } = solve(st); return `광고비 ${o.ads ? `월 ${won(o.ads)}` : '없음'}, 비슷한 물건 값${o.ref === O.fresh(seat).ref ? '(가정)' : ''} ${int(o.ref)}원. 바꾸기`; }; // 우리가 정한 출발값이면 가정이라고 적는다
 export function form(st) { // 공장에 보낼 답장처럼 생긴 입력칸. 네 값 가운데 무엇을 바꿔도 아래 답(#quick)과 계산서가 바로 바뀐다
   const s = solve(st); if (!s) return ''; const { o } = s, cats = [...new Map(st.seats.map(x => [x.key, x.cat]))];
   return h`<form class="ord-f mymsg" id="orderform" novalidate><div class="f what"><label for="o-ask">물건</label><select id="o-ask" data-ord="ask">${cats.map(([k, name]) => h`<optgroup label="${name}">${st.seats.filter(x => x.key === k).map(x => h`<option value="${x.slug}" ${x.slug === o.ask ? 'selected' : ''}>${O.thing(x.text)}</option>`)}</optgroup>`)}</select></div>
   <div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><span><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}" aria-label="주문할 수량"><b aria-hidden="true">개요</b></span><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div>
   <div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}</div>
-  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(o)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p></details></form>`;
+  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(st)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p></details></form>`;
 }
 
 // 보관한 계산서: 주문한 뒤 다시 와서 볼 것

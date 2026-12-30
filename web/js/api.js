@@ -16,7 +16,7 @@ const when = s => (s > 100000 ? `${Math.round(s / 86400)}일 뒤` : s > 5400 ? `
 const spent = (code, wait) => `${TEXT[code]} ${when(wait)}에 다시 받을 수 있습니다. 그때까지는 저장해 둔 분야만 실제 자료로 볼 수 있습니다.`.replace('지나면에', '지나면');
 async function get(url) {
   let r, b;
-  try { r = await fetch(url); b = await r.json(); } catch { const e = new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다. 서버를 다시 켜 주세요.'); e.none = r?.status === 404; throw e; }
+  try { r = await fetch(url); b = await r.json(); } catch { const e = new ApiError('SERVER', '서버에 연결하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.'); e.none = r?.status === 404; throw e; }
   if (!r.ok) throw new ApiError(b.code || 'ERROR', SPENT.includes(b.code) ? spent(b.code, b.retry_after_seconds) : TEXT[b.code] || b.error || '알 수 없는 오류', b.retry_after_seconds);
   return b;
 }
@@ -32,7 +32,7 @@ export const onKept = fn => { kept = fn; }; // 서버가 보관본으로 답하�
 const gr = async (path, language, q = {}) => { const b = await get(`api/gr${path}?${new URLSearchParams({ language, ...q })}`); if (b.saved) kept(); return b; };
 export async function saveKey(key) {
   let r, b;
-  try { r = await fetch('api/key', { method: 'POST', body: JSON.stringify({ key }) }); b = await r.json(); } catch { throw new ApiError('SERVER', 'Launch Lab 서버가 꺼져 있습니다.'); }
+  try { r = await fetch('api/key', { method: 'POST', body: JSON.stringify({ key }) }); b = await r.json(); } catch { throw new ApiError('SERVER', '서버에 연결하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.'); }
   if (!r.ok) throw new ApiError(b.code, b.error);
   return b;
 }
