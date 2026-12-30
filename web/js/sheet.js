@@ -78,15 +78,15 @@ const supply = (st, seat) => h`<details class="sup" data-fold="sup" ${st.folds?.
 ${tidy(st.sup?.[seat.slug] || '')}</textarea><p class="tiny sub">글은 이 화면 안에서만 읽고 보내거나 저장하지 않습니다. 낱말로 찾으므로 다르게 쓴 말은 놓칠 수 있습니다. <button type="button" class="link" data-act="supeg">예시 글 넣어 보기</button></p><div id="supout" aria-live="polite">${checked(st)}</div></div></details>`;
 function needs(st, seat) {
   if (!seat.needs?.length) return ''; const [names] = seat.nn, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug] : [];
-  return h`<section class="needs" id="needs" aria-labelledby="needs-t"><h2 id="needs-t">주문 전에 공급처에 확인할 조건 ${tag('calc')}</h2><p>AI ${seat.of}곳이 부른 이름은 ${names}가지${apart(seat) ? '로 갈렸지만' : '였고'}, 이 조건은 함께 말했습니다.</p>
+  return h`<details class="needs" id="needs" data-fold="needs" ${st.folds?.needs ?? innerWidth > 900 ? 'open' : ''}><summary><h2>공급처 답이 오면 확인할 조건 ${seat.needs.length}개</h2></summary><div><p>AI ${seat.of}곳이 부른 이름은 ${names}가지${apart(seat) ? '로 갈렸지만' : '였고'}, 이 조건은 함께 말했습니다. ${tag('calc')}</p>
   <ul>${seat.needs.map(([t, n]) => h`<li><label><input type="checkbox" data-need="${t}" ${L.includes(t) ? 'checked' : ''}><b>${t}</b><span class="num">${seat.of}곳 중 ${n}곳</span></label></li>`)}</ul><p class="tiny sub" id="hadsay">${hadSay(st, seat)}</p>
   <button type="button" class="pbtn" data-act="letter">조건까지 물어볼 글 복사<small>공급처에 그대로 보내는 질문 ${4 + seat.needs.length}개</small></button>
   ${supply(st, seat)}
-  <p class="tiny sub">${O.said(seat.nw)} 주 AI 답변을 Launch Lab이 셌습니다. 많이 말한 조건일 뿐, 갖추면 추천되거나 더 팔린다는 뜻은 아니어서 위 계산에는 넣지 않았습니다. <a href="${page('supplier-questions')}">물건별 조건표</a> ${src('q', seat.slug, '답변 원본')}</p></section>`;
+  <p class="tiny sub">${O.said(seat.nw)} 주 AI 답변을 Launch Lab이 셌습니다. 많이 말한 조건일 뿐, 갖추면 추천되거나 더 팔린다는 뜻은 아니어서 위 계산에는 넣지 않았습니다. <a href="${page('supplier-questions')}">물건별 조건표</a> ${src('q', seat.slug, '답변 원본')}</p></div></details>`;
 }
 
 // AI 추천을 주문에 어떻게 쓸까: 이번 주에 부른 이름이 지난 3주에도 있었는지(re)와 함께 말한 조건
-const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 ${fresh ? h`중 <b>${fresh}개는 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? h` 이름보다 함께 말한 조건을 보세요: <b>${seat.needs.map(x => x[0]).join(', ')}</b>.` : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
+const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 ${fresh ? h`중 <b>${fresh}개는 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? ' 이름보다 함께 말한 조건을 먼저 확인하세요.' : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
 const sells = a => { const n = Math.round(a.mine.soon * 100); return n ? h`석 달 안에 100번 중 <b>${n}번</b>${n < 80 ? '만' : ''} 다 나갑니다.` : h`<b>100번 모두</b> 석 달 넘게 걸립니다.`; };
 
 // 고른 질문에서 실제로 잰 것: 이 질문의 1위와, 분야 1위가 여기서는 몇 번 나왔나
@@ -141,7 +141,8 @@ export function back(st) {
 export function order(st, main = true) { // 세 장면(reply.js)과 계산서. main: 이 화면의 제목인가
   const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p>`;
   if (!solve(st)) return main ? h`<section class="ord ord0" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, '')}${ring()}${empty()}</div></section>` : '';
-  return h`<section class="ord" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
+  const at = st.at ?? (st.sheets?.length ? 2 : 0); // 계산서를 저장해 둔 사람은 이미 본 장면이다
+  return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
   <section class="y1" id="wait" tabindex="-1" aria-labelledby="wait-t">${wait(st)}</section><section class="n2" id="said" tabindex="-1" aria-labelledby="said-t">${reply(st)}</section>
-  <div class="sheet1"><div class="slip" id="slip" aria-live="polite">${slip(st)}</div><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div></section>`;
+  <div class="sheet1"><div class="slip" id="slip" tabindex="-1" aria-live="polite">${slip(st)}</div><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div></section>`;
 }

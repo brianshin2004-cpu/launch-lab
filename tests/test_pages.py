@@ -521,6 +521,15 @@ class T(unittest.TestCase):
         x = market.seats([(key, new)])[0]; self.assertEqual([q["was"][0] for q in x["asks"] if "was" in q], [q["week"] for q in old["questions"] if q["brands"]]); self.assertFalse(any("was" in q for q in market.seats([(key, market.load()[key])])[0]["asks"])); self.assertEqual(market.since({"questions": [dict(changed)]}, None)["questions"][0]["slug"], changed["slug"])
         c = market.load()[key]; m = market.changes(c); self.assertEqual(market.seats([(key, c)])[0]["shift"], [m["moved"], len(m["top"]), m["before"]]); self.assertNotIn("shift", market.seats([(key, {**c, "week": week})])[0]); self.assertNotIn("shift", market.seats([(key, {**c, "moves": None})])[0])
 
+    def test_saved_names_are_not_shared_by_two_uses(self):
+        """화면 상태(st)의 이름 하나를 두 곳에서 다른 뜻으로 쓰면 한쪽이 다른 쪽을 지운다"""
+        js = {f.name: f.read_text("utf8") for f in (ROOT / "web/js").glob("*.js")}; main = js["main.js"]
+        self.assertEqual(re.findall(r"\bst\.last = ([^;]+);", main), ["V.mark(st)"])  # 지난번에 본 물건은 첫 화면만 적는다
+        self.assertNotRegex(js["reset.js"], r"\blast:")
+        acts = set(re.findall(r"st\.(\w+) = !st\.\1", main))
+        self.assertFalse(acts & {k for t in js.values() for k in re.findall(r'data-keep="(\w+)"', t)})  # 단추로 여닫는 칸과 접는 칸
+        self.assertIn("order: st.fix ? st.mineOrder : st.order", main)  # 시연 모드가 내 계산서를 덮지 않는다
+
     def test_no_key_and_small_part_of_index(self):
         t = (ROOT / "shared/market.json").read_text("utf8"); self.assertNotIn("grk_", t); self.assertNotIn("response_text", t)
         d = json.loads(t); self.assertLessEqual(len(d), 10); self.assertLessEqual(max(len(c["brands"]) for c in d.values()), 10)

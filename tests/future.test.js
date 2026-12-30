@@ -30,6 +30,7 @@ const L = CASES.map(([a, seat, cap], i) => F.send(a, seat, { cap, code: Object.k
 { // 편지와 계산서가 같은 말을 한다: 처음 석 달은 계산서의 수, 24개월은 따로
   const big = { ...o, n: 100, ads: 0 }, A = O.answer(big, s), r = F.send(big, s, { best: A.best }), t = F.write(r).join(' '), b = A.row(A.best); ok('석 달 뒤 남는 수와 돈이 계산서와 같음', r.near.mine.left === A.mine.left && r.near.mine.money === Math.round(A.mine.money) && r.near.best.n === A.best && r.near.best.left === b.left);
   ok('석 달 이야기가 통장보다 먼저', t.includes(`석 달 뒤 ${A.mine.left}개가 남고`) && t.includes(`${A.best}개였다면`) && t.indexOf('처음 석 달이야') < t.indexOf('시작한 통장이')); ok('첫 주문만 바꾼 차이를 숨기지 않음', r.tip.first.n === A.best && (r.tip.top?.id === 'best' || new RegExp(`첫 주문만 ${A.best}개로 바꿔 100번 다시`).test(t)), t);
+  ok('24개월이 비슷하면 먼저 묶이는 돈을 말함', !/차이가 거의 남지 않았어/.test(t) || t.includes(`${A.best}개로 시작해도 2년 뒤는 비슷하고`) && !/시작해도 2년 뒤/.test(F.write(F.send({ ...o, n: 5, ads: 0 }, s, { best: A.best })).join(' ')));
   const small = { ...big, n: A.best }, q = F.send(small, s, { best: A.best }); ok('권하는 수량이면 견줄 것이 없음', q.near.best === null && !q.tip.first && !/개였다면/.test(F.write(q).join(' ')));
   const paid = F.send({ ...big, ads: 100000 }, s, { best: A.best }); ok('광고비를 뺐으면 광고비도 말함', /물건값과 광고비를 빼면/.test(F.write(paid).join(' ')) && /고, 물건값을 빼면/.test(t));
   const { near, ...old } = r; ok('예전 편지도 읽힘', F.good(old) && !/처음 석 달/.test(F.write(old).join(' ')) && F.idOf(old) === r.id); ok('망가진 석 달 기록은 버림', !F.good({ ...r, near: { mine: null } }) && !F.good({ ...r, near: { mine: { n: 1, left: 'x', money: 0 } } }) && F.good(JSON.parse(JSON.stringify(r))));

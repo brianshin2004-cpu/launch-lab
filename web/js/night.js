@@ -18,7 +18,8 @@ const RECTS = [
   [0, 78, W, 6, INK], ...shop(), ...crate(92, 69), ...crate(103, 69), ...crate(97, 60),
   [99, 55, 7, 5, INK], [98, 53, 2, 3, INK], [103, 53, 2, 3, INK], [100, 57, 1, 1, LIT], [103, 57, 1, 1, LIT], [106, 58, 4, 1, INK], [109, 55, 1, 4, INK], // 상자 위의 고양이
 ];
+const REST = [[0, 40, W, 12, '#1a2943'], [0, 52, W, 32, '#1d2e4b'], ...HOUSES.map(([x, y, w]) => [x, y, w, H - y - 6, FAR]), [0, 78, W, 6, INK]]; // 넓은 화면에서 입력칸 뒤로 이어지는 거리
 const MOON = ['..XXX....', '.XXX.....', 'XXX......', 'XXX......', 'XXX......', 'XXX....X.', '.XXX..XX.', '.XXXXXX..', '..XXXX...'].flatMap((r, y) => [...r.matchAll(/X+/g)].map(m => [48 + m.index, 8 + y, m[0].length, 1, '#fffaf0']));
 const draw = (cls, x, y, w, h, L) => `<svg class="px ${cls}" viewBox="${x} ${y} ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${L.map(([x, y, w, h, c]) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('')}</svg>`;
 // 달과 별은 제목 오른쪽 위에, 거리는 제목 아래에. 글자 뒤로 그림이 지나가지 않는다
-export const nightSvg = () => draw('moon', 0, 0, 80, 40, [...STARS.map(([x, y], i) => [x, y, 1, 1, i % 2 ? '#8fa3c0' : '#fffaf0']), ...MOON]) + draw('sky', 0, 34, W, H - 34, RECTS);
+export const nightSvg = () => draw('moon', 0, 0, 80, 40, [...STARS.map(([x, y], i) => [x, y, 1, 1, i % 2 ? '#8fa3c0' : '#fffaf0']), ...MOON]) + draw('sky', 0, 34, W, H - 34, RECTS) + draw('sky far', 0, 34, W, H - 34, REST);

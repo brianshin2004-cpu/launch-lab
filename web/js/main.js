@@ -28,6 +28,7 @@ import { turn } from './ceo.js';
 import { tourAt, spent } from './tour.js';
 import { ways, asksOf } from './scout.js';
 import { wipeAll, freshGame } from './reset.js';
+import { pour } from './pour.js';
 
 // 시연 영상처럼 똑같이 되풀이해야 할 때: 주소 뒤에 ?demo 를 붙이면 상품, 주문, 시드가 고정된다 (docs/demo.md)
 export const DEMO = { seed: 2028, ask: 'food-snacks-best-office-snack', order: { n: 60, ads: 0 } };
@@ -35,7 +36,7 @@ const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.order, last: st.last, since: st.since, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.fix ? st.mineOrder : st.order, last: st.last, since: st.since, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
 function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.game && !['cash', 'month', 'energy', 'quality', 'stock'].every(k => Number.isFinite(st.game[k]))) wipe(); /* 숫자가 망가진 판은 이어 갈 수 없다 */ if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
 // 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
 function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [], fork: null }, all ? { me: null, friend: null, rival: null, invite: null, gift: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
@@ -51,6 +52,7 @@ function reslip() { // 적는 칸은 두고 답만 바꾼다
   const sum = $('#ordsum'); if (sum) sum.textContent = V.orderSum(st.order);
   swap('#quick', V.quick); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip);
 }
+const stage = n => { const e = $('#order'); st.at = Math.max(st.at || 0, +e?.dataset.at || 0, n); if (e) e.dataset.at = st.at; }; // 첫 화면의 장면은 누른 만큼만 나온다: 0 오늘 밤, 1 2년 뒤, 2 답장과 계산서
 const show = (id, focus = id) => { $(id)?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); $(focus)?.focus({ preventScroll: true }); };
 // ---- 미래 우체국 (post.js). 계산은 모두 이 브라우저에서 하고 서버나 젠랭크를 부르지 않는다
 function repost(at) { // 우체국만 다시 그린다. at: 그린 다음 보여 줄 곳
@@ -169,7 +171,7 @@ function begin(strategy, quick, same, fresh) { // same: 지난 판과 같은 운
   if (first > c.founder.capital) { st.screen = 'setup'; draw(); toast(`첫 생산비 ${won(first)}이 자본금보다 많습니다. 첫 생산 수량을 줄여 주세요`); return $('[id="product.firstBatch"]')?.focus(); }
   st.cfg.quick = !!quick;
   // 다른 나라도 나중에 열 수 있게, 읽지 않은 시장은 엔진이 가정값으로 채운다
-  st.game = E.newGame(st.cfg, st.signals, same ? same.seed : st.fix && !fresh ? st.fix.seed : (Date.now() ^ (Math.random() * 1e9)) | 0, same?.params || (st.fix ? copy(MARKETS) : st.params)); /* 고정 조건은 바꿔 둔 가정값도 쓰지 않는다 */ if (st.fix || same?.fix) st.game.fix = true; st.then = st.was = st.last = null; if (same) Object.assign(st.game, { run: same.run, prev: same.prev, rule: same.rule });
+  st.game = E.newGame(st.cfg, st.signals, same ? same.seed : st.fix && !fresh ? st.fix.seed : (Date.now() ^ (Math.random() * 1e9)) | 0, same?.params || (st.fix ? copy(MARKETS) : st.params)); /* 고정 조건은 바꿔 둔 가정값도 쓰지 않는다 */ if (st.fix || same?.fix) st.game.fix = true; st.then = st.was = st.monthly = null; if (same) Object.assign(st.game, { run: same.run, prev: same.prev, rule: same.rule });
   st.plan = strategy ? copy(strategy.plan) : E.defaultPlan(st.cfg); st.plan.open = []; st.plan.prices ||= {}; st.plan.project = null; st.plan.buzz = null; st.buzzTab = null; st.tips = null; st.view = 'todo'; st.log = []; st.snaps = []; st.swing = null; st.weigh = null; st.foe = null; st.fork = null; st.scout = null;
   st.road = st.advFor === advKey() && st.adv ? st.adv.order : [];
   st.sel = st.cfg.home; st.screen = 'play'; st.strats = null; st.tour ||= st.album ? 'off' : 'on'; save(); draw(); // 한 판을 마쳐 본 사람에게는 안내를 먼저 꺼내지 않는다
@@ -200,7 +202,7 @@ const snap0 = g => g.ledger.length ? snap(g) : null, seen = id => { (st.hints ||
 function next() { (st.log ||= []).push({ plan: copy(st.plan) }); st.swing = null; const g0 = st.game, w = st.plan.way; if (w) st.fork = { at: snap0(g0), way: w }; st.plan.way = null; for (const k of ['market', 'books']) if (st.view === k) seen(k); st.game = E.play(g0, st.plan); if (st.game.pending) (st.snaps ||= []).push(snap(st.game)); st.plan.open = []; st.plan.rest = false; st.plan.order = 0; st.plan.project = null; st.plan.buzz = null; st.plan.pivot = null; }
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function after(was) { // 한 달을 보낸 뒤: 결과창 -> 사건 -> 가게로
-  save(); st.tips = null; draw(true); const box = V.monthBox(st, was), m = box.m; st.was = was; st.last = m;
+  save(); st.tips = null; draw(true); const box = V.monthBox(st, was), m = box.m; st.was = was; st.monthly = m; /* st.last 는 첫 화면에서 지난번에 본 물건이다 */
   sound(box.news && !m.special ? 'news' : m.k === 'level' || m.k === 'done' ? 'level' : m.bad ? 'down' : m.special ? 'up' : 'coin');
   if (st.brief && !m.special && !box.news) return settle();
   st.then = settle; open(box.html); count(dlg); dlg.querySelector('.pbtn').focus({ preventScroll: true });
@@ -216,7 +218,7 @@ function settle() {
   react();
 }
 function react() { // 결과창을 닫으면 가게 앞에서 숫자가 떠오르고 주인이 한마디 한다
-  const g = st.game, x = g.ledger.at(-1), w = st.was, m = st.last; st.was = null; st.last = null; if (!w || !m || !x || st.screen !== 'play') return; const f = (x.fans || 0) - w.fans, c = x.cash - w.cash, v = VOICE[st.me?.code] || VOICE.TGW;
+  const g = st.game, x = g.ledger.at(-1), w = st.was, m = st.monthly; st.was = st.monthly = null; if (!w || !m || !x || st.screen !== 'play') return; const f = (x.fans || 0) - w.fans, c = x.cash - w.cash, v = VOICE[st.me?.code] || VOICE.TGW;
   const rev = revenueSince(g, w.month); // 석 달을 넘겼으면 석 달 치
   floats([rev >= 1 && [`매출 +${won(rev)}`, true], Math.round(f) && [`팔로워 ${f > 0 ? '+' : '-'}${Math.round(Math.abs(f)).toLocaleString('ko-KR')}`, f > 0], Math.round(c) && [`현금 ${c > 0 ? '+' : '-'}${won(Math.abs(c))}`, c > 0]]);
   act(m.bad ? 'nap' : m.special ? 'dance' : 'jump'); if (m.special) setTimeout(() => st.screen === 'play' && !dlg.open && say(m.k === 'viral' ? v.viral : m.bad ? v.down : v.up), still() ? 0 : 1900);
@@ -286,10 +288,12 @@ const ACT = {
   setprice: d => { st.order.price = O.fix('price', d.id); reorder(); }, setads: d => { st.order.ads = O.fix('ads', d.id); reorder(); },
   reload: () => location.reload(), peel: () => { const s = V.solve(st); if (!s) return; const k = st.peel?.ask === s.seat.slug ? st.peel.k : 0; st.peel = { ask: s.seat.slug, k: (k + 1) % 3 }; reagain('peel'); }, deep: () => { st.deep = !st.deep; reslip(); }, toplay: () => { if (st.screen !== 'home') go('home'); ($('#play1') || $('.hero'))?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); },
   // 첫 화면의 세 장면 (reply.js): 답하기 직전, 2년 뒤의 내가 말리고, 고친 답을 보낸다
-  waitup: () => { reslip(); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); }, toqty: () => { show('#order', '#o-n'); },
-  agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; reorder(); show('#said'); },
+  waitup: (d, b) => { reslip(); const p = V.plan(st), go = () => { stage(1); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); };
+    if (!p || !['over', 'tight'].includes(p.kind) || !p.m.left || still()) return go(); $('[data-act="waitup"]')?.scrollIntoView({ block: 'end' }); pour(p, O.thing(p.seat.text), go); },
+  sheetup: () => { stage(2); show('#slip', '#slip'); }, askfirst: () => { stage(2); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
+  agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; stage(2); reorder(); show('#said'); },
   copyreply: d => { const n = O.fix('n', d.id); if (n !== st.order.n) { st.order.n = n; reorder(); } return ACT.letter(); },
-  paste: () => { (st.folds ||= {}).sup = true; const e = $('.sup'); if (!e) return; e.open = true; show('.sup', '#suptext'); },
+  paste: () => { Object.assign(st.folds ||= {}, { sup: true, needs: true }); const e = $('.sup'); if (!e) return; $('#needs').open = e.open = true; show('.sup', '#suptext'); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
   askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
   supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
@@ -474,7 +478,7 @@ document.addEventListener('submit', async e => {
 });
 
 matchMedia('(max-width:980px)').addEventListener('change', () => { if (st.screen === 'play') draw(true); });
-keepNumbers(document.body); restore(); seats(); visited(); keepLast(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'), spot = location.hash === '#needs'; if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.screen === 'home') save(); /* 보기만 하고 가도 다음 주에 달라진 것을 알려 줄 수 있게 */ if (st.draft) findCat(); if (spot) $('#needs')?.scrollIntoView(); // 조건표에서 왔으면 조건 칸으로
+keepNumbers(document.body); restore(); seats(); visited(); keepLast(); mute(st.mute); if (new URLSearchParams(location.search).has('demo')) { keepDemo(); st.fix = { seed: DEMO.seed }; st.mineOrder = st.order; /* 시연 값이 내 계산서를 덮지 않게 */ st.seats = O.seatsOf((await import('./demoseats.js')).default); const q = st.seats.find(x => x.slug === DEMO.ask); if (q) st.order = { ...O.fresh(q), ...DEMO.order }; } const at = entry(), cat = new URLSearchParams(location.search).get('cat'), ask = new URLSearchParams(location.search).get('ask'), to = new URLSearchParams(location.search).get('to'), spot = location.hash === '#needs'; if (!readLink()) arrive(at, cat); if (!at && ask && st.seats.some(x => x.slug === ask)) st.order = O.fresh(st.seats.find(x => x.slug === ask)); history.replaceState({ s: st.screen }, '', urlOf(st.screen)); await refresh(true); if (st.draft && cat && ['US', 'JP'].includes(to)) st.draft.targets = [to]; Notes.listen(notes, toast, yes => confirmed({ title: '이 분석을 지울까요?', gone: '창업 노트에 저장한 분석 1개', yes: '지우기' }, yes)); if (st.draft && ask) await take(ask); first(); if (st.screen === 'home') save(); /* 보기만 하고 가도 다음 주에 달라진 것을 알려 줄 수 있게 */ if (st.draft) findCat(); if (spot) $('#needs')?.scrollIntoView(); // 조건표에서 왔으면 조건 칸으로
 async function take(slug) { // 시장 탐정에서 고른 질문. 못 읽어도 가게는 열 수 있다
   try { const r = await fetch(`/clue/${encodeURIComponent(slug)}.json`), c = r.ok ? await r.json() : null, d = st.draft; if (!c || c.key !== d.category?.key) return;
     const name = Q.askName(c.text); Object.assign(d, { clue: c, how: 'write' }, name ? { item: null, name, line: '' } : {});
