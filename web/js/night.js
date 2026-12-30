@@ -23,3 +23,10 @@ const MOON = ['..XXX....', '.XXX.....', 'XXX......', 'XXX......', 'XXX......', '
 const draw = (cls, x, y, w, h, L) => `<svg class="px ${cls}" viewBox="${x} ${y} ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${L.map(([x, y, w, h, c]) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('')}</svg>`;
 // 달과 별은 제목 오른쪽 위에, 거리는 제목 아래에. 글자 뒤로 그림이 지나가지 않는다
 export const nightSvg = () => draw('moon', 0, 0, 80, 40, [...STARS.map(([x, y], i) => [x, y, 1, 1, i % 2 ? '#8fa3c0' : '#fffaf0']), ...MOON]) + draw('sky', 0, 34, W, H - 34, RECTS) + draw('sky far', 0, 34, W, H - 34, REST);
+
+// 2년 뒤: 같은 가게가 노을 속에 있다. 하늘은 세 띠이고 가운데 가게를 두고 양옆으로 거리가 이어진다. 폭이 달라도 한 칸은 3px 그대로다
+const EVE = '#ffd84d', AMBER = '#f9ad3c', EMBER = '#e8742c', ROOF = '#c93f15', LAND = '#16233a', L = -182, WIDE = 640;
+const ROW = [-1, 0, 1, 2].flatMap(k => HOUSES.map(([x, y, w]) => [x + k * W - (k < 0 ? 4 : 0), y, w])).concat([[108, 52, 9], [308, 52, 9]]).filter(([x, , w]) => x + w > L && x < L + WIDE);
+const DUSK = [[L, 4, WIDE, 30, EVE], [L, 34, WIDE, 20, AMBER], [L, 54, WIDE, 24, EMBER], ...ROW.flatMap(([x, y, w]) => [[x, y, w, 78 - y, ROOF], [x + 2, y - 2, w - 6, 2, ROOF]]), [L, 78, WIDE, 6, LAND], ...shop().filter(([, y]) => y < 78),
+  [170, 73, 7, 5, INK], [169, 71, 2, 3, INK], [174, 71, 2, 3, INK], [171, 75, 1, 1, LIT], [174, 75, 1, 1, LIT], [177, 76, 4, 1, INK], [180, 73, 1, 4, INK]]; // 고양이는 이제 문 앞에 앉아 있다
+export const duskSvg = () => draw('eve2', L, 4, WIDE, 80, DUSK).replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ');
