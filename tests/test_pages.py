@@ -46,6 +46,7 @@ class T(unittest.TestCase):
                 self.assertEqual(one(r'rel="canonical" href="([^"]+)"', h), pages.SITE + u)
                 self.assertEqual(one(r'og:url" content="([^"]+)"', h), pages.SITE + u)
                 img = one(r'og:image" content="([^"]+)"', h)
+                self.assertNotIn("/og.png", h); self.assertEqual(img.endswith("/og-bury.png"), u in ("/", "/simulation"), (u, img))  # 옛 그림을 기억하는 메신저가 있어 이름을 바꿨다
                 self.assertTrue(img.startswith(pages.SITE + "/")); self.assertTrue((ROOT / "web" / img[len(pages.SITE) + 1:]).is_file(), img)
                 self.assertNotIn("github.io", h)
                 self.assertIn("출처: ", text(h)); self.assertIn("GenRank.com", text(h))

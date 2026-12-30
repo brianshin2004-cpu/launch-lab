@@ -53,6 +53,7 @@ function reslip() { // 적는 칸은 두고 답만 바꾼다
   swap('#quick', V.quick); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip); B.sync();
 }
 const stage = n => { const e = $('#order'); st.at = Math.max(st.at || 0, +e?.dataset.at || 0, n); if (e) e.dataset.at = st.at; }; // 첫 화면의 장면은 누른 만큼만 나온다: 0 오늘 밤, 1 2년 뒤, 2 답장과 계산서
+const paper = on => { st.slipo = on; const e = $('#slipf'); if (e) e.open = on; }, replied = () => { if (+$('#order')?.dataset.at < 2) paper(false); stage(2); }; // 답장을 끝낸 사람에게는 계산서를 접어 둔다. 계산서부터 보려는 사람에게는 펼쳐 둔다
 const show = (id, focus = id) => { $(id)?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); $(focus)?.focus({ preventScroll: true }); };
 // ---- 미래 우체국 (post.js). 계산은 모두 이 브라우저에서 하고 서버나 젠랭크를 부르지 않는다
 function repost(at) { // 우체국만 다시 그린다. at: 그린 다음 보여 줄 곳
@@ -297,13 +298,13 @@ const ACT = {
   // 첫 화면의 세 장면 (reply.js): 답하기 직전, 2년 뒤의 내가 말리고, 고친 답을 보낸다
   waitup: () => { reslip(); if (B.open()) return B.sweep(); /* 더미를 줄이거나 밀어내고 누른 것 */ const p = V.plan(st); if (p) st.first = { ask: p.o.ask, n: p.o.n }; const go = () => { stage(1); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); }; if (!p) return go();
     if (!p.m.left) { toast(`${int(p.o.n)}개는 석 달 안에 다 나갔습니다. 사이트가 무사합니다.`); return go(); } drown(null, go); },
-  sheetup: () => { stage(2); show('#slip', '#slip'); }, askfirst: () => { stage(2); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
-  agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; stage(2); reorder(); show('#said'); },
+  sheetup: () => { stage(2); paper(true); show('#slip', '#slip'); }, askfirst: () => { replied(); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
+  agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; replied(); reorder(); show('#said'); },
   copyreply: d => { const n = O.fix('n', d.id); if (n !== st.order.n) { st.order.n = n; reorder(); } return ACT.letter(); },
   gotreply: d => { const x = st.sheets.find(y => O.idOf(y) === d.id); if (!x) return; if (!st.seats.some(s => s.slug === x.ask)) return toast(GONE); st.order = O.mend(x, st.seats); reorder(); ACT.paste(); },
   tosold: d => { st.bought = [...new Set([...(st.bought || []), d.id])].slice(-O.MOST); save(); draw(true); const e = document.getElementById(`s-${d.id}`); e?.closest('article').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); e?.focus({ preventScroll: true }); },
   haggle: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o); if (!c?.moq) return resup(); const t = haggle(O.thing(seat.text), c.moq, O.mostCost(o, a, c.moq), a.best); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('값을 깎아 달라는 글', t)); } },
-  paste: () => { stage(2); Object.assign(st.folds ||= {}, { sup: true, needs: true }); const e = $('.sup'); if (!e) return; $('#needs').open = e.open = true; show('.sup', '#suptext'); },
+  paste: () => { stage(2); paper(true); Object.assign(st.folds ||= {}, { sup: true, needs: true }); const e = $('.sup'); if (!e) return; $('#needs').open = e.open = true; show('.sup', '#suptext'); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
   askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
   supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
@@ -460,7 +461,7 @@ document.addEventListener('input', async e => {
     } catch (err) { cats = null; box.innerHTML = h`<p class="err">${err.message}</p>`; }
   }
 });
-document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; }, true);
+document.addEventListener('toggle', e => { const d = e.target.dataset || {}; if (d.fold) (st.folds ||= {})[d.fold] = e.target.open; if (d.keep) st[d.keep] = e.target.open; if (e.target.id === 'slipf' && $('#order')?.dataset.at === '2') st.slipo = e.target.open; }, true);
 document.addEventListener('change', e => { if (e.target.dataset.need) { // 공급처가 된다고 한 조건
     const { seat } = V.solve(st), t = e.target.dataset.need, L = Array.isArray(st.had?.[seat.slug]) ? st.had[seat.slug].filter(x => x !== t) : []; st.had = { ...(st.had || {}), [seat.slug]: e.target.checked ? [...L, t] : L }; save(); $('#hadsay').textContent = V.hadSay(st, seat); resup(); return; }
   if (e.target.dataset.ord && e.target.dataset.ord !== 'ask') { e.target.value = st.order[e.target.dataset.ord]; clearTimeout(st.typing); $('#ordsum').textContent = V.orderSum(st); return later(reslip); }

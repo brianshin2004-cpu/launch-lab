@@ -1,6 +1,6 @@
-// 안 팔린 물건 여덟 가지. 젠랭크 분야마다 하나씩 직접 그린 그림이고, 한 글자 = 네모 하나다. 누르면 공장에 물을 조건을 되묻는다
+// 안 팔린 물건 그림 열세 가지. 젠랭크 분야마다 하나씩 여덟에, 분야 그림과 생김새가 다른 물건 다섯을 더했다. 모두 직접 그렸고, 한 글자 = 네모 하나다. 누르면 공장에 물을 조건을 되묻는다
 import { INK, grid, outline } from './pixel.js';
-const HAND = { K: INK, W: '#ffffff', P: '#ee9a86', C: '#7d8894', D: '#b8860f', Y: '#ffd84d', G: '#fff3bd', T: '#f3e6c4', N: '#2a9d8f', E: '#1f7a70', S: '#e4572e', L: '#f4b9a4', M: '#d9735a', A: '#8fd3ee', U: '#4f9fc4', R: '#d9481c', O: '#ffc23d', H: '#8a5a33', B: '#c9803b', V: '#3a6ea5' };
+const HAND = { K: INK, W: '#ffffff', P: '#ee9a86', C: '#7d8894', D: '#b8860f', Y: '#ffd84d', G: '#fff3bd', T: '#f3e6c4', N: '#2a9d8f', E: '#1f7a70', S: '#e4572e', L: '#f4b9a4', M: '#d9735a', A: '#8fd3ee', U: '#4f9fc4', R: '#d9481c', O: '#ffc23d', H: '#8a5a33', B: '#c9803b', V: '#3a6ea5', Q: '#264a73', I: '#dff1f7' };
 const ART = {
   'products-home-lighting': ['....YYYYYYYY....', '....YYYYYYYY....', '...YYYYYYYYYY...', '...YYKYYYYKYY...', '..YYYKYYYYKYYY..', '..YYPPYKKYPPYY..', '.YYYYYYYYYYYYYY.', '.YYYYYYYYYYYYYY.', '.DDDDDDDDDDDDDD.', '.....GGGGGG..C..', '......GGGG...C..', '.......CC....D..', '.......CC.......', '.......CC.......', '....CCCCCCCC....', '...CCCCCCCCCC...'], // 스탠드: 네모난 갓, 줄, 가는 기둥, 납작한 받침
   'products-home-decor': ['..T.TT.TT.TT.T..', '..TTTTTTTTTTTT..', '.NNNNNNNNNNNNNN.', '.NTNNTNTTNTNNTN.', '.NNNNNNNNNNNNNN.', '.NNNKNNNNNNKNNN.', '.NNNKNNNNNNKNNN.', '.NNPPNNKKNNPPNN.', '.NNNNNNNNNNNNNN.', '.NTNNTNTTNTNNTN.', '.NNNNNNNNNNNNNN.', '.EEEEEEEEEEEEEE.', '..TTTTTTTTTTTT..', '..T.TT.TT.TT.T..'], // 술 달린 천
@@ -10,8 +10,15 @@ const ART = {
   'products-fashion-bags': ['.....HHHHHH.....', '....HH....HH....', '...HH......HH...', '...H........H...', '.BBBBBBBBBBBBBB.', '.BBBBBBBBBBBBBB.', '.BBBKBBBBBBKBBB.', '.BBBKBBBBBBKBBB.', '.BBPPBBKKBBPPBB.', '.HHHHHHHHHHHHHH.', '.BBBBBBOOBBBBBB.', '.BBBBBBOOBBBBBB.', '.BBBBBBBBBBBBBB.', '.HHHHHHHHHHHHHH.'], // 가방
   'products-office-notebooks': ['..VVVVVVVVVVVV..', '.CVVVVVVVVVVVVW.', '..VVVVVVVVVVVVW.', '.CVVWWWWWWWWVVW.', '..VVWWWWWWWWVVW.', '.CVVVVVVVVVVVVW.', '..VVVKVVVVKVVVW.', '.CVVVKVVVVKVVVW.', '..VVPPVKKVPPVVW.', '.CVVVVVVVVVVVVW.', '..VVVVVVVVVVVVW.', '.CVVVVVVVVVVVVW.', '..VVVVVVVVVVVVW.', '...WWWWWWWWWWWW.'], // 스프링 노트
   'products-pets-toys': ['.OOO........OOO.', 'OOOOO......OOOOO', 'OOOOO......OOOOO', 'OOOOOOOOOOOOOOOO', '.OOOOOOOOOOOOOO.', '..OOKOOOOOOKOO..', '..OOKOOOOOOKOO..', '.OPPOOOKKOOOPPO.', 'OOOOOOOOOOOOOOOO', 'OOOOO......OOOOO', 'OOOOO......OOOOO', '.DDD........DDD.'], // 뼈다귀 장난감
+  // 여기부터는 물건 하나의 그림. 이름은 젠랭크 질문의 주소다
+  'home-decor-best-lighting-candle': ['.......SS.......', '......SOOS......', '......OYYO......', '......OYYO......', '.......KK.......', '..AAIIIKKIIIAA..', '...AIIIKKIIIA...', '...AGGGGGGGGA...', '...AGKGGGGKGA...', '...AGKGGGGKGA...', '...APPGKKGPPA...', '...AGGGGGGGGA...', '...AGGGGGGGGA...', '...ATTTTTTTTA...', '...AAAAAAAAAA...'], // 캔들: 유리컵, 심지, 불꽃
+  'home-decor-best-curtain': ['O..............O', 'OHHHHHHHHHHHHHHO', 'O.C..C....C..C.O', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.VQVKQVVVVQKVQV.', '.VQVKQVVVVQKVQV.', '.VQPPQVKKVQPPQV.', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.VQVVQVVVVQVVQV.', '.V.VV.VVVV.VV.V.'], // 암막 커튼: 봉, 고리, 세로 주름
+  'home-lighting-best-dining-light': ['......CCCC......', '.......CC.......', '.......CC.......', '.......CC.......', '......NNNN......', '....NNNNNNNN....', '...NNNNNNNNNN...', '..NNNKNNNNKNNN..', '..NNNKNNNNKNNN..', '.NNPPNNKKNNPPNN.', '.NNNNNNNNNNNNNN.', 'EEEEEEEEEEEEEEEE', '.....GYYYYG.....', '......YYYY......'], // 펜던트 조명: 천장에서 내려온 줄, 둥근 갓, 전구
+  'home-lighting-transactional-indirect-lighting': ['CCCCCCCCCCCCCCCC', 'CCWWWWWWWWWWWWCC', 'CCGGGKGGGGKGGGCC', 'CCGGPPGKKGPPGGCC', 'CCYYYYYYYYYYYYCC', '.C..............', '.C..............', '.CCCCCCCC.......', '........C.......', '.......HHH......', '.......C.C......'], // T5 간접조명: 길쭉한 등, 양 끝 마개, 전선
+  'fashion-bags-best-card-wallets': ['..AAAAAAAAA.....', '..AWWWAAAAA.....', '..AAAOOOOOOOOO..', '..AAAOWWWOOOOO..', '.LLLLLLLLLLLLLL.', '.LMMMMMMMMMMMML.', '.LLLLKLLLLKLLLL.', '.LLLLKLLLLKLLLL.', '.LLLPPLKKLPPLLL.', '.LLLLLLLLLLLLLL.', '.MLMLMLMLMLMLML.', '.LLLLLLLLLLLLLL.'], // 카드지갑: 위로 나온 카드 두 장, 박음질
 };
 export const KEYS = Object.keys(ART), SIDE = 18;
+export const keyOf = seat => ART[seat.slug] ? seat.slug : ART[seat.key] ? seat.key : KEYS[0]; // 물건 그림이 있으면 먼저, 없으면 분야 그림
 export const rects = key => { const a = ART[key] || ART[KEYS[0]]; return outline(grid(a, HAND, 1, 1 + Math.floor((16 - a.length) / 2))); }; // 18 x 18 칸
 
 // 젠랭크 답변에서 찾은 조건(seat.needs)을 물건의 말로. 물음으로만 쓴다: 그 조건이 없어서 안 팔렸다는 뜻이 아니다
@@ -25,9 +32,10 @@ export const ASKS = {
   '날짜 없는 만년형': '저 날짜 없는 만년형이에요?', 'A5 크기': '저 A5예요?', '속지 구성': '제 속지 몇 쪽이에요?', '월간·주간 구성': '저 월간, 주간 다 있어요?', '종이 품질': '제 종이 뒤에 안 비쳐요?', '10분 단위 칸': '저 10분 칸 있어요?', '종이': '제 종이 뒤에 안 비쳐요?', '과목별 칸': '저 과목별 칸 있어요?',
   '간식 넣는 칸': '저 간식 숨길 칸 몇 개예요?', '난이도 조절': '저 난이도 바꿀 수 있어요?', '소재': '저 뭘로 만들었어요?', '몸무게별 크기': '저 몇 kg 강아지까지 써요?', '고무 소재': '저 고무예요?', '삼킴 위험': '저 물어뜯어도 조각 안 떨어져요?', '실 풀림': '저 실 안 풀려요?', '면 소재': '저 천연 면이에요?',
 };
-const asking = ([t]) => `${ASKS[t] || `저 "${t}" 돼요?`} 공장에 안 물어보셨죠.`;
+export const ENDS = ['공장에 안 물어보셨죠.', '저도 몰라요. 공장에 물어봐 주세요.', '손님이 물으면 뭐라고 해요?', '주문 전에 물어보실 거죠?']; // 끝말은 돌아가며 바뀐다
+const asking = ([t], i) => `${ASKS[t] || `저 "${t}" 돼요?`} ${ENDS[i % ENDS.length]}`;
 // 누를 때마다 다음 말. 물을 조건을 공통 대사 사이에 섞는다. 단추 얘기는 정말 덮였을 때만
-export function lines({ left, needs, covered }) {
-  const own = (needs || []).map(asking), say = [...(covered ? ['보내기 단추요? 제 밑에 있어요.'] : []), ...(left > 1 ? [`밀지 마세요. 뒤에 ${left - 1}개 더 있어요.`] : []), '사장님, 저 언제 나가요?'], out = [];
+export function lines({ left, needs, covered, lap = 0 }) { // lap: 대사를 몇 바퀴 돌았나. 다음 바퀴에는 같은 물음에 다른 끝말이 붙는다
+  const own = (needs || []).map((x, i) => asking(x, lap * needs.length + i)), say = [...(covered ? ['보내기 단추요? 제 밑에 있어요.'] : []), ...(left > 1 ? [`밀지 마세요. 뒤에 ${left - 1}개 더 있어요.`] : []), '사장님, 저 언제 나가요?'], out = [];
   for (let i = 0; i < Math.max(own.length, say.length); i++) out.push(...own.slice(i, i + 1), ...say.slice(i, i + 1)); return out;
 }

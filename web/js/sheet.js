@@ -150,5 +150,5 @@ export function order(st, main = true) { // 세 장면(reply.js)과 계산서. m
   const at = st.at ?? (st.sheets?.length ? 2 : 0); // 계산서를 저장해 둔 사람은 이미 본 장면이다
   return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
   <section class="y1" id="wait" tabindex="-1" aria-labelledby="wait-t">${wait(st)}</section><section class="n2" id="said" tabindex="-1" aria-labelledby="said-t">${reply(st)}</section>
-  <div class="sheet1"><div class="slip" id="slip" tabindex="-1" aria-live="polite">${slip(st)}</div><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div></section>`;
+  <div class="sheet1"><details class="slipf" id="slipf" ${st.slipo ?? at < 2 ? 'open' : ''}><summary><b>첫 주문 계산서</b><span class="more">계산서 보기</span><span class="less">계산서 접기</span></summary><div class="slip" id="slip" tabindex="-1" aria-live="polite">${slip(st)}</div></details><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div></section>`;
 }
