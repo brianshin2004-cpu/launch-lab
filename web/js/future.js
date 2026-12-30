@@ -1,6 +1,6 @@
 // 미래 우체국: 계산서에 적은 주문으로 24개월을 살아 본 결과를 "2년 뒤의 내가 보낸 편지"로 바꾼다. 화면도 네트워크도 모른다.
 // 편지에 적는 숫자와 까닭은 모두 가상 장부(ledger)에서 읽는다. 장부에 없는 까닭은 적지 않는다. 글은 틀에 맞춰 쓰며 AI를 부르지 않는다.
-import { newGame, walk, MONTHS } from './engine.js';
+import { newGame, walk } from './engine.js';
 import { cfgOf, planOf, signalOf, thing, today, said, answer, LIMIT } from './order.js';
 import { MARKETS, RULES } from './markets.js';
 import { ownCash, funds, joyOf } from './state.js';

@@ -2,7 +2,6 @@
 import { h, raw, won, int, pct, tag } from './ui.js';
 import { ownCash, funds } from './state.js';
 import { HARD } from './markets.js';
-import { personSvg } from './pixel.js';
 import { animalImg } from './animals.js';
 import { josa } from './fmt.js';
 import { nicheOf } from './scout.js';

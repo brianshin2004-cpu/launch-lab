@@ -2,7 +2,7 @@
 import { page } from './places.js';
 import { h, raw, won, int, tag } from './ui.js';
 import { QUESTIONS, INTERESTS, STYLES, STEPS, CEO, STATS, recommend, match, itemOf, kindName, TACTICS } from './quiz.js';
-import { personSvg, shopSvg, iconSvg, townSvg, sceneSvg, faceSvg, LOOKS } from './pixel.js';
+import { personSvg, shopSvg, iconSvg, townSvg, sceneSvg, LOOKS } from './pixel.js';
 import { ANIMALS } from './animals.js';
 import { TYPES, MONEY } from './guide.js';
 import { coach, here } from './tour.js';

@@ -5,7 +5,6 @@ import { paint } from './pixel.js';
 import { text, unb } from './quiz.js';
 import { LIMIT, thing } from './order.js';
 import { SIDE, keyOf, lines, rects } from './goods.js';
-import { josa } from './fmt.js';
 import { sound } from './sound.js';
 
 export const MOST = 100; // 화면에 그리는 수. 글자에는 진짜 개수를 적는다
