@@ -82,3 +82,5 @@ export function sample(seat, o, best, name) {
   const L = (seat.needs || []).map(([k]) => RULES[k]).filter(Boolean), cost = Math.round(o.cost * 1.05 / 100) * 100, moq = Math.max(50, Math.ceil((best || 0) * 2 / 50) * 50), good = L.length > 1 ? L[0].good : '', vague = (L.length > 1 ? L[1] : L[0])?.vague;
   return [`${name} 공급 안내`, `단가 ${cost.toLocaleString('ko-KR')}원, 최소 주문 ${moq}개`, good, vague, '주문 후 7일 이내 출고'].filter(Boolean).join('\n');
 }
+// 최소 수량이 많을 때 값을 깎아 달라는 글. price 는 order.js mostCost 가 센 값
+export const haggle = (name, moq, price, best) => `안녕하세요. 보내 주신 ${name} 설명 잘 읽었습니다.\n최소 수량이 ${moq.toLocaleString('ko-KR')}개라고 하셨는데, 처음 파는 물건이라 ${moq.toLocaleString('ko-KR')}개를 받으려면 한 개 값이 ${price.toLocaleString('ko-KR')}원 이하여야 합니다.\n이 값에 가능한가요? 어려우면 ${best.toLocaleString('ko-KR')}개 정도로 먼저 주문할 수 있는지 알려 주세요.`;

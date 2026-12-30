@@ -411,19 +411,20 @@ class T(unittest.TestCase):
     def test_front_opens_with_the_reply_scenes(self):
         """스크립트가 돌기 전의 첫 HTML에도 세 장면이 순서대로 있고, 장면의 수량이 계산서와 같다"""
         h = self.html["/"][2]
-        at = [h.index(x) for x in ("밤 11:40", "내일 첫 재고,<br>몇 개 주문할까?", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', "아직 보내지 마.", "가지만 확인할게요", 'id="slip"', 'id="fact"')]
+        at = [h.index(x) for x in ("내일 첫 재고,<br>몇 개 주문할까?", "밤 11:40", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', "아직 보내지 마.", "가지만 확인할게요", 'id="slip"', 'id="fact"')]
         self.assertEqual(at, sorted(at))
-        best = re.search(r'내일은</span> <svg[^>]*aria-label="(\d+)"', h)[1]
+        best = re.search(r'내일은</span> <b class="dg">(\d+)</b>', h)[1]
         self.assertIn(f">{best}개요.</h2>", h)
         self.assertIn("첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다", h)
 
     def test_home_style_keeps_its_own_rules(self):
-        """web/css/home.css 첫머리에 적은 규칙을 스스로 지킨다: 그림자와 둥근 모서리 없음, 본문 글씨 세 크기, 색 채운 단추 하나"""
+        """web/css/home.css 첫머리에 적은 규칙을 스스로 지킨다: 그림자와 둥근 모서리 없음, 본문 글씨 세 크기, 픽셀 글꼴 세 크기, 색 채운 단추 하나"""
         css = (Path(pages.__file__).resolve().parent.parent / "web/css/home.css").read_text("utf8")
         self.assertEqual(set(re.findall(r"box-shadow:([^;}]+)", css)), {"none"})
         self.assertNotRegex(css, r"border-radius|gradient")
-        small = {int(x) for x in re.findall(r"font-size:(\d+)px", css) if int(x) < 26}
-        self.assertLessEqual(small, {13, 16, 20})
+        self.assertIn("--s:13px;--m:16px;--l:20px", css); body, pix = {"var(--s)", "var(--m)", "var(--l)", "20px"}, {"24px", "36px", "48px"}
+        self.assertLessEqual({x.replace("!important", "") for x in re.findall(r"font-size:([^;}]+)", css)}, body | pix)
+        for rule in re.findall(r"[^{}]*\{[^{}]*font-family:var\(--pix\)[^{}]*\}", css): self.assertIn(re.search(r"font-size:([^;}]+)", rule)[1], pix, rule)
         h = self.html["/"][2]
         for part in (h[h.index('class="n1"'):h.index('id="wait"')], h[h.index('id="wait"'):h.index('id="said"')], h[h.index('id="said"'):h.index('class="sheet1"')]):
             self.assertEqual(part.count('class="cta'), 1)

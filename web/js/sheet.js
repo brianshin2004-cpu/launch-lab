@@ -10,12 +10,7 @@ import { mailOf } from './post.js';
 import { night, ring, quick, wait, reply } from './reply.js';
 import { empty } from './states.js';
 
-// 직접 그린 픽셀 숫자 (한 칸 5 x 7). 글꼴 파일을 받지 않아도 어느 휴대폰에서나 같은 모양이다
-const DIGIT = ['01110100011000110001100011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100011000011110100011000101110', '11111000010001000100001000010000100', '01110100011000101110100011000101110', '01110100011000101111000011000101110'];
-export function digits(n) {
-  const s = String(n), px = [...s].flatMap((c, i) => [...DIGIT[c]].flatMap((b, k) => b === '1' ? [`M${i * 6 + k % 5} ${Math.floor(k / 5)}h1v1h-1z`] : [])).join('');
-  return raw(`<svg class="dg" viewBox="0 0 ${s.length * 6 - 1} 7" style="aspect-ratio:${s.length * 6 - 1}/7" role="img" aria-label="${s}" shape-rendering="crispEdges"><path d="${px}" fill="currentColor"/></svg>`);
-}
+export const digits = n => h`<b class="dg">${int(n)}</b>`; // 큰 숫자는 제목과 같은 픽셀 글꼴
 // 선반: 상자 하나는 주문의 10분의 1. 달이 갈수록 비어 간다
 function shelf(n, mid) {
   const left = [n, ...mid.slice(0, 6).map(x => Math.max(0, n - x))], say = left.map((x, i) => i ? `${i}달 뒤 ${int(x)}개` : `처음 ${int(x)}개`).join(', ');
@@ -64,6 +59,11 @@ export const hadOf = (st, seat) => { const L = st.had?.[seat.slug]; return Array
 export const hadSay = (st, seat) => { const n = hadOf(st, seat), all = seat.needs.length; return n ? `${all}개 중 ${n}개 확인` : '된다는 답을 받으면 표시하세요'; };
 const apart = s => s.nn[1] * 3 < s.of * 2; // 조건과 같은 잣대: 셋 중 둘이 함께 부른 이름이 없으면 갈렸다고 한다
 // 공급처가 보낸 설명을 붙여 넣으면 빠진 조건을 찾는다(check.js). 글은 이 화면에만 있고 저장하지 않는다
+const bulk = (o, a, c) => { // "100개부터만 돼요": 그 수량을 받아도 되는 한 개 값
+  const n = c.moq, most = O.mostCost(o, a, n), now = c.cost || o.cost, left = a.row(n).left;
+  return h`<div class="moq"><p><b>최소 수량 ${int(n)}개는 내일 주문해도 되는 ${int(a.best)}개보다 많습니다.</b> ${most < 100 ? '한 개 값을 아무리 깎아도 석 달 안에는 돈이 빕니다. 더 적게 되는지만 물어보세요.' : now <= most ? `한 개 ${int(now)}원이면 석 달 뒤 돈은 비지 않지만 ${int(left)}개가 창고에 남습니다.` : h`${int(n)}개를 받으려면 <b>한 개 값이 ${int(most)}원 이하여야 합니다.</b> 그래야 석 달 안에 돈이 비지 않습니다. 그때도 ${int(left)}개는 남습니다.`} ${tag('calc')}</p>
+  ${most >= 100 && now > most ? h`<button type="button" class="pbtn" data-act="haggle">깎아 달라는 글 복사</button>` : ''}${n !== o.n && O.fix('n', n) === n ? h`<button type="button" class="link" data-act="setn" data-id="${n}">${int(n)}개를 주문하면?</button>` : ''}</div>`;
+};
 const SAY = { yes: '적혀 있음', part: '더 물어보기', no: '안 된다고 적힘', miss: '안 적혀 있음' };
 export function checked(st) {
   const { o, seat, a } = solve(st), t = st.sup?.[seat.slug] || '', c = check(t, seat, o); if (!c) return '';
@@ -71,7 +71,7 @@ export function checked(st) {
   return h`${st.supeg?.[seat.slug] === t ? h`<p class="tiny"><b>지어낸 예시 글입니다.</b> 받은 글로 바꿔 붙여 넣으세요.</p>` : ''}<p class="sup-n"><b>${c.rows.length}가지 중 ${yes}가지가 적혀 있습니다.</b>${over ? ` 글이 길어 앞 ${int(MAX)}자만 읽었습니다.` : ''}</p>
   <ul class="sup-l">${c.rows.map(r => h`<li class="s-${r.s}"><b>${r.k}</b><span>${SAY[r.s]}</span>${r.q ? h`<q>${r.q[0]}<mark>${r.q[1]}</mark>${r.q[2]}</q>` : ''}</li>`)}</ul>
   ${c.cost && c.cost !== o.cost && O.fix('cost', c.cost) === c.cost ? h`<p>설명의 한 개 값은 ${int(c.cost)}원, 계산서에 넣은 값은 ${int(o.cost)}원입니다. <button type="button" class="link" data-act="setcost" data-id="${c.cost}">${int(c.cost)}원으로 다시 계산</button></p>` : ''}
-  ${c.moq > best && best > 0 ? h`<p><b>최소 수량 ${int(c.moq)}개는 내일 주문해도 되는 ${int(best)}개보다 많습니다.</b> 더 적게 주문할 수 있는지도 아래 글에 넣었습니다.${c.moq !== o.n && O.fix('n', c.moq) === c.moq ? h` <button type="button" class="link" data-act="setn" data-id="${c.moq}">${int(c.moq)}개를 주문하면?</button>` : ''}</p>` : ''}
+  ${c.moq > best && best > 0 ? bulk(o, a, c) : ''}
   ${L.length ? h`<button type="button" class="pbtn go" data-act="askmiss">빠진 것만 물어볼 글 복사<small>질문 ${L.length}개</small></button>` : '<p>물어볼 것이 남지 않았습니다. 적힌 내용이 맞는지는 견본을 받아 확인하세요.</p>'}`;
 }
 const supply = (st, seat) => h`<details class="sup" data-fold="sup" ${st.folds?.sup ? 'open' : ''}><summary>공급처 설명을 받았다면: 빠진 조건 찾기</summary><div><label for="suptext">받은 설명이나 견적 글을 붙여 넣으세요</label><textarea id="suptext" rows="5" autocomplete="off" spellcheck="false">
@@ -99,13 +99,13 @@ export function heard(st) {
 }
 
 const field = (o, k, t, unit, step) => h`<div class="f"><label for="o-${k}">${t}</label><div class="unit"><input id="o-${k}" data-ord="${k}" type="number" inputmode="numeric" min="${O.LIMIT[k][0]}" max="${O.LIMIT[k][1]}" step="${step}" value="${o[k]}"><span>${unit}</span></div></div>`;
-export const orderSum = st => { const { o, seat } = solve(st); return `광고비 ${o.ads ? `월 ${won(o.ads)}` : '없음'}, 비슷한 물건 값${o.ref === O.fresh(seat).ref ? '(가정)' : ''} ${int(o.ref)}원. 바꾸기`; }; // 우리가 정한 출발값이면 가정이라고 적는다
+export const orderSum = st => { const { o } = solve(st); return `${int(o.cost)}원에 사서 ${int(o.price)}원에 팜${o.ads ? `, 광고비 월 ${won(o.ads)}` : ''}. 바꾸기`; };
+export const refSay = st => { const { o, seat } = solve(st); return `비슷한 물건 값 ${int(o.ref)}원${o.ref === O.fresh(seat).ref ? '(가정)' : ''}`; }; // 우리가 정한 출발값이면 가정이라고 적는다
 export function form(st) { // 공장에 보낼 답장처럼 생긴 입력칸. 네 값 가운데 무엇을 바꿔도 아래 답(#quick)과 계산서가 바로 바뀐다
   const s = solve(st); if (!s) return ''; const { o } = s, cats = [...new Map(st.seats.map(x => [x.key, x.cat]))];
   return h`<form class="ord-f mymsg" id="orderform" novalidate><div class="f what"><label for="o-ask">물건</label><select id="o-ask" data-ord="ask">${cats.map(([k, name]) => h`<optgroup label="${name}">${st.seats.filter(x => x.key === k).map(x => h`<option value="${x.slug}" ${x.slug === o.ask ? 'selected' : ''}>${O.thing(x.text)}</option>`)}</optgroup>`)}</select></div>
   <div class="qty"><button type="button" data-act="addn" data-id="-10" aria-label="10개 줄이기">-</button><span><input id="o-n" data-ord="n" type="number" inputmode="numeric" min="1" max="5000" value="${o.n}" aria-label="주문할 수량"><b aria-hidden="true">개요</b></span><button type="button" data-act="addn" data-id="10" aria-label="10개 늘리기">+</button></div>
-  <div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}</div>
-  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(st)}</summary><div class="pairs">${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p></details></form>`;
+  <details data-keep="more" ${st.more ? 'open' : ''}><summary id="ordsum">${orderSum(st)}</summary><div class="pairs">${field(o, 'cost', '한 개 사 오는 값', '원', 100)}${field(o, 'price', '한 개 파는 값', '원', 100)}${field(o, 'ads', '한 달 광고비', '원', 10000)}${field(o, 'ref', '비슷한 물건의 보통 값', '원', 100)}</div><p class="hint">적힌 값은 출발값입니다. 내 값으로 바꾸세요. ${tag('guess')}</p></details></form>`;
 }
 
 // 보관한 계산서: 주문한 뒤 다시 와서 볼 것
@@ -122,6 +122,12 @@ function sheet(x, st) {
   ${remind(x, t)}${mailOf(x, st)}<form class="soldf" data-id="${id}" novalidate><div class="f"><label for="s-${id}">지금까지 팔린 수</label><input id="s-${id}" name="sold" type="number" inputmode="numeric" min="0" max="${x.n}" value="${x.sold ?? ''}"></div><div class="f"><label for="d-${id}">팔기 시작한 날</label><input id="d-${id}" name="from" type="date" max="${O.today()}" value="${x.from}"></div><button class="btn">적기</button></form>
   ${name ? h`<p class="tiny">${fresh && w ? h`<b>AI 답변의 첫 자리가 새로 측정됐습니다.</b> ${O.said(x.week)} 주 ${name} ${said}/${asked}, ${O.said(now.week)} 주 ${w[0]} ${w[2]}/${w[3]}.` : h`AI 답변의 첫 자리는 ${name} ${said}/${asked} (${O.said(x.week)} 주). 새 측정은 ${O.said(O.sunday(O.today()))} 일요일부터 나옵니다. <a href="${page('sunday.ics')}">달력에 넣기</a>`} ${tag('real')} ${src('q', x.ask, '원본')}</p>` : ''}
   <button type="button" class="link tiny" data-act="droporder" data-id="${id}" aria-label="${x.name} ${x.n}개 계산서 지우기">지우기</button></article>`;
+}
+// 답장을 보내고 나갔던 사람이 다시 왔을 때 맨 위: 답이 왔는지, 주문했다면 몇 개 팔렸는지. 이번에 막 저장한 것은 아직 묻지 않는다
+export function due(st) {
+  const x = (st.sheets || [])[0], id = x && O.idOf(x); if (!x || st.fix || x.sold != null || !st.came?.includes(id) || !(st.seats || []).some(s => s.slug === x.ask)) return '';
+  return st.bought?.includes(id) ? h`<section class="due1" aria-label="지난 주문"><p><b>${x.name} ${int(x.n)}개, 몇 개나 팔렸나요?</b></p><button type="button" class="pbtn go" data-act="tosold" data-id="${id}">팔린 수 적기</button></section>`
+    : h`<section class="due1" aria-label="지난 답장"><p><b>${x.name} ${int(x.n)}개, 박 공장장 답이 왔나요?</b></p><button type="button" class="pbtn go" data-act="gotreply" data-id="${id}">받은 글 붙여 넣기</button><button type="button" class="ln" data-act="tosold" data-id="${id}">주문했어요. 팔린 수 적기</button></section>`;
 }
 export function book(st) { const L = st.sheets || []; return L.length ? h`<section class="book1" id="orders"><h2>내 계산서</h2>${L.slice(0, 3).map(x => sheet(x, st))}${L.length > 3 ? h`<details data-keep="olds" ${st.olds ? 'open' : ''}><summary>지난 계산서 ${L.length - 3}개 더 보기</summary><div class="book1">${L.slice(3).map(x => sheet(x, st))}</div></details>` : ''}</section>` : ''; }
 

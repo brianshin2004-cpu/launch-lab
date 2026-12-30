@@ -7,7 +7,7 @@ import { page } from './places.js';
 import { personSvg } from './pixel.js';
 import { ANIMALS } from './animals.js';
 import { duskSvg, nightSvg } from './night.js';
-import { solve } from './sheet.js';
+import { solve, refSay } from './sheet.js';
 import * as O from './order.js';
 
 const pic = s => raw(String(s)), src = (slug, t, k = 'q') => h`<a href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
@@ -25,15 +25,16 @@ export function plan(st) {
 }
 
 // ---- 첫째 장면: 밤 11:40
-export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}<p class="clock">밤 11:40</p>${title}${text}${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
-export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop: false }))}<p><span>박 공장장</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>`;
+export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}${title}${text}${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
+export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop: false }))}<p><span>박 공장장, 밤 11:40</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>`;
 // 값을 바꿀 때마다 바로 바뀌는 줄
 export function quick(st) {
   const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p;
   return h`${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
-  <button type="button" class="cta" data-act="waitup">이대로 답장하기</button><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
-  <p class="small1">100번 돌린 가운데 값. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
+  <button type="button" class="cta" data-act="waitup">이대로 답장하기</button>
+  <div class="nx">${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}<p>${O.said(O.sunday(O.today()))} 일요일에 AI 답변을 새로 잽니다 <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p></div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
+  <p class="small1">100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 
 // ---- 둘째 장면: 노을 속 2년 뒤의 내가 끼어든다. 더미는 바로 앞에서 봤으므로 다시 그리지 않고, 두 수량의 돈만 크게 견준다

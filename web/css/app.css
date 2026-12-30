@@ -389,3 +389,8 @@ dialog:has(.mo){max-height:calc(100dvh - 20px)}dialog:has(.cine){background:#1d2
 .fold1>summary{font-weight:700;font-size:15.5px;min-height:44px;padding:10px 0;color:var(--ink)}@media(min-width:701px){.fold1[open]:not(.fh)>summary{display:none}}@media(min-width:901px){.fh[open]>summary{display:none}}
 .idx{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.65}
 @media(max-width:700px){.bar.slim nav{grid-auto-columns:auto;justify-content:space-evenly}.bar.slim nav a,.bar.slim nav button{padding-inline:4px}}
+
+/* 픽셀 글꼴은 12의 배수(24, 36, 48px)에서만 획이 고르다. 그보다 작은 이름표와 숫자는 본문 글꼴로 쓴다 */
+.hero h1,.end h1,.home .h1{font-size:48px}.lvup b,.qbody h1,.card1 h1,.verdict h1,.head h1,.doc h1{font-size:36px}.mo h2,.end-n h2,.evb h2,.scouth h2,.news h2,.play .card>h2,.dl h2,.logo{font-size:24px}
+.case-h b,.slip-h b,.flash>p:first-child,.eve-f b,.hud b{font-family:inherit;letter-spacing:0}
+@media(max-width:700px){.hero h1,.end h1,.home .h1{font-size:36px}.qbody h1,.card1 h1,.verdict h1,.head h1,.doc h1{font-size:24px}.logo,.bar.slim .logo{font-family:inherit;font-size:16px;font-weight:800}}

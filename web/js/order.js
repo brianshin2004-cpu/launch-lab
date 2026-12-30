@@ -76,6 +76,8 @@ export const sunday = d => plus(d, 7 - new Date(Date.parse(d)).getUTCDay()); // 
 export const said = (d, now = today()) => { const [y, m, x] = d.split('-'); return `${y !== now.slice(0, 4) && Math.abs(days(now, d)) > 60 ? `${y}년 ` : ''}${+m}월 ${+x}일`; }; // 올해가 아니면 연도를 붙인다. 두 달 안쪽이면 헷갈리지 않으므로 뺀다 (12월 30일에 보는 1월 3일)
 export function sheets(box = store()) { try { const L = JSON.parse(box.getItem(KEY)); return Array.isArray(L) ? L.filter(good) : []; } catch { return []; } }
 function put(L, box) { try { box.setItem(KEY, JSON.stringify(L)); return true; } catch { return false; } }
+// 최소 수량을 그대로 받아도 석 달 안에 돈이 비지 않는 가장 비싼 한 개 값. 사 오는 값은 팔리는 수를 바꾸지 않으므로 석 달 돈을 수량으로 나눠 더하면 나온다
+export const mostCost = (o, a, n) => Math.floor((o.cost + a.row(n).money / n) / 10) * 10;
 export const idOf = x => `${x.at}|${x.ask}`;
 export function keep(o, seat, a, box = store(), now = today()) { // 같은 날 같은 물건이면 고쳐 쓰되, 적어 둔 팔린 수는 남긴다
   const old = sheets(box).find(y => y.at === now && y.ask === o.ask);

@@ -22,7 +22,7 @@ import { VOICE } from './quips.js';
 import { buzzOf, canBuzz } from './buzz.js';
 import * as Notes from './notes.js';
 import * as O from './order.js';
-import { check, lack, askback, sample } from './check.js';
+import { check, lack, askback, sample, haggle } from './check.js';
 import * as F from './future.js';
 import { turn } from './ceo.js';
 import { tourAt, spent } from './tour.js';
@@ -36,12 +36,12 @@ const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.fix ? st.mineOrder : st.order, last: st.last, since: st.since, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.fix ? st.mineOrder : st.order, last: st.last, since: st.since, bought: st.bought, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork })); } catch { /* 저장 공간이 없어도 계속 */ } }
 function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.game && !['cash', 'month', 'energy', 'quality', 'stock'].every(k => Number.isFinite(st.game[k]))) wipe(); /* 숫자가 망가진 판은 이어 갈 수 없다 */ if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
 // 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
 function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [], fork: null }, all ? { me: null, friend: null, rival: null, invite: null, gift: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
 // 서버가 HTML에 넣어 둔 젠랭크 자료. 따로 받지 않으므로 첫 계산이 바로 나온다
-function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } if (st.seats.length) st.order = O.mend(st.order, st.seats); /* 첫 그림을 그리기 전에 값을 고쳐도 받을 수 있게 */ st.sheets = O.sheets(); st.mail = F.mails(); }
+function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } if (st.seats.length) st.order = O.mend(st.order, st.seats); /* 첫 그림을 그리기 전에 값을 고쳐도 받을 수 있게 */ st.sheets = O.sheets(); st.came = st.sheets.map(O.idOf); st.mail = F.mails(); }
 function visited() { /* 지난번에 본 물건에 새 측정이 나왔으면 그날 하루 맨 위에 알린다. 이름과 횟수만 이 브라우저에 남는다 */ const p = st.last, x = p && st.seats.find(s => s.slug === p.ask), day = O.today(); if (x && x.week > p.week) st.since = { ...p, day }; else if (st.since?.day !== day) st.since = null; }
 const keepLast = () => { if (st.screen === 'home' && !st.fix && st.seats?.length) try { st.last = V.mark(st); } catch { /* 계산할 수 없으면 남기지 않는다 */ } };
 function swap(id, view) { // 달라진 칸만 다시 그리고, 누르던 단추에 초점을 돌려준다
@@ -300,7 +300,10 @@ const ACT = {
   sheetup: () => { stage(2); show('#slip', '#slip'); }, askfirst: () => { stage(2); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
   agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; stage(2); reorder(); show('#said'); },
   copyreply: d => { const n = O.fix('n', d.id); if (n !== st.order.n) { st.order.n = n; reorder(); } return ACT.letter(); },
-  paste: () => { Object.assign(st.folds ||= {}, { sup: true, needs: true }); const e = $('.sup'); if (!e) return; $('#needs').open = e.open = true; show('.sup', '#suptext'); },
+  gotreply: d => { const x = st.sheets.find(y => O.idOf(y) === d.id); if (!x) return; if (!st.seats.some(s => s.slug === x.ask)) return toast(GONE); st.order = O.mend(x, st.seats); reorder(); ACT.paste(); },
+  tosold: d => { st.bought = [...new Set([...(st.bought || []), d.id])].slice(-O.MOST); save(); draw(true); const e = document.getElementById(`s-${d.id}`); e?.closest('article').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); e?.focus({ preventScroll: true }); },
+  haggle: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o); if (!c?.moq) return resup(); const t = haggle(O.thing(seat.text), c.moq, O.mostCost(o, a, c.moq), a.best); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('값을 깎아 달라는 글', t)); } },
+  paste: () => { stage(2); Object.assign(st.folds ||= {}, { sup: true, needs: true }); const e = $('.sup'); if (!e) return; $('#needs').open = e.open = true; show('.sup', '#suptext'); },
   setn: d => { st.order.n = O.fix('n', d.id); reorder(); }, addn: d => { const n = st.order.n, k = +d.id; st.order.n = O.fix('n', k < 0 ? (n > 10 ? Math.ceil(n / 10) * 10 - 10 : n - 1) : n < 10 ? n + 1 : Math.floor(n / 10) * 10 + 10); reorder(); },
   askmiss: async () => { const { o, seat, a } = V.solve(st), c = check(st.sup?.[seat.slug], seat, o), L = c ? lack(c, st.had?.[seat.slug], a.best) : []; if (!L.length) return resup(); const t = askback(o, O.thing(seat.text), L); try { await navigator.clipboard.writeText(t); toast('글을 복사했습니다. 공급처에 붙여 넣으세요'); } catch { open(h2p('공급처에 다시 물어볼 글', t)); } },
   supeg: () => { const { o, seat, a } = V.solve(st), t = sample(seat, o, a.best, O.thing(seat.text)), old = st.sup?.[seat.slug]; if (old?.trim() && old !== st.supeg?.[seat.slug]) return toast('붙여 넣은 글이 있습니다. 먼저 지우고 눌러 주세요'); (st.supeg ||= {})[seat.slug] = (st.sup ||= {})[seat.slug] = t; $('#suptext').value = t; resup(); },
