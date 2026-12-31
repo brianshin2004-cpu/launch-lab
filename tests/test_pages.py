@@ -523,6 +523,11 @@ class T(unittest.TestCase):
         x = market.seats([(key, new)])[0]; self.assertEqual([q["was"][0] for q in x["asks"] if "was" in q], [q["week"] for q in old["questions"] if q["brands"]]); self.assertFalse(any("was" in q for q in market.seats([(key, market.load()[key])])[0]["asks"])); self.assertEqual(market.since({"questions": [dict(changed)]}, None)["questions"][0]["slug"], changed["slug"])
         c = market.load()[key]; m = market.changes(c); self.assertEqual(market.seats([(key, c)])[0]["shift"], [m["moved"], len(m["top"]), m["before"]]); self.assertNotIn("shift", market.seats([(key, {**c, "week": week})])[0]); self.assertNotIn("shift", market.seats([(key, {**c, "moves": None})])[0])
 
+    def test_long_menu_uses_short_names_between_phone_and_desktop(self):
+        """게임을 시작해 메뉴가 늘면 701~880px에서 넘쳐 스크롤 막대가 생겼다"""
+        css = (ROOT / "web/css/app.css").read_text("utf8"); self.assertIn("@media(min-width:701px) and (max-width:880px){.bar:has(.menu1) nav:has(>:nth-child(4)) .lg{display:none}", css)
+        self.assertIn('class="menu1"', (ROOT / "web/js/screens.js").read_text("utf8"))
+
     def test_saved_names_are_not_shared_by_two_uses(self):
         """화면 상태(st)의 이름 하나를 두 곳에서 다른 뜻으로 쓰면 한쪽이 다른 쪽을 지운다"""
         js = {f.name: f.read_text("utf8") for f in (ROOT / "web/js").glob("*.js")}; main = js["main.js"]
