@@ -95,7 +95,11 @@ def names(L, room=36):
     return ", ".join(out)
 
 
-def head(path, title, desc, image="og-bury.png", extra="", base=""):
+# 첫 화면의 꾸밈 가운데 표시해 둔 토막. 꾸밈 파일보다 먼저 보이게 HTML에 함께 넣고, 같은 규칙이 뒤에 오는 파일에 그대로 있다
+FIRST_CSS = "\n".join(x.strip() for x in re.findall(r"(?s)/\* 첫 HTML에도 넣음: 시작[^*]*\*/(.*?)/\* 첫 HTML에도 넣음: 끝 \*/", (ROOT / "web/css/home.css").read_text("utf8")))
+
+
+def head(path, title, desc, image="og-bury.png", extra="", base="", first=""):
     title = title.removesuffix(" | Launch Lab") if len(title) > 40 else title  # 긴 제목은 뒤가 잘린다. 사이트 이름은 검색엔진이 따로 보여 준다
     here = SITE + (path if path != "/" else "/")
     return f"""<meta charset="utf-8">
@@ -120,7 +124,7 @@ def head(path, title, desc, image="og-bury.png", extra="", base=""):
 <link rel="icon" href="{base}icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{base}icon-192.png">
 <link rel="preload" href="{base}font/galmuri11-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}css/app.css">
+{first}<link rel="stylesheet" href="{base}css/app.css">
 {"".join(f'<meta name="{k}" content="{e(v)}">{chr(10)}' for k, v in OWNER if v) if path == "/" else ""}{extra}"""
 
 
@@ -426,19 +430,15 @@ class Pages:
 
     # ---- 게임 화면
     def spot(self):
-        """첫 화면 아래: 지금 AI가 추천하는 브랜드. 게임에서 겨루는 상대이기도 하다"""
+        """첫 화면 아래: 물건과 분야마다 제 페이지로 가는 목록. 브랜드 순위와 주인 없는 질문은 제 페이지에 모두 있어 길만 놓는다"""
         if not self.cats():
             return ""
-        cards = "".join(f"""<li><h3><a href="{self.links}{url('market', market.slug_of(k))}">{e(c['name'])}</a></h3><ol>{''.join(f'<li><a href="{self.links}{url("brands", b["slug"])}">{e(b["name"])}</a> <span class="sub num">{b["mentions"]}/{b["trials"]}</span></li>' for b in c['brands'][:3])}</ol>
-<p class="tiny sub">난이도 {market.difficulty(c) * 100:.0f}점, {level(market.difficulty(c))}. {day(c['week'])} 주 {gr('c', k, '젠랭크 원본')}</p></li>""" for k, c in self.cats())
-        lead, idx = self.lead(3), "".join(f'<li><a href="{self.links}{url("market", market.slug_of(k))}"><b>{e(c["name"])}</b></a> ' + ", ".join(f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>' for q in c["questions"]) + "</li>" for k, c in self.cats())
-        head = re.search(r"<h2>(.*?)</h2>", lead)
-        lead = f'<details class="more1"><summary>{head[1]}</summary>{lead.replace(head[0], "", 1)}</details>' if head else ""
-        total = sum(len(c["questions"]) for _, c in self.cats())
-        own = f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건과 분야마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다.</p><ul class="idx">{idx}</ul></details>""" if total else ""
-        free = self.free(4)
-        free = f'<details class="more1"><summary>많이 찾는데 아직 주인 없는 질문</summary>{free}</details>' if free else ""
-        return f"""{own}{lead}{free}<details class="more1"><summary>지금 AI가 추천하는 브랜드 (분야 {len(self.cats())}개)</summary><h2>지금 AI가 추천하는 브랜드가 내 경쟁자입니다</h2><p class="sub">숫자는 최근 4주 동안 AI 답변 가운데 그 이름이 나온 횟수이고, 순서는 AI마다 비중을 둔 젠랭크 순위입니다. 분야를 누르면 새 가게가 들어갈 틈이 있는지 볼 수 있습니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p><ul class="spot">{cards}</ul></details>"""
+        idx = "".join(f'<li><a href="{self.links}{url("market", market.slug_of(k))}"><b>{e(c["name"])}</b></a> ' + ", ".join(f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>' for q in c["questions"]) + (f""" / 분야 1위 <a href="{self.links}{url('brands', c['brands'][0]['slug'])}">{e(c['brands'][0]['name'])}</a>""" if c["brands"] else "") + f" {gr('c', k, '원본')}</li>" for k, c in self.cats())
+        week = day(max(c["week"] for _, c in self.cats()))
+        total, free = sum(len(c["questions"]) for _, c in self.cats()), market.empty(self.cats())["free"]
+        own = f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건, 분야, 브랜드마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다. {week} 주까지 측정, 출처 GenRank.com</p><ul class="idx">{idx}</ul></details>""" if total else ""
+        road = [("/market", f"분야 {len(self.cats())}개의 AI 추천 브랜드")] + ([("/ask-again", "다시 물으면 바뀌는 이름")] if market.turnover(self.cats()) else []) + ([("/market#leaders", "분야 1위와 질문 1위가 다른 물건")] if self.lead(3) else []) + ([("/empty-seats", f"많이 찾는데 아직 주인 없는 질문 {len(free)}개")] if free else [])
+        return f"""{own}<p class="lns">{''.join(f'<a class="ln" href="{self.links}{p}">{t}</a>' for p, t in road)}</p>"""
 
     def shell(self, name):
         title, desc, image = GAME[name]
@@ -453,7 +453,7 @@ class Pages:
         return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
-{head(f'/{name}', title, desc, image, '<link rel="stylesheet" href="css/home.css">' + chr(10) + PRELOAD["main.js"] + chr(10) + ld({"@graph": [about] if name else [site, about]}))}
+{head(f'/{name}', title, desc, image, '<link rel="stylesheet" href="css/home.css">' + chr(10) + PRELOAD["main.js"] + chr(10) + ld({"@graph": [about] if name else [site, about]}), first=f"<style>{chr(10)}{FIRST_CSS}{chr(10)}</style>{chr(10)}")}
 </head>
 <body>
 <header id="top">{S['top']}</header>

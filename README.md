@@ -56,6 +56,12 @@ python3 server/server.py
 
 **AI가 이번 주에 부른 이름은 절반쯤이 지난 3주에 안 부르던 이름입니다. 그런데 말하는 조건은 AI끼리 겹칩니다.** 이번 주에 AI가 부른 이름을 따라 주문하면, 물건이 도착할 때는 그 AI도 부르지 않는 이름일 수 있습니다. 답변 원문을 이름과 조건마다 다시 세어야 나오는 값입니다.
 
+```
+GET /api/v2/questions/home-lighting-best-mood-light/results   AI 6곳의 답변 원문
+shared/market.json   "said": [["밝기 조절", 6], ["무선 충전식", 6], ["따뜻한 빛", 6]]   server/market.py needs 가 셈
+첫 화면의 답장        "밝기를 몇 단계로 조절할 수 있나요?"
+```
+
 | 직접 센 것 (물건 24개, 2026년 12월 27일 주까지) | 결과 |
 |---|---|
 | 이번 주에 부른 이름 가운데 그 AI가 지난 3주에 안 부르던 이름 | 888번 중 **436번 (49%)** |
@@ -75,11 +81,11 @@ python3 server/server.py
 
 | 휴대폰에서 잰 값 (폭 390) | 값 |
 |---|---|
-| 390×664 첫 화면에서 답과 단추 | 스크롤 없이 보임 (답 522~570px, 단추 607~659px) |
+| 390×664 첫 화면에서 답과 단추 | 스크롤 없이 보임 (답 522~570px, 단추 606~658px) |
 | 가로 넘침 (폭 320, 360, 390, 412) | 0px |
 | 가장 작은 글자, 가장 낮은 단추, 가장 낮은 명암비 | 13px, 44px, 4.81:1 |
 
-규칙은 `web/css/home.css` 첫머리에 적혀 있고 `tests/test_pages.py`가 확인합니다. 넓은 화면은 [1-order.jpg](docs/screens/1-order.jpg)입니다.
+규칙은 `web/css/home.css` 첫머리에 적혀 있고 `tests/test_pages.py`가 확인합니다. 색, 글씨, 단추, 휴대폰 배치는 꾸밈 파일이 늦게 와도 보이게 첫 HTML의 `<style>`에도 넣었습니다. 넓은 화면은 [1-order.jpg](docs/screens/1-order.jpg)입니다.
 
 ## 빈 결과, 느린 응답, 오류
 
@@ -91,6 +97,15 @@ python3 server/server.py
 | 빈 결과 | 비어 있어 계산하지 못한다는 말과 **다시 불러오기** | `web/js/sheet.js` `order` |
 
 ![세 가지 상황의 실제 화면: 응답이 늦을 때, 젠랭크가 답하지 않을 때, 측정값이 비어 있을 때](docs/screens/5-states.jpg)
+
+```js
+// web/js/states.js
+export const late = () => h`<p class="late sub" role="status">응답이 늦습니다. 서버가 깨어나거나 젠랭크의 1분 제한을 기다리는 중일 수 있습니다. 이 화면을 그대로 두면 이어집니다.</p>`;
+// failed
+<h2>${spent ? '오늘은 이 분야를 새로 조사할 수 없습니다' : '실제 데이터를 받지 못했습니다'}</h2>
+// empty
+<p><b>지금은 AI 추천 측정값이 비어 있어 수량을 계산하지 못합니다.</b></p>
+```
 
 어느 때에도 지어낸 숫자를 실제 값처럼 보이지 않습니다. 알리는 말은 [`web/js/states.js`](web/js/states.js)에 있고 [`tests/states.test.js`](tests/states.test.js)가 확인합니다.
 

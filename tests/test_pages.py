@@ -322,7 +322,8 @@ class T(unittest.TestCase):
         self.assertEqual(len(x["free"]) + len(x["held"]), len(every)); self.assertTrue(all(r["a"] * 2 < r["n"] and r["need"] == r["a"] + 1 for r in x["free"])); self.assertTrue(all(r["a"] * 2 >= r["n"] for r in x["held"]))
         self.assertEqual([r["q"]["volume"] for r in x["free"]], sorted((r["q"]["volume"] for r in x["free"]), reverse=True))
         self.assertAlmostEqual(market.tie([1, 2, 3, 4], [2, 4, 6, 8]), 1); self.assertAlmostEqual(market.tie([1, 2, 3, 4], [9, 7, 5, 1]), -1); self.assertIsNone(market.tie([1, 2], [3, 3])); self.assertEqual(market.order([5, 1, 5]), [2.5, 1, 2.5])
-        for u in ("/", "/empty-seats"):
+        self.assertIn(f"아직 주인 없는 질문 {len(x['free'])}개", self.html["/"][2])  # 첫 화면은 길만 놓고, 센 값은 제 페이지에 있다
+        for u in ("/empty-seats",):
             t = self.html[u][2]; self.assertIn(f"순위 상관 {x['tie']:.2f}", t); self.assertIn("넓혀 말할 수는 없습니다", t)
             for r in x["free"][:4]:
                 self.assertIn(f'답변 {r["n"]}번 중 1위 이름이 나온 것은 {r["a"]}번', t); self.assertIn(f'1위보다 1회 많으면 <b>{r["need"]}번</b>', t); self.assertNotIn("불리면 1위<", t)
@@ -340,7 +341,8 @@ class T(unittest.TestCase):
             self.assertEqual([r["said"], r["asked"]], next(t[1:3] for t in r["q"]["top"] if t[0] == lead["slug"]))
             self.assertEqual((r["a"], r["n"]), max((b[2], b[3]) for b in r["q"]["brands"])); self.assertFalse(r["other"] and market.kin(r["name"], lead["name"])); self.assertFalse(r["gone"] and (r["said"] or r["like"]))
         head = f'질문 {len(x["rows"])}개 중 {len(x["other"])}개에서 상대를 잘못 봅니다'
-        for u in ("/", "/market"):
+        self.assertIn('/market#leaders"', self.html["/"][2])
+        for u in ("/market",):
             t = self.html[u][2]; self.assertIn(head, t); self.assertIn("넓혀 말할 수 없고", t); self.assertIn("GenRank.com", t)
         self.assertEqual(self.html["/market"][2].split('id="leaders"')[1].split("</table>")[0].count('data-act="askpick"'), len(x["rows"]))
         s = market.Store(); s.now = copy.deepcopy(s.base)  # 분야 1위가 질문에서도 1위인 주라면 이 말을 하지 않는다
@@ -386,7 +388,7 @@ class T(unittest.TestCase):
             self.assertNotRegex(re.sub(r"<[^>]+>", "", t), r"(?<!\d)0개")
             self.assertEqual(t.count("<details"), t.count("</details>"))
             self.assertNotRegex(t, r"</summary>\s*</details>")
-            self.assertIn("(분야 1개)" if len(cats) == 1 else "(분야 8개)" if cats else "", t)
+            self.assertIn("분야 1개" if len(cats) == 1 else "분야 8개" if cats else "", t)
         self.assertEqual(len(full), 8)
 
     def test_folds_can_always_be_closed_again(self):
@@ -403,7 +405,7 @@ class T(unittest.TestCase):
         idx = h.split('class="idx"')[1].split("</ul>")[0]
         cats = [(k, c) for k in market.CATEGORIES if (c := market.load().get(k))]
         self.assertEqual(len(re.findall(r'href="[^"]*/market/', idx)), len(cats))
-        self.assertEqual(len(re.findall(r'href="[^"]*/questions/', idx)), sum(len(c["questions"]) for _, c in cats))
+        self.assertEqual(len(re.findall(r'href="[^"]*/questions/', idx)), sum(len(c["questions"]) for _, c in cats)); self.assertEqual(len(re.findall(r'href="[^"]*/brands/', idx)), len(cats))
         x = market.agree(cats)
         self.assertIn(f"{len(x['rows'])}개 중 {len(x['same_name'])}개", h)
         self.assertIn(f"{len(x['rows'])}개 중 {len(x['same_need'])}개", h)
@@ -412,11 +414,19 @@ class T(unittest.TestCase):
     def test_front_opens_with_the_reply_scenes(self):
         """스크립트가 돌기 전의 첫 HTML에도 세 장면이 순서대로 있고, 장면의 수량이 계산서와 같다"""
         h = self.html["/"][2]
-        at = [h.index(x) for x in ("내일 첫 재고,<br>몇 개 주문할까?", "밤 11:40", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', "아직 보내지 마.", "가지만 확인할게요", 'id="slip"', 'id="fact"')]
+        at = [h.index(x) for x in ("내일 첫 재고,<br>몇 개 주문할까?", "밤 11:40", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', "아직 보내지 마.", "가지만 확인할게요", 'id="fact"')]
         self.assertEqual(at, sorted(at))
-        best = re.search(r'내일은</span> <b class="dg">(\d+)</b>', h)[1]
+        best = re.search(r'data-act="agree" data-id="(\d+)">\d+개로 바꿔서 답장하기', h)[1]
         self.assertIn(f">{best}개요.</h2>", h)
-        self.assertIn("첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다", h)
+        self.assertIn("첫 발주를 앞둔 1인 판매자가 공장에 답하기 직전에, 안 팔릴 재고에 미리 파묻혀 보는 곳입니다", h)
+
+    def test_front_is_short_and_carries_its_first_style(self):
+        """첫 HTML은 눌러야 나오는 것까지 담지 않고, 첫 화면의 바탕색과 글씨와 휴대폰 배치는 꾸밈 파일보다 먼저 들어 있다"""
+        h = self.html["/"][2]; body = text(h[h.index("<main"):h.index("</main>")])
+        self.assertLess(len(body), 4200); self.assertNotIn('id="slip"', h)
+        css = re.search(r"(?s)<style>(.*?)</style>", h)[1]; self.assertLess(h.index("<style>"), h.index("css/app.css"))
+        for x in (":root{--night:", ".cta{", "@media(max-width:700px){"): self.assertIn(x, css)
+        self.assertEqual(css.count("{"), css.count("}")); self.assertLess(len(css), 6000); self.assertEqual([u for u in self.urls if u not in ("/", "/test", "/simulation") and "<style>" in self.html[u][2]], [])
 
     def test_home_style_keeps_its_own_rules(self):
         """web/css/home.css 첫머리에 적은 규칙을 스스로 지킨다: 그림자와 둥근 모서리 없음, 본문 글씨 세 크기, 픽셀 글꼴 세 크기, 색 채운 단추 하나"""
@@ -427,7 +437,7 @@ class T(unittest.TestCase):
         self.assertLessEqual({x.replace("!important", "") for x in re.findall(r"font-size:([^;}]+)", css)}, body | pix)
         for rule in re.findall(r"[^{}]*\{[^{}]*font-family:var\(--pix\)[^{}]*\}", css): self.assertIn(re.search(r"font-size:([^;}]+)", rule)[1], pix, rule)
         h = self.html["/"][2]
-        for part in (h[h.index('class="n1"'):h.index('id="wait"')], h[h.index('id="wait"'):h.index('id="said"')], h[h.index('id="said"'):h.index('class="sheet1"')]):
+        for part in (h[h.index('class="n1"'):h.index('id="wait"')], h[h.index('id="wait"'):h.index('id="said"')], h[h.index('id="said"'):h.index('id="fact"')]):
             self.assertEqual(part.count('class="cta'), 1)
 
     def asked_again(self, **over):

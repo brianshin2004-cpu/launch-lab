@@ -4,7 +4,7 @@ globalThis.document = { addEventListener: none, querySelector: () => null, query
 globalThis.matchMedia = () => ({ matches: false, addEventListener: none }); globalThis.location = { hostname: 'localhost', origin: 'http://localhost', pathname: '/', host: 'localhost' };
 const V = await import('../web/js/screens.js'), Q = await import('../web/js/quiz.js'), { ANIMALS } = await import('../web/js/animals.js'), { SOURCE_TYPES } = await import('../web/js/markets.js');
 const O = await import('../web/js/order.js'), seats = O.seatsOf(JSON.parse(read(arguments[0])));
-const st = { key: true, seats, sheets: [], editable: false, quota: {} }, quiz = { i: 0, picks: [], likes: [], style: null };
+const st = { ssr: true, key: true, seats, sheets: [], editable: false, quota: {} }, quiz = { i: 0, picks: [], likes: [], style: null };
 print(JSON.stringify({
   home: String(V.home({ ...st, screen: 'home' })), quiz: String(V.quiz({ ...st, screen: 'quiz', quiz })), top: String(V.top({ ...st, screen: 'home' })), foot: String(V.foot({ ...st, screen: 'home' })),
   questions: Q.QUESTIONS.map(q => [q.q, q.a.map(a => a[0])]), interests: Object.values(Q.INTERESTS), styles: Object.values(Q.STYLES),
