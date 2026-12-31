@@ -19,7 +19,7 @@ import { endingOf } from './ending.js';
 const newsCount = g => newsOf(g).length > 0;
 export { solve, slip, hadSay, checked, heard, book, orderSum, mark, back } from './sheet.js';
 export { quick, wait, reply, plan } from './reply.js';
-export { again } from './again.js';
+export { again, factHead } from './again.js';
 import { gameLetter } from './post.js';
 export { post, two, where, capOf, kindred, arrived, gameLetter, gift } from './post.js';
 export { home, quiz, me, shopnew, preview, shareBox, friendBox } from './fun.js';

@@ -8,6 +8,7 @@ import { personSvg } from './pixel.js';
 import { ANIMALS } from './animals.js';
 import { duskSvg, nightSvg } from './night.js';
 import { solve, refSay } from './sheet.js';
+import { pile } from './pile.js';
 import * as O from './order.js';
 
 const pic = s => raw(String(s)), src = (slug, t, k = 'q') => h`<a href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
@@ -24,8 +25,14 @@ export function plan(st) {
   return { ...s, b, m, kind, open, say: kind === 'over' && !firm ? a.best : o.n }; // say: 셋째 장면에서 보낼 수량
 }
 
-// ---- 첫째 장면: 밤 11:40
-export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}${title}${text}${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
+// ---- 첫째 장면: 밤 11:40. 답을 보내기도 전에, 석 달 뒤 안 팔릴 물건이 내 가게를 파묻고 있다
+export const heap = st => { const p = plan(st); return p ? pile('eve', p.m.left, p.seat, O.thing(p.seat.text)) : ''; };
+// 돈만 보면 더 시키는 편이 나을 때: 권하는 수량보다 돈이 더 남는 수량이 있으면 숨기지 않고 적는다
+export function peak({ o, a, b }) {
+  if (a.loss || a.best < 5) return null; let top = b; for (let n = a.best + 5; n <= Math.min(o.n, a.best * 6); n += 5) { const r = a.row(n); if (r.money > top.money) top = r; }
+  return top.money > b.money * 1.1 ? top : null;
+}
+export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}${title}${text}${heap(st)}${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
 export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop: false }))}<p><span>박 공장장, 밤 11:40</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>`;
 // 값을 바꿀 때마다 바로 바뀌는 줄
 export function quick(st) {
@@ -46,6 +53,7 @@ const WORD = {
   thin: () => ['잠깐,', '쌓아 두지 마.', h`100번 중 20번은 석 달에 다섯 개도 못 팔았어. 파는 값이나 물건을 다시 골라.`],
   short: p => ['잠깐,', '돈이 비어.', h`${int(p.b.n)}개를 다 팔아도 ${won(-p.b.money)}이 모자랐어.${p.o.ads ? ` 석 달 광고비가 ${won(p.o.ads * O.SOON)}이었어.` : ''}`],
 };
+const reason = p => { const t = peak(p), f = r => `100번 중 ${Math.round(r.soon * 100)}번`; return h`<p class="whyn"><b>왜 ${int(p.b.n)}개일까?</b> 돈만 보면 ${int(t.n)}개가 더 남아(${money(t)}). 그런데 석 달 안에 다 나간 건 ${f(t)}뿐이고, ${int(p.b.n)}개는 ${f(p.b)}이야. 첫 주문이라 안 남는 쪽을 골랐어.</p>`; };
 export function wait(st) {
   const p = plan(st); if (!p) return ''; const { o, seat, a, b, m, kind } = p, was = st.first; p.first = was?.ask === o.ask && was.n !== o.n ? a.row(was.n) : null; // 더미 위에서 바꾸기 전에 적었던 수량
   const [one, two, why] = WORD[kind](p), [y, mon] = O.today().split('-'), code = st.me?.code && ANIMALS[st.me.code] ? st.me.code : 'TCW';
@@ -58,7 +66,7 @@ export function wait(st) {
     : kind === 'short' && o.ads ? h`<button type="button" class="cta" data-act="setads" data-id="0">광고 없이 다시 계산하기</button>${again}` : h`<button type="button" class="cta" data-act="toqty">값을 다시 고르기</button>`}<button type="button" class="ln" data-act="askfirst">수량은 미루고 조건부터 묻기</button>`;
   return h`<div class="y1-h"><p class="sender"><b>2년 뒤의 나</b> ${+y + 2}년 ${+mon}월에서 보냄</p><h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p></div>
   <div class="dusk">${raw(duskSvg())}${pic(personSvg(code, `2년 뒤의 나, ${ANIMALS[code].name}`))}</div>
-  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
+  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}${kind === 'over' && peak(p) ? reason(p) : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
   <p class="small1">실제 판매를 보장하지 않습니다. ${rows.length ? `돈은 석 달 동안 판 돈에서 수수료, 세금, 배송비와 ${josa(spend(o), '을', '를')} 뺀 값입니다. 첫 주문이 바로 정하는 것은 이 석 달이고, 24개월 뒤 통장은 편지에서 따로 셉니다. ` : ''}검색 수와 분야 추천 횟수는 GenRank.com이 ${O.said(seat.fw || seat.week)} 주까지 잰 값입니다. ${src(seat.key, '원본', 'c')}</p></div>`;
 }
 

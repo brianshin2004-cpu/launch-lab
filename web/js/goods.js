@@ -34,6 +34,7 @@ export const ASKS = {
 };
 export const ENDS = ['공장에 안 물어보셨죠.', '저도 몰라요. 공장에 물어봐 주세요.', '손님이 물으면 뭐라고 해요?', '주문 전에 물어보실 거죠?']; // 끝말은 돌아가며 바뀐다
 const asking = ([t], i) => `${ASKS[t] || `저 "${t}" 돼요?`} ${ENDS[i % ENDS.length]}`;
+export const whose = (line, needs) => (needs || []).find(([t]) => line.startsWith(ASKS[t] || `저 "${t}" 돼요?`)); // 이 말이 어느 조건을 묻나. 말풍선에 몇 곳이 말한 조건인지 같이 적는다
 // 누를 때마다 다음 말. 물을 조건을 공통 대사 사이에 섞는다. 단추 얘기는 정말 덮였을 때만
 export function lines({ left, needs, covered, lap = 0 }) { // lap: 대사를 몇 바퀴 돌았나. 다음 바퀴에는 같은 물음에 다른 끝말이 붙는다
   const own = (needs || []).map((x, i) => asking(x, lap * needs.length + i)), say = [...(covered ? ['보내기 단추요? 제 밑에 있어요.'] : []), ...(left > 1 ? [`밀지 마세요. 뒤에 ${left - 1}개 더 있어요.`] : []), '사장님, 저 언제 나가요?'], out = [];

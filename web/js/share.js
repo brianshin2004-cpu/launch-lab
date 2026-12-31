@@ -11,7 +11,7 @@ import { grades } from './report.js';
 import { overall, turn, growth } from './ceo.js';
 
 export const shareUrl = (kind, o) => `${location.origin}${root()}${kind === 'mail' && served() ? 'letter' : ''}#${kind}=${pack(o)}`;
-export const shareText = (kind, st, r) => kind === 'bury' ? `내가 주문하려던 ${st.load.name} ${int(st.load.order.n)}개, 석 달 뒤 ${int(st.load.left)}개가 남는대. 네 화면에 쏟아 둘게.` : kind === 'mail' ? `${thing(r.seat.text)} ${int(r.o.n)}개를 주문하기 전에 2년 뒤의 내가 편지를 보냈어. 잘됐는지 망했는지 열어 봐.` : kind === 'ceo' ? `나는 "${CEO[st.me.code].name}"래. 너는 어떤 사장님이야? 우리 창업 궁합 보자.` : `내 가게 "${st.game.cfg.brand.name}", ${st.game.month}개월 뒤 ${won(Math.max(0, ownCash(st.game)))} 남겼어. 이길 수 있어?`;
+export const shareText = (kind, st, r) => kind === 'bury' && st.load.was ? `${st.load.name} ${int(st.load.was)}개는 내가 ${int(st.load.order.n)}개로 바꿔 봤어. 석 달 뒤 ${st.load.left ? `${int(st.load.left)}개만 남는대` : '다 나간대'}. 돌려줄게.` : kind === 'bury' ? `내가 주문하려던 ${st.load.name} ${int(st.load.order.n)}개, 석 달 뒤 ${int(st.load.left)}개가 남는대. 네 화면에 쏟아 둘게.` : kind === 'mail' ? `${thing(r.seat.text)} ${int(r.o.n)}개를 주문하기 전에 2년 뒤의 내가 편지를 보냈어. 잘됐는지 망했는지 열어 봐.` : kind === 'ceo' ? `나는 "${CEO[st.me.code].name}"래. 너는 어떤 사장님이야? 우리 창업 궁합 보자.` : `내 가게 "${st.game.cfg.brand.name}", ${st.game.month}개월 뒤 ${won(Math.max(0, ownCash(st.game)))} 남겼어. 이길 수 있어?`;
 
 // 휴대폰에서는 인스타그램이나 카카오톡으로 바로 보낼 수 있게 공유 창을 열고, 컴퓨터에서는 저장한다
 async function saveAs(c, name) {

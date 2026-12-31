@@ -1,5 +1,7 @@
 # Launch Lab 구현 계획
 
+> 처음 만들 때의 계획 기록입니다. 지금 모습은 [README](../README.md)에 있습니다.
+
 **Goal:** 웹에서 도는 1인 글로벌 창업 시뮬레이터. **Spec:** docs/design.md
 **Tech:** 의존성 없는 HTML/CSS/ES modules, Python 표준 라이브러리 서버.
 

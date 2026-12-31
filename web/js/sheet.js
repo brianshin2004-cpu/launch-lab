@@ -9,6 +9,7 @@ import { check, lack, tidy, MAX } from './check.js';
 import { mailOf } from './post.js';
 import { night, ring, quick, wait, reply } from './reply.js';
 import { empty } from './states.js';
+import { pile } from './pile.js';
 
 export const digits = n => h`<b class="dg">${int(n)}</b>`; // 큰 숫자는 제목과 같은 픽셀 글꼴
 // 선반: 상자 하나는 주문의 10분의 1. 달이 갈수록 비어 간다
@@ -119,7 +120,7 @@ function sheet(x, st) {
   const pace = { early: '아직 견주기 이릅니다', fast: '계산보다 빠릅니다', slow: '계산보다 느립니다', same: '계산과 비슷합니다' };
   return h`<article class="kept"><h3>${x.name} ${int(x.n)}개 <span class="sub">${O.said(x.at)}에 계산</span></h3>
   ${t ? h`<p><b>${t.d}일 동안 ${int(x.sold)}개, ${pace[t.pace]}.</b> ${t.left <= 0 ? '다 나갔습니다.' : t.late ? h`이 속도라면 <b>${O.said(t.out)}</b>쯤 다 떨어졌을 때입니다. 지금까지 팔린 수를 다시 적어 주세요.` : t.out ? h`지금 속도면 남은 ${int(t.left)}개는 <b>${O.said(t.out)}</b>쯤 떨어집니다.` : `아직 나간 것이 없어 ${int(t.left)}개가 그대로 있습니다. 파는 값이나 광고를 바꿔 볼 때입니다.`}</p>${t.again && t.rate && now ? h`<p class="now">다시 주문할 때입니다. 이 속도의 석 달 치는 <b>${int(t.next)}개</b>입니다.<br><button type="button" class="btn small" data-act="reorder" data-id="${id}">${int(t.next)}개로 새 계산서</button></p>` : ''}` : h`<p>주문했다면 팔린 수를 적어 보세요. 재고가 떨어질 날과 다시 주문할 때를 알려 드립니다.</p>`}
-  ${remind(x, t)}${mailOf(x, st)}<form class="soldf" data-id="${id}" novalidate><div class="f"><label for="s-${id}">지금까지 팔린 수</label><input id="s-${id}" name="sold" type="number" inputmode="numeric" min="0" max="${x.n}" value="${x.sold ?? ''}"></div><div class="f"><label for="d-${id}">팔기 시작한 날</label><input id="d-${id}" name="from" type="date" max="${O.today()}" value="${x.from}"></div><button class="btn">적기</button></form>
+  ${now && (t || st.bought?.includes(id)) ? h`<div class="mine1"><p>${t && t.left <= 0 ? h`<b>내 창고가 비었습니다.</b>` : h`<b>내 창고에 ${int(t ? t.left : x.n)}개.</b> 팔린 수를 적으면 그만큼 사라집니다.`}</p>${pile(`own-${id}`, Math.max(0, t ? t.left : x.n), now, x.name, x.n)}</div>` : ''}${remind(x, t)}${mailOf(x, st)}<form class="soldf" data-id="${id}" novalidate><div class="f"><label for="s-${id}">지금까지 팔린 수</label><input id="s-${id}" name="sold" type="number" inputmode="numeric" min="0" max="${x.n}" value="${x.sold ?? ''}"></div><div class="f"><label for="d-${id}">팔기 시작한 날</label><input id="d-${id}" name="from" type="date" max="${O.today()}" value="${x.from}"></div><button class="btn">적기</button></form>
   ${name ? h`<p class="tiny">${fresh && w ? h`<b>AI 답변의 첫 자리가 새로 측정됐습니다.</b> ${O.said(x.week)} 주 ${name} ${said}/${asked}, ${O.said(now.week)} 주 ${w[0]} ${w[2]}/${w[3]}.` : h`AI 답변의 첫 자리는 ${name} ${said}/${asked} (${O.said(x.week)} 주). 새 측정은 ${O.said(O.sunday(O.today()))} 일요일부터 나옵니다. <a href="${page('sunday.ics')}">달력에 넣기</a>`} ${tag('real')} ${src('q', x.ask, '원본')}</p>` : ''}
   <button type="button" class="link tiny" data-act="droporder" data-id="${id}" aria-label="${x.name} ${x.n}개 계산서 지우기">지우기</button></article>`;
 }
@@ -128,6 +129,11 @@ export function due(st) {
   const x = (st.sheets || [])[0], id = x && O.idOf(x); if (!x || st.fix || x.sold != null || !st.came?.includes(id) || !(st.seats || []).some(s => s.slug === x.ask)) return '';
   return st.bought?.includes(id) ? h`<section class="due1" aria-label="지난 주문"><p><b>${x.name} ${int(x.n)}개, 몇 개나 팔렸나요?</b></p><button type="button" class="pbtn go" data-act="tosold" data-id="${id}">팔린 수 적기</button></section>`
     : h`<section class="due1" aria-label="지난 답장"><p><b>${x.name} ${int(x.n)}개, 박 공장장 답이 왔나요?</b></p><button type="button" class="pbtn go" data-act="gotreply" data-id="${id}">받은 글 붙여 넣기</button><button type="button" class="ln" data-act="tosold" data-id="${id}">주문했어요. 팔린 수 적기</button></section>`;
+}
+// 친구가 수량을 고쳐서 돌려준 링크로 왔을 때. 두 수량은 이 화면에서 다시 계산한다
+export function returned(st) {
+  const r = st.returned, seat = r?.order && (st.seats || []).find(x => x.slug === r.order.ask); if (!seat || !(r.was >= 1)) return ''; const o = O.mend(r.order, st.seats), a = O.answer(o, seat, st.params || MARKETS), was = a.row(O.fix('n', r.was)), now = a.mine;
+  return h`<section class="due1 ret1" aria-label="친구가 돌려준 재고"><p><b>${r.from ? `${r.from} 님이` : '친구가'} ${O.thing(seat.text)} ${int(was.n)}개를 ${now.n === was.n ? '그대로' : h`<em>${int(now.n)}개</em>로 바꿔서`} 돌려줬습니다</b><span>석 달 뒤 남는 재고가 ${was.left === now.left ? `${int(now.left)}개입니다` : h`${int(was.left)}개에서 <b>${int(now.left)}개</b>로 ${now.left < was.left ? '줄어듭니다' : '늘어납니다'}`}. 이 화면에서 다시 계산한 수입니다.</span></p><button type="button" class="pbtn go" data-act="takeback">${int(now.n)}개로 받기</button><button type="button" class="ln" data-act="dropback">내 수량 그대로 두기</button></section>`;
 }
 export function book(st) { const L = st.sheets || []; return L.length ? h`<section class="book1" id="orders"><h2>내 계산서</h2>${L.slice(0, 3).map(x => sheet(x, st))}${L.length > 3 ? h`<details data-keep="olds" ${st.olds ? 'open' : ''}><summary>지난 계산서 ${L.length - 3}개 더 보기</summary><div class="book1">${L.slice(3).map(x => sheet(x, st))}</div></details>` : ''}</section>` : ''; }
 
@@ -145,7 +151,7 @@ export function back(st) {
   return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.said(p.week)} 주에 보신 <b>${O.thing(seat.text)}</b>, 그사이 ${O.said(seat.week)} 주 측정이 나왔습니다.</p><ul class="lines"><li>AI 답변의 1위: ${name === top[0] ? h`그대로 ${name}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>` : h`${name} ${said}/${asked}번에서 <b>${top[0]} ${top[2]}/${top[3]}번</b>으로`}</li>${seat.re ? h`<li>이번 주에 부른 이름 ${seat.re[0]}개 중 <b>${seat.re[1]}개</b>는 지난 3주에 안 부르던 이름</li>` : ''}${p.best && now && p.best !== now ? h`<li>같은 조건에서 권하는 수량: ${int(p.best)}개에서 <b>${int(now)}개</b>로</li>` : ''}</ul></section>`;
 }
 export function order(st, main = true) { // 세 장면(reply.js)과 계산서. main: 이 화면의 제목인가
-  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 답이 바로 바뀝니다.</p><p class="ord-p"><b>많이 주문하면, 안 팔린 재고가 이 사이트를 덮어 버립니다.</b></p>`;
+  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공급처에 답하기 직전에 여는 계산서입니다. 값을 바꾸면 더미도 바뀝니다.</p><p class="ord-p"><b>많이 주문하면, 안 팔린 재고가 이 사이트를 덮어 버립니다.</b></p>`;
   if (!solve(st)) return main ? h`<section class="ord ord0" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, '')}${ring()}${empty()}</div></section>` : '';
   const at = st.at ?? (st.sheets?.length ? 2 : 0); // 계산서를 저장해 둔 사람은 이미 본 장면이다
   return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
