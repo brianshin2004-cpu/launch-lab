@@ -48,7 +48,7 @@ export function fact(st) {
   return h`<section class="fact" id="fact" aria-labelledby="fact-t"><div class="fact-h" id="fact-h">${factHead(st)}</div>
   <div class="fact-l"><h3>내 물건을 누르면 그 물건으로 다시 계산합니다</h3><ul>${L.map(x => h`<li><button type="button" class="ln" data-act="askpick" data-id="${x.slug}">${O.thing(x.text)}</button><span>${x.needs.filter(n => n[1] === x.of).map(n => n[0]).join(', ')}</span><a class="ln" href="${link('ko', 'q', x.slug)}" target="_blank" rel="noopener" aria-label="${O.thing(x.text)} 답변 원본">원본</a></li>`)}</ul><a class="ln" href="${page('supplier-questions')}">물건 ${m.q}개의 조건 모두 보기</a></div>
   <div class="fact-n">${apart ? h`<details class="fold1" data-keep="whyn" ${st.whyn ? 'open' : ''}><summary>왜 유명한 이름을 달라고 하지 않나요?</summary><div class="why1"><p>같은 답변에서 나온 이름 ${int(m.all)}가지 가운데 <b>${int(m.alone)}가지(${pct(m.alone, m.all)})</b>는 한 곳만 불렀습니다. 모두가 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. 그 이름을 닮은 물건을 받아도 다른 AI를 쓰는 손님은 못 들어 봤을 수 있습니다.</p><figure>${wall(m.alone, m.all)}<figcaption>네모 하나가 이름 하나. 검은 네모는 한 곳만 부른 이름입니다.</figcaption></figure></div></details>` : ''}
-  <p class="small1">${O.said(m.week)} 주까지의 답변을 Launch Lab이 셌습니다. ${told ? `이름까지 모인 물건을 더하면 ${m.q}개 중 ${m.need}개에 모두 말한 조건이 있습니다. ` : ''}젠랭크 화면에는 없는 값입니다. <a href="${page('supplier-questions')}">센 방법</a></p></div></section>`;
+  <p class="small1">${O.said(m.week)} 주까지의 답변을 Launch Lab이 셌습니다. ${told ? `이름까지 모인 물건을 더하면 ${m.q}개 중 ${m.need}개에 모두 말한 조건이 있습니다. ` : ''}젠랭크 화면에는 없는 값입니다. ${told ? '' : '많이 말한 조건을 갖추면 추천되거나 더 팔린다는 뜻은 아닙니다. '}<a href="${page('supplier-questions')}">센 방법</a></p></div></section>`;
 }
 
 export function again(st) {
