@@ -22,7 +22,7 @@ ok('질문마다 한 자리', seats.length === 3 && s.type === 'home' && seats[2
   const T = k => ({ ...s, top: s.top.map((t, i) => i ? t : [t[0], t[1], k, t[3]]) }), x = O.answer(o, T(0)), y = O.answer(o, T(24)); ok('1위 횟수는 석 달과 무관', x.mine.left === y.mine.left && x.best === y.best); ok('일곱째 달부터 다름', x.mid[6] > y.mid[6]);
   ok('올해가 아니면 연도를 붙임', O.said('2028-01-14', '2026-12-30') === '2028년 1월 14일' && O.said('2026-12-27', '2027-03-01') === '2026년 12월 27일' && O.said('2027-01-03', '2026-12-30') === '1월 3일' && O.said('2026-01-05', '2026-12-30') === '1월 5일');
   const S = x => H.orderSum({ seats, order: { ...o, ...x } }); ok('우리가 정한 값은 가정이라고', S({}) === '9,000원에 사서 27,000원에 팜. 바꾸기' && S({ ads: 300000 }).includes('광고비 월 30만원') && H.refSay({ seats, order: o }) === `비슷한 물건 값 ${o.ref.toLocaleString('ko-KR')}원(가정)` && !/가정/.test(H.refSay({ seats, order: { ...o, ref: o.ref + 1000 } })) && String(V.quick({ seats, order: o })).includes('(가정)'));
-  const m = read('web/js/main.js').match(/letter: async[^\n]*/)[0]; ok('복사하는 글은 화면의 답장과 같은 수량', /p\.say !== p\.o\.n/.test(m) && /st\.order\.n = p\.say/.test(m)); ok('뒤로 가면 더미도 닫힘', /addEventListener\('popstate'[\s\S]{0,220}B\.shut\(\)/.test(read('web/js/main.js')));
+  const m = read('web/js/main.js').match(/letter: async[^\n]*/)[0]; ok('복사하는 글은 화면의 답장과 같은 수량', /p\.say !== p\.o\.n/.test(m) && /st\.order\.n = p\.say/.test(m)); ok('뒤로 가면 더미도 닫힘', /addEventListener\('popstate'[\s\S]{0,420}return B\.shut\(\)/.test(read('web/js/main.js')));
 }
 { // 다시 왔을 때 맨 위 카드와 첫 단추 아래의 두 줄
   const day = O.today(), x = { ...o, at: day, from: day, name: '<b>등</b>', n: 20, sold: null }, id = O.idOf(x), D = more => String(H.due({ seats, sheets: [x], came: [id], ...more }));

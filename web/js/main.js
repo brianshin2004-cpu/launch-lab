@@ -106,7 +106,9 @@ function toast(t) { const e = $('#toast'), b = $('dialog.bury .bury-n'); if (b) 
 let shown = 'home', hop = false; // hop: 더미를 치우면서 더미 몫의 기록을 되돌리는 중
 function trail() { if (st.screen === shown) return; shown = st.screen; history.pushState({ s: st.screen }, '', urlOf(st.screen)); }
 addEventListener('popstate', e => {
-  if (hop) { hop = false; history.scrollRestoration = 'auto'; return; } if (B.open()) return B.shut();
+  if (hop) { hop = false; history.scrollRestoration = 'auto'; return; }
+  if (B.open() && dlg.open) { dlg.close(); history.pushState({ s: st.screen, b: 1 }, ''); return; } // 더미 위에 뜬 떠넘기기 창부터 닫는다
+  if (B.open()) { history.scrollRestoration = 'auto'; return B.shut(); }
   if (e.state === null && readLink()) { draw(); return dropped(); }
   B.shut(); if (dlg.open && !dlg.querySelector('.choice')) dlg.close();
   if (st.screen === 'quiz' && st.quiz.i > 0) { st.quiz.i--; history.pushState({ s: 'quiz' }, '', urlOf('quiz')); return draw(); }
