@@ -428,6 +428,11 @@ class T(unittest.TestCase):
         for x in (":root{--night:", ".cta{", "@media(max-width:700px){"): self.assertIn(x, css)
         self.assertEqual(css.count("{"), css.count("}")); self.assertLess(len(css), 6000); self.assertEqual([u for u in self.urls if u not in ("/", "/test", "/simulation") and "<style>" in self.html[u][2]], [])
 
+    def test_first_html_has_no_build_date(self):
+        """첫 HTML에 만든 날이 박히지 않는다. 박히면 다음 날 prerender --check 가 어긋나고, 스크립트가 없는 방문자는 지난 날짜를 본다"""
+        t = text(json.loads((ROOT / "shared/screens.json").read_text("utf8"))["home"])
+        self.assertIn("매주 일요일에 AI 답변을 새로 잽니다", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
+
     def test_home_style_keeps_its_own_rules(self):
         """web/css/home.css 첫머리에 적은 규칙을 스스로 지킨다: 그림자와 둥근 모서리 없음, 본문 글씨 세 크기, 픽셀 글꼴 세 크기, 색 채운 단추 하나"""
         css = (Path(pages.__file__).resolve().parent.parent / "web/css/home.css").read_text("utf8")

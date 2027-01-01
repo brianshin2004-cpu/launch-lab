@@ -34,14 +34,17 @@ export function peak({ o, a, b }) {
 }
 export const night = (st, title, text) => h`<div class="n1-h">${raw(nightSvg())}${title}${text}${heap(st)}${st.fix ? h`<p class="fixd">고정 조건 (시드 ${st.fix.seed}, ${st.seats?.[0]?.week || st.seats?.[0]?.fw} 주 측정값)</p>` : ''}</div>`;
 export const ring = () => h`<div class="msg">${pic(personSvg('maker', '', { prop: false }))}<p><span>박 공장장, 밤 11:40</span>사장님, 내일 첫 물건 몇 개 보낼까요?</p></div>`;
+// 석 달 동안 이 질문을 찾은 횟수와 내 재고를 나란히. 검색 수는 판매량이 아니므로 계산에서 수량을 자르는 데 쓰지 않고, 견주어 보이기만 한다
+const seek = (o, seat) => { const v = O.hits(seat); return h`<div class="seek"><span>석 달 검색 <b>${v ? `${int(v)}번` : '자료 없음'}</b></span><span>내 재고 <b>${int(o.n)}개</b></span>${v ? h`<i aria-hidden="true"><b style="width:${(v / (v + o.n) * 100).toFixed(1)}%"></b></i>` : ''}</div>`; };
+const seekSay = seat => `${seat.volume ? '석 달 검색은 이 질문의 월 검색에 3을 곱한 값이며 판매량이 아닙니다. ' : '이 질문은 검색 수가 잡히지 않았습니다. '}글이나 소개로 오는 손님도 있다고 보고 계산합니다(가정).`;
 // 값을 바꿀 때마다 바로 바뀌는 줄
 export function quick(st) {
   const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p;
-  return h`${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
+  return h`${seek(o, seat)}${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
   <button type="button" class="cta" data-act="waitup">이대로 답장하기</button>
-  <div class="nx">${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}<p>${O.said(O.sunday(O.today()))} 일요일에 AI 답변을 새로 잽니다 <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p></div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
-  <p class="small1">100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
+  <div class="nx">${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}<p>${st.ssr ? '매주' : O.said(O.sunday(O.today()))} 일요일에 AI 답변을 새로 잽니다 <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p></div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
+  <p class="small1">${seekSay(seat)} 100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 
 // ---- 둘째 장면: 노을 속 2년 뒤의 내가 끼어든다. 더미는 바로 앞에서 봤으므로 다시 그리지 않고, 두 수량의 돈만 크게 견준다
@@ -54,6 +57,12 @@ const WORD = {
   short: p => ['잠깐,', '돈이 비어.', h`${int(p.b.n)}개를 다 팔아도 ${won(-p.b.money)}이 모자랐어.${p.o.ads ? ` 석 달 광고비가 ${won(p.o.ads * O.SOON)}이었어.` : ''}`],
 };
 const reason = p => { const t = peak(p), f = r => `100번 중 ${Math.round(r.soon * 100)}번`; return h`<p class="whyn"><b>왜 ${int(p.b.n)}개일까?</b> 돈만 보면 ${int(t.n)}개가 더 남아(${money(t)}). 그런데 석 달 안에 다 나간 건 ${f(t)}뿐이고, ${int(p.b.n)}개는 ${f(p.b)}이야. 첫 주문이라 안 남는 쪽을 골랐어.</p>`; };
+// 권하는 수량이 검색보다 많으면 그 까닭과, 덜 시킬 때를 말한다
+const sought = ({ o, seat, a, kind }) => {
+  const v = O.hits(seat); if (kind === 'loss' || kind === 'thin' || !v) return ''; const more = a.best > v;
+  return more ? h`<p class="whyn"><b>이 질문을 찾는 건 석 달에 ${int(v)}번뿐이야.</b> ${int(a.best)}개는 글을 쓰고 아는 사람에게 소개해서 오는 손님까지 넣은 수야. 그럴 자신이 없으면 ${int(v)}개보다 적게 시켜.</p>`
+    : o.n > v ? h`<p class="whyn"><b>이 질문을 찾는 건 석 달에 ${int(v)}번이야.</b> ${int(o.n)}개면 찾는 횟수보다 재고가 많아.</p>` : '';
+};
 export function wait(st) {
   const p = plan(st); if (!p) return ''; const { o, seat, a, b, m, kind } = p, was = st.first; p.first = was?.ask === o.ask && was.n !== o.n ? a.row(was.n) : null; // 더미 위에서 바꾸기 전에 적었던 수량
   const [one, two, why] = WORD[kind](p), [y, mon] = O.today().split('-'), code = st.me?.code && ANIMALS[st.me.code] ? st.me.code : 'TCW';
@@ -64,9 +73,9 @@ export function wait(st) {
     : kind === 'ok' ? h`${send(o.n, `${int(o.n)}개로 답장하기`)}${again}`
     : h`${kind === 'loss' ? h`<button type="button" class="cta" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로 올리기</button>${again}`
     : kind === 'short' && o.ads ? h`<button type="button" class="cta" data-act="setads" data-id="0">광고 없이 다시 계산하기</button>${again}` : h`<button type="button" class="cta" data-act="toqty">값을 다시 고르기</button>`}<button type="button" class="ln" data-act="askfirst">수량은 미루고 조건부터 묻기</button>`;
-  return h`<div class="y1-h"><p class="sender"><b>2년 뒤의 나</b> ${+y + 2}년 ${+mon}월에서 보냄</p><h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p></div>
+  return h`<div class="y1-h"><p class="sender"><b>2년 뒤의 나</b> ${st.ssr ? '아직 오지 않은 밤' : `${+y + 2}년 ${+mon}월`}에서 보냄</p><h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p></div>
   <div class="dusk">${raw(duskSvg())}${pic(personSvg(code, `2년 뒤의 나, ${ANIMALS[code].name}`))}</div>
-  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}${kind === 'over' && peak(p) ? reason(p) : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
+  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}${sought(p)}${kind === 'over' && peak(p) ? reason(p) : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
   <p class="small1">실제 판매를 보장하지 않습니다. ${rows.length ? `돈은 석 달 동안 판 돈에서 수수료, 세금, 배송비와 ${josa(spend(o), '을', '를')} 뺀 값입니다. 첫 주문이 바로 정하는 것은 이 석 달이고, 24개월 뒤 통장은 편지에서 따로 셉니다. ` : ''}검색 수와 분야 추천 횟수는 GenRank.com이 ${O.said(seat.fw || seat.week)} 주까지 잰 값입니다. ${src(seat.key, '원본', 'c')}</p></div>`;
 }
 
@@ -80,6 +89,6 @@ export function reply(st) {
   ${n ? h`<div class="n2-r"><h3>왜 이 ${said(n)} 가지를 물을까요?</h3><p>${most < seat.of ? h`${said(seat.of)} 곳이 모두 부른 ${josa(name, '은', '는')} 없었어요. 그런데 ` : ''}<b>이 ${said(n)} 가지는 ${least === seat.of ? `${said(seat.of)} 곳이 모두` : `${said(least)} 곳 이상이 함께`} 말했어요.</b></p>
   <p class="small1">AI ${seat.of}곳 가운데 ${L.map(([t, c]) => `${t} ${c}곳`).join(', ')}. ${O.said(seat.nw)} 주 답변을 Launch Lab이 셌습니다. 많이 말한 조건이 더 팔린다는 뜻은 아닙니다. 출처: GenRank.com ${src(seat.slug, '원본 답변')}</p></div>` : ''}
   <div class="next3"><h3>다음에 다시 열 때</h3><ol>${n ? h`<li><b>공장 답이 오면</b><span>받은 설명을 붙여 넣으면 빠진 조건을 찾습니다.</span><button type="button" class="ln" data-act="paste">붙여 넣기</button></li>` : ''}
-  <li><b>${O.said(O.sunday(now))} 일요일</b><span>AI 답변을 새로 잽니다. 이 물건에서 달라진 것을 맨 위에 적어 둡니다.</span><a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></li>
-  <li><b>${O.said(O.plus(now, 30))}</b><span>한 달 동안 팔린 수를 적으면 다시 주문할 날을 계산합니다.</span><button type="button" class="ln" data-act="keeporder">계산서 저장하기</button></li></ol></div>`;
+  <li><b>${st.ssr ? '다음' : O.said(O.sunday(now))} 일요일</b><span>AI 답변을 새로 잽니다. 이 물건에서 달라진 것을 맨 위에 적어 둡니다.</span><a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></li>
+  <li><b>${st.ssr ? '한 달 뒤' : O.said(O.plus(now, 30))}</b><span>한 달 동안 팔린 수를 적으면 다시 주문할 날을 계산합니다.</span><button type="button" class="ln" data-act="keeporder">계산서 저장하기</button></li></ol></div>`;
 }

@@ -23,6 +23,10 @@ export const KIND = { 'products-home-decor': 'home', 'products-home-lighting': '
 export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', fw: c.week, field: c.field, types: c.types, hard: c.hard, shift: c.shift })));
 // 처음 보일 질문: 가장 많이 찾는 것
 export const first = seats => [...seats].sort((a, b) => b.volume - a.volume)[0];
+// 이 질문의 석 달 검색: 젠랭크가 붙인 월 검색 수에 3을 곱한 것. 판매량이 아니고, 수량 계산의 상한도 아니다 (0은 검색 수가 잡히지 않은 것)
+export const hits = seat => (seat?.volume || 0) * SOON;
+// 검색 수가 나온 물건 가운데 석 달 검색이 n번도 안 되는 것. 열 개가 안 되면 전체를 두고 말하지 않는다
+export function rare(seats, n = 100) { const L = (seats || []).filter(x => x.volume > 0).sort((a, b) => b.volume - a.volume); return L.length < 10 ? null : { L, all: L.length, low: L.filter(x => hits(x) < n).length, n }; }
 export function mend(o, seats) { // 저장된 값이 낡았거나 깨졌으면 고친다
   const s = seats.find(x => x.slug === o?.ask); if (!s) return fresh(first(seats)); const d = fresh(s), out = { ask: s.slug };
   for (const k in LIMIT) out[k] = Number.isFinite(o[k]) ? fix(k, o[k]) : d[k]; return out;
