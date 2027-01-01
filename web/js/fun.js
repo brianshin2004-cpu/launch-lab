@@ -40,13 +40,13 @@ export function home(st) { // 첫 화면은 바로 쓰는 계산서다. 친구�
   ${st.me ? h`<p class="tiny sub"><button class="link" data-act="quiz">테스트 다시 하기</button></p>` : ''}</div>
   ${proofCase()}</section>`;
   const tiles = h`<div class="tiles"><a class="tile owl" href="${page('market')}">${pic(personSvg('PCF', ''))}<span><b>시장 탐정</b>질문마다 AI가 부르는 이름이 어떻게 다른지 견주기</span></a><button class="tile" data-act="friend">${pic(personSvg('TCF', ''))}<span><b>친구와 CEO 대결</b>서로의 창업 기록, 누가 더 잘했을까?</span></button></div>`;
-  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : h`${resume(st)}${returned(st)}${st.asked ? '' : h`${due(st)}${back(st)}`}`}<div id="arrived">${arrived(st)}</div>${st.asked && !guest ? h`${order(st, true)}${due(st)}${back(st)}${book(st)}` : h`${book(st)}${order(st, !guest)}`}${post(st)}${fact(st)}
-  ${guest ? tiles : h`<div class="play1">${eve(st)}${tiles}</div>`}${hall(st)}
+  return h`<div class="stack fun home"><div id="giftbox">${st.invite === 'mail' ? gift(st) : ''}</div>${guest ? game : h`${resume(st)}${returned(st)}${st.asked ? '' : h`${due(st)}${back(st)}`}`}<div id="arrived">${arrived(st)}</div>${st.asked && !guest ? h`${order(st, true)}${due(st)}${back(st)}${book(st)}` : h`${book(st)}${order(st, !guest)}`}${fact(st)}
   <div class="notebox" data-notes="home"></div><div id="slot"></div>
   ${st.ssr ? '' : h`<details class="more1 all1" data-keep="allm" ${st.allm ? 'open' : ''}><summary>더 보기</summary><div class="stack">${again(st)}${guest ? '' : proofCase()}<details class="more1"><summary>사장님 여덟 유형과 가게가 크는 단계</summary><div class="stack"><section class="grow"><div class="row between"><h2>노점에서 글로벌 기업까지</h2><p class="sub">24개월의 나만의 창업 여정</p></div>${pic(townSvg())}<ol class="steps">${LEVELS.map(l => h`<li>${l[0]}</li>`)}</ol></section>
   <section><h2>여덟 사장님 중 누가 나올까요?</h2><div class="cast">${CODES.map(c => h`<div class="${st.me?.code === c ? 'mine' : ''}">${pic(personSvg(c, ANIMALS[c].name))}<b>${CEO[c].name}</b></div>`)}</div><p style="margin-top:10px"><a class="ln" href="${page('types')}">여덟 유형의 강점과 조심할 점 보기</a></p></section></div></details>
   <details class="plans"><summary>가격, 원가, 진출할 나라까지 직접 정하고 시작하기</summary><div class="stack">${demo(st)}
-  <div class="presets"><button class="preset" data-act="new"><b>처음부터 직접 설정</b><span class="sub">제품, 돈, 판매처, 나라를 하나씩 정합니다</span></button>${PRESETS.map(p => h`<button class="preset" data-act="preset" data-id="${p.id}"><b>${p.title}</b><span class="sub">${p.sub}</span><span class="tiny">자본금 ${won(p.cfg.founder.capital)}, 주 ${p.cfg.founder.hours}시간</span></button>`)}</div></div></details></div></details>`}</div>`;
+  <div class="presets"><button class="preset" data-act="new"><b>처음부터 직접 설정</b><span class="sub">제품, 돈, 판매처, 나라를 하나씩 정합니다</span></button>${PRESETS.map(p => h`<button class="preset" data-act="preset" data-id="${p.id}"><b>${p.title}</b><span class="sub">${p.sub}</span><span class="tiny">자본금 ${won(p.cfg.founder.capital)}, 주 ${p.cfg.founder.hours}시간</span></button>`)}</div></div></details></div></details>`}
+  ${post(st)}${guest ? tiles : h`<div class="play1">${eve(st)}${tiles}</div>`}${hall(st)}</div>`; // 게임과 유형 테스트는 맨 뒤다. 먼저 나오면 주문을 정하는 곳이 아니라 게임으로 읽힌다
 }
 
 export function quiz(st) {

@@ -9,6 +9,7 @@ import { ANIMALS } from './animals.js';
 import { duskSvg, nightSvg } from './night.js';
 import { solve, refSay } from './sheet.js';
 import { pile } from './pile.js';
+import { noted } from './pour.js';
 import * as O from './order.js';
 
 const pic = s => raw(String(s)), src = (slug, t, k = 'q') => h`<a href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
@@ -39,11 +40,11 @@ const seek = (o, seat) => { const v = O.hits(seat); return h`<div class="seek"><
 const seekSay = seat => `${seat.volume ? '석 달 검색은 이 질문의 월 검색에 3을 곱한 값이며 판매량이 아닙니다. ' : '이 질문은 검색 수가 잡히지 않았습니다. '}글이나 소개로 오는 손님도 있다고 보고 계산합니다(가정).`;
 // 값을 바꿀 때마다 바로 바뀌는 줄
 export function quick(st) {
-  const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p;
+  const p = plan(st); if (!p) return ''; const { o, seat, a, m, kind } = p, asked = noted(st.poll, seat, O.said);
   return h`${seek(o, seat)}${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
-  <button type="button" class="cta" data-act="waitup">이대로 답장하기</button>
-  <div class="nx"><p><b>${st.ssr ? '일요일마다' : `${O.said(O.sunday(O.today()))} 일요일에`} 새로 재고, 달라진 것을 맨 위에 알려 줍니다.</b> <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p><p>상자가 내 방에 들어갈까요? <button type="button" class="ln" data-act="room">내 방에 쌓아 보기</button></p>${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}</div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
+  ${m.left && kind !== 'loss' ? h`<div class="go2"><button type="button" class="cta" data-act="pour">${int(m.left)}개, 친구 폰에 쏟기</button><button type="button" class="line2" data-act="waitup">이대로 답장하기</button></div>` : h`<button type="button" class="cta" data-act="waitup">이대로 답장하기</button>`}
+  <div class="nx">${asked ? h`<p><b>${asked}</b> 산다는 말이고 실제 판매는 아닙니다.</p>` : ''}<p><b>${st.ssr ? '일요일마다' : `${O.said(O.sunday(O.today()))} 일요일에`} 새로 재고, 달라진 것을 맨 위에 알려 줍니다.</b> <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p><p>상자가 내 방에 들어갈까요? <button type="button" class="ln" data-act="room">내 방에 쌓아 보기</button></p>${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}</div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
   <p class="small1">${seekSay(seat)} 100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 

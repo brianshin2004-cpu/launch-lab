@@ -54,6 +54,26 @@ class T(unittest.TestCase):
             with urllib.request.urlopen(r) as x: return x.status, x.read().decode()
         except urllib.error.HTTPError as x: return x.code, x.read().decode()
 
+    def test_two_phones_pour_and_give_back(self):
+        """두 폰을 잇는 방: 쏟고, 살 것만 남기고, 돌려받는다. 젠랭크는 부르지 않는다"""
+        j = lambda *a, **k: (lambda s, b: (s, json.loads(b)))(*self.req(*a, **k)); make = {"q": "home-lighting-best-mood-light", "o": [100, 9000, 27000, 0, 27000], "left": 64}
+        for bad in ({}, {**make, "q": "<script>"}, {**make, "left": 101}, {**make, "left": 0}, {**make, "left": 6.4}, {**make, "left": True}, {**make, "o": [100]}, {**make, "o": [100, 9000, 27000, 0, "1"]}): self.assertEqual(j("/api/pour", bad)[0], 400, bad)
+        self.assertEqual(self.req("/api/pour", [1])[0], 400); s, a = j("/api/pour", make); at = f"/api/pour/{a['id']}"; self.assertEqual((s, a["stock"], a["hold"]), (200, 64, -1))
+        self.assertEqual(j(at, {"k": a["k"], "do": "pour"})[1]["code"], "NOBODY"); s, look = j(at); self.assertEqual((s, look["all"], look["i"]), (200, 64, None)); self.assertNotIn("k", look); self.assertNotIn("who", look)
+        g = j(at, {"do": "join"})[1]; self.assertEqual(j(at, {"k": g["k"], "do": "pour"})[0], 409); self.assertEqual(j(at, {"k": "x", "do": "pour"})[0], 403); self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 1})[0], 409)
+        box = {}; w = threading.Thread(target=lambda: box.update(r=(j(f"{at}?k={g['k']}&v={g['v']}"), time.time()))); w.start(); time.sleep(0.4); self.assertFalse(box); t = time.time(); self.assertEqual(j(at, {"k": a["k"], "do": "pour", "side": 1})[1]["hold"], 0); w.join(3); self.assertLess(box["r"][1] - t, 0.5); self.assertEqual((box["r"][0][1]["hold"], box["r"][0][1]["i"], box["r"][0][1]["side"]), (0, 0, 1))
+        for bad in (65, -1, 1.5, "2", None, True): self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": bad})[0], 409, bad)
+        b = j(at, {"k": g["k"], "do": "back", "keep": 2, "side": -1})[1]; self.assertEqual((b["stock"], b["hold"], b["side"], b["guests"][0]["kept"]), (62, -1, -1, 2)); self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 0})[0], 409)
+        h = j(at, {"do": "join"})[1]; j(at, {"k": a["k"], "do": "pour"}); r = j(at, {"k": a["k"], "do": "recall"})[1]; self.assertEqual((r["stock"], r["hold"], len(r["guests"])), (62, -1, 1)); self.assertEqual(j(f"{at}?k={h['k']}&v=0")[1]["code"], "GONE"); self.assertEqual(j("/api/pour/nope")[0], 404); self.assertEqual(HITS, [])
+
+    def test_rooms_have_limits(self):
+        """방은 두 시간 뒤 사라지고, 한 사람이 끝없이 만들 수 없고, 한 방의 친구 수에도 끝이 있다"""
+        sys.path.insert(0, str(ROOT / "server")); import pour, re; now = [1000.0]; R = pour.Rooms(lambda: now[0]); d = {"q": "a-b-c", "o": [100, 9000, 27000, 0, 27000], "left": 64}
+        made = [R.make(d, "a")[1]["id"] for _ in range(pour.EACH)]; self.assertEqual(R.make(d, "a")[0], 429); self.assertEqual(R.make(d, "b")[0], 200); self.assertEqual(len(set(made)), pour.EACH)
+        for _ in range(pour.GUESTS): self.assertEqual(R.act(made[0], {"do": "join"})[0], 200)
+        self.assertEqual(R.act(made[0], {"do": "join"})[0], 429); now[0] += pour.AWAY + 1; self.assertEqual(R.act(made[0], {"k": R.all[made[0]]["key"], "do": "pour"})[1]["code"], "NOBODY"); now[0] += pour.LIFE; self.assertEqual(R.act(made[0], {"do": "join"})[0], 404); self.assertEqual(R.make(d, "a")[0], 200); self.assertEqual(len(R.all), 1)
+        js = re.search(r"LIMIT = \{ n: (.*?) \};", (ROOT / "web/js/order.js").read_text("utf8"))[1]; self.assertEqual([tuple(int(float(x)) for x in p.split(",")) for p in re.findall(r"\[([^\]]+)\]", js)], list(pour.LIMIT))
+
     def test_key_flow_and_cache(self):
         c = "/api/gr/categories/a-b/matrix?language=ko&limit=50"
         self.assertEqual(self.req(c)[0], 401)

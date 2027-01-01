@@ -11,6 +11,7 @@ from pathlib import Path
 
 import market
 import pages
+import pour
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -247,6 +248,7 @@ PAGES = pages.Pages(market.Store(for_pages, spare))
 
 KEPT, KEEP = {}, 60  # 그려 둔 페이지를 1분 동안 다시 쓴다. 새로 그리다 실패하면 마지막으로 잘 나온 것을 보낸다
 FILES = {}  # 화면 파일: 고친 시각, 내용, 지문
+ROOMS = pour.Rooms()  # 두 폰을 잇는 방. 메모리에만 있다
 WORK, WORK_LOCK = {"now": 0}, threading.Lock()
 
 
@@ -372,6 +374,10 @@ class Handler(BaseHTTPRequestHandler):
             if not allowed(path, q):
                 return self.send(404, {"error": "허용하지 않는 주소", "code": "NOT_ALLOWED"})
             return self.send(*for_game(path, q, self.visitor()))
+        if u.path.startswith("/api/pour/"):
+            q = urllib.parse.parse_qs(u.query)
+            v = (q.get("v") or ["0"])[-1]
+            return self.send(*ROOMS.news(u.path[len("/api/pour/"):], (q.get("k") or [""])[-1], int(v) if v.isascii() and v.isdigit() and len(v) < 10 else 0))
         if u.path == "/again.ics":
             on = PAGES.again((urllib.parse.parse_qs(u.query).get("on") or [""])[-1])
             return self.send(200, on.encode(), "text/calendar; charset=utf-8") if on else self.send(404, b"Not found", "text/plain")
@@ -424,6 +430,14 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             return self.send(413, {"error": "너무 큽니다"})
         raw = self.rfile.read(size)
+        if self.path == "/api/pour" or self.path.startswith("/api/pour/"):
+            try:
+                d = json.loads(raw)
+            except ValueError:
+                d = None
+            if not isinstance(d, dict):
+                return self.send(400, {"error": "잘못된 요청", "code": "BAD"})
+            return self.send(*(ROOMS.make(d, self.visitor()) if self.path == "/api/pour" else ROOMS.act(self.path[len("/api/pour/"):], d)))
         if self.path != "/api/key" or not self.local() or KEYS.fixed:
             return self.send(403, {"error": "여기서는 키를 바꿀 수 없습니다", "code": "FORBIDDEN"})
         try:
@@ -462,6 +476,7 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    ROOMS.close()
     server.server_close()
     end = time.time() + 26
     while WORK["now"] and time.time() < end:

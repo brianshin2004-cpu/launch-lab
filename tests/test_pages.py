@@ -418,7 +418,7 @@ class T(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         best = re.search(r'data-act="agree" data-id="(\d+)">\d+개로 바꿔서 답장하기', h)[1]
         self.assertIn(f">{best}개요.</h2>", h)
-        self.assertIn("첫 발주를 앞둔 1인 판매자가 공장에 답하기 직전에, 안 팔릴 재고에 미리 파묻혀 보는 곳입니다", h)
+        self.assertIn("첫 발주를 앞둔 1인 판매자가 주문 전에 살 사람을 세는 곳입니다", h)
 
     def test_front_is_short_and_carries_its_first_style(self):
         """첫 HTML은 눌러야 나오는 것까지 담지 않고, 첫 화면의 바탕색과 글씨와 휴대폰 배치는 꾸밈 파일보다 먼저 들어 있다"""
@@ -432,6 +432,13 @@ class T(unittest.TestCase):
         """첫 HTML에 만든 날이 박히지 않는다. 박히면 다음 날 prerender --check 가 어긋나고, 스크립트가 없는 방문자는 지난 날짜를 본다"""
         t = text(json.loads((ROOT / "shared/screens.json").read_text("utf8"))["home"])
         self.assertIn("일요일마다 새로 재고, 달라진 것을 맨 위에 알려 줍니다", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
+
+    def test_readme_opens_with_two_phones_and_real_code(self):
+        """README는 두 폰을 잇는 장면으로 시작하고, 적어 둔 코드는 정말 있는 줄이다. 게임은 뒤에 나온다"""
+        r = (ROOT / "README.md").read_text("utf8"); self.assertTrue(r.split("\n\n")[1].startswith("**안 팔릴 재고 64개를 친구 폰에 쏟으면")); self.assertNotRegex(r[:r.index("## 쓴 AI 도구")][:len(r) // 2], "창업가 유형|CEO 재질")
+        for kind, f in (("js", "web/js/pour.js"), ("python", "server/pour.py")):
+            src = (ROOT / f).read_text("utf8"); block = next(b for b in re.findall(rf"(?s)```{kind}\n(.*?)```", r) if f in b)
+            for line in block.strip().split("\n")[1:]: self.assertIn(line, src)
 
     def test_readme_shows_the_real_phone_style(self):
         """README에 적은 휴대폰 CSS는 지금 쓰는 home.css에 있는 것만 적는다"""

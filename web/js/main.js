@@ -31,6 +31,8 @@ import { wipeAll, freshGame } from './reset.js';
 import * as B from './bury.js';
 import * as P from './pile.js';
 import * as Room from './room.js';
+import * as Pour from './pour.js';
+import * as Tilt from './tilt.js';
 
 // 시연 영상처럼 똑같이 되풀이해야 할 때: 주소 뒤에 ?demo 를 붙이면 상품, 주문, 시드가 고정된다 (docs/demo.md)
 export const DEMO = { seed: 2028, ask: 'food-snacks-best-office-snack', order: { n: 60, ads: 0 } };
@@ -38,7 +40,7 @@ const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(
 const st = { screen: 'home', key: false, editable: true, params: copy(MARKETS), cfg: null, signals: null, game: null, plan: null };
 const dlg = $('#dlg');
 
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.fix ? st.mineOrder : st.order, last: st.last, since: st.since, bought: st.bought, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork, returned: st.returned })); } catch { /* 저장 공간이 없어도 계속 */ } }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cfg: st.cfg, signals: st.signals, game: st.game, plan: st.plan, road: st.road, params: st.params, sigFor: st.sigFor, me: st.me, friend: st.friend, rival: st.rival, nick: st.nick, invite: st.invite, gift: st.gift, log: st.log, snaps: st.snaps, album: st.album, mute: st.mute, brief: st.brief, order: st.fix ? st.mineOrder : st.order, last: st.last, since: st.since, bought: st.bought, had: st.had, cap: st.cap, post: st.post, played: st.played, tour: st.tour, hints: st.hints, fork: st.fork, returned: st.returned, poll: st.poll })); } catch { /* 저장 공간이 없어도 계속 */ } }
 function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if (d) Object.assign(st, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); if (!st.params?.KR) st.params = copy(MARKETS); if (st.plan) st.plan.prices ||= {}; E.unstick(mend(st.game)); if (st.game && !['cash', 'month', 'energy', 'quality', 'stock'].every(k => Number.isFinite(st.game[k]))) wipe(); /* 숫자가 망가진 판은 이어 갈 수 없다 */ if (st.me && !Object.hasOwn(Q.CEO, st.me.code)) st.me = null; if (st.game?.over) st.album = keep(st.album, st); /* 끝난 직후 결과창을 닫지 않고 나갔어도 기록실에 남긴다 */ } catch { wipe(true); } }
 // 저장된 내용이 깨져 화면을 그릴 수 없을 때. 먼저 하던 판만 비우고, 그래도 안 되면 모두 비운다
 function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [], fork: null }, all ? { me: null, friend: null, rival: null, invite: null, gift: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
@@ -89,13 +91,21 @@ function reorder() { clearTimeout(st.typing); V.solve(st); const f = $('#orderfo
 // 재고에 파묻히기(bury.js). gift: 친구가 떠넘긴 주문. 없으면 지금 계산서이고, 띠에서 수량을 바꾸면 계산서도 바뀐다
 function drown(gift, done) {
   const first = gift?.order.n;
-  const now = () => { const p = V.plan(gift ? { seats: st.seats, order: gift.order } : st), had = st.had?.[p.seat.slug]; return { n: p.o.n, left: p.m.left, soon: p.m.soon, best: p.a.loss ? 0 : p.a.best, seat: p.seat, needs: p.seat.needs?.filter(x => gift || !Array.isArray(had) || !had.includes(x[0])), from: gift?.from, first }; }, target = () => $('#quick .cta');
+  const now = () => { const p = V.plan(gift ? { seats: st.seats, order: gift.order } : st), had = st.had?.[p.seat.slug]; return { n: p.o.n, left: p.m.left, soon: p.m.soon, best: p.a.loss ? 0 : p.a.best, seat: p.seat, needs: p.seat.needs?.filter(x => gift || !Array.isArray(had) || !had.includes(x[0])), from: gift?.from, first }; }, target = () => $('#quick [data-act="waitup"]');
   $('#order')?.scrollIntoView({ block: 'start' }); const low = (target()?.getBoundingClientRect().bottom || 0) + 24 - innerHeight; if (low > 0) scrollBy(0, low); // 깔고 앉을 단추가 화면 안에 있게
   if (history.state?.b !== 1) { history.scrollRestoration = 'manual'; history.pushState({ s: st.screen, b: 1 }, ''); } // 뒤로 가기를 누르면 사이트를 나가지 않고 더미만 치운다
   B.bury({ now, target, done: () => { if (history.state?.b === 1) { hop = true; history.back(); } done(); }, still: still(), title: () => titleOf(st.screen), set: n => { if (gift) { gift.order.n = O.fix('n', n); return B.sync(); } st.order.n = O.fix('n', n); reorder(); },
-    give: () => { const p = now(); st.load = { order: { ...gift.order }, left: p.left, name: O.thing(p.seat.text), was: first }; open(V.shareBox(st, 'bury')); }, /* 친구가 고친 수량을 되돌려 보낸다 */ pass: () => { const p = now(); st.load = { order: gift ? gift.order : { ...st.order }, left: p.left, name: O.thing(p.seat.text) }; open(V.shareBox(st, 'bury')); } });
+    give: () => { const p = now(); st.load = { order: { ...gift.order }, left: p.left, name: O.thing(p.seat.text), was: first }; open(V.shareBox(st, 'bury')); }, /* 친구가 고친 수량을 되돌려 보낸다 */ flow: () => { if (Tilt.locked()) Tilt.ask(); B.shut(); setTimeout(pouring, 60); /* 더미를 치운 기록이 먼저 되돌아가게 */ }, pass: () => { const p = now(); st.load = { order: gift ? gift.order : { ...st.order }, left: p.left, name: O.thing(p.seat.text) }; open(V.shareBox(st, 'bury')); } });
 }
-function dropped() { if (!st.dropped) return; st.dropped = false; if (!$('#order')) return; if (!V.plan({ seats: st.seats, order: st.load.order }).m.left) return toast('친구의 주문을 다시 계산하니 석 달 안에 다 나갑니다. 떠넘길 재고가 없습니다'); drown(st.load, () => show('#order', '#o-n')); } // 친구가 떠넘긴 링크로 왔을 때
+// 친구 폰에 쏟기(pour.js). 뒤로 가기를 누르면 사이트를 나가지 않고 이 화면만 닫는다
+const pouredOut = quiet => { if (quiet !== true && history.state?.b === 1) { hop = true; history.back(); } }, layer = () => { if (history.state?.b !== 1) { history.scrollRestoration = 'manual'; history.pushState({ s: st.screen, b: 1 }, ''); } };
+function pouring() {
+  const p = V.plan(st); if (!p?.m.left || Pour.open()) return; if (Tilt.locked()) Tilt.ask(); layer();
+  Pour.host({ p, still: still(), done: pouredOut, keep: x => { st.poll = { ...x, day: O.today() }; save(); reslip(); }, set: n => { st.order.n = O.fix('n', n); reorder(); toast(`첫 주문을 ${int(st.order.n)}개로 바꿨습니다`); },
+    share: async (url, name, n, note) => { const text = `안 팔릴 것 같은 ${name} ${int(n)}개를 네 폰에 쏟을게. 진짜 살 것만 남기고 돌려줘.`; if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({ title: '재고가 쏟아집니다', text, url }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(`${text}\n${url}`); note('링크를 복사했습니다. 친구가 여는 동안 이 화면을 켜 두세요.'); } catch { note(url); } } });
+}
+function poured() { const id = st.poured; st.poured = null; layer(); Pour.guest({ id, seats: st.seats, still: still(), done: q => { pouredOut(q); toOrder(); }, fail: t => { pouredOut(); toast(t); } }); }
+function dropped() { if (st.poured) return poured();  if (!st.dropped) return; st.dropped = false; if (!$('#order')) return; if (!V.plan({ seats: st.seats, order: st.load.order }).m.left) return toast('친구의 주문을 다시 계산하니 석 달 안에 다 나갑니다. 떠넘길 재고가 없습니다'); drown(st.load, () => show('#order', '#o-n')); } // 친구가 떠넘긴 링크로 왔을 때
 const toOrder = () => $('#order')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
 function first() { // 그리지 못하면 덜 중요한 것부터 빼 본다. 편지나 계산서 하나가 깨졌다고 하던 판을 지우지 않는다
   const drop = [null, () => { st.mail = []; st.post = null; st.gift = st.opened = null; }, () => { st.sheets = []; }, () => wipe(false), () => wipe(true)];
@@ -108,6 +118,7 @@ let shown = 'home', hop = false; // hop: 더미를 치우면서 더미 몫의 �
 function trail() { if (st.screen === shown) return; shown = st.screen; history.pushState({ s: st.screen }, '', urlOf(st.screen)); }
 addEventListener('popstate', e => {
   if (hop) { hop = false; history.scrollRestoration = 'auto'; return; }
+  if (Pour.open()) { history.scrollRestoration = 'auto'; return Pour.shut(); }
   if (B.open() && dlg.open) { dlg.close(); history.pushState({ s: st.screen, b: 1 }, ''); return; } // 더미 위에 뜬 떠넘기기 창부터 닫는다
   if (B.open()) { history.scrollRestoration = 'auto'; return B.shut(); }
   if (e.state === null && readLink()) { draw(); return dropped(); }
@@ -117,8 +128,9 @@ addEventListener('popstate', e => {
   st.screen = shown = can[s] ? s : 'home'; if (st.screen === 'research') advice(); draw();
 });
 function readLink() { // 친구가 보낸 링크
+  const room = Pour.codeOf(location.hash); if (room) { history.replaceState({ s: 'home' }, '', root()); st.poured = room; st.screen = shown = 'home'; return true; }
   const at = location.hash, load = B.unwrap(at, st.seats), x = load ? { kind: 'bury' } : Q.unpack(at) || (F.unwrap(at) && { kind: 'mail' }); if (at) history.replaceState({ s: 'home' }, '', root());
-  if (!x) { if (/^#(ceo|vs|mail|bury)=/.test(at)) toast('링크가 잘렸거나 바뀌어 열 수 없습니다. 친구에게 다시 보내 달라고 해 주세요'); return false; } if (load?.was) { st.returned = load; st.screen = shown = 'home'; save(); return true; } if (load) { Object.assign(st, { load, dropped: true }); st.screen = shown = 'home'; return true; } st.invite = x.kind; if (x.kind === 'mail') { Object.assign(st, { gift: at, opened: null, giftbad: false }); st.screen = shown = 'home'; save(); return true; } if (x.kind === 'ceo') { st.friend = x; st.screen = shown = st.me ? 'me' : 'home'; } else { st.rival = x; st.screen = shown = 'home'; } save(); return true;
+  if (!x) { if (/^#(ceo|vs|mail|bury|pour)=/.test(at)) toast('링크가 잘렸거나 바뀌어 열 수 없습니다. 친구에게 다시 보내 달라고 해 주세요'); return false; } if (load?.was) { st.returned = load; st.screen = shown = 'home'; save(); return true; } if (load) { Object.assign(st, { load, dropped: true }); st.screen = shown = 'home'; return true; } st.invite = x.kind; if (x.kind === 'mail') { Object.assign(st, { gift: at, opened: null, giftbad: false }); st.screen = shown = 'home'; save(); return true; } if (x.kind === 'ceo') { st.friend = x; st.screen = shown = st.me ? 'me' : 'home'; } else { st.rival = x; st.screen = shown = 'home'; } save(); return true;
 }
 function notes() { // 첫 화면과 결과 화면에 창업 노트를 붙인다
   const el = $('[data-notes]'); if (!el) return; const res = el.dataset.notes === 'result';
@@ -308,6 +320,7 @@ const ACT = {
   waitup: () => { reslip(); if (B.open()) return B.sweep(); /* 더미를 줄이거나 밀어내고 누른 것 */ const p = V.plan(st); if (p) st.first = { ask: p.o.ask, n: p.o.n }; const go = () => { stage(1); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); }; if (!p) return go();
     if (!p.m.left) { toast(`${int(p.o.n)}개는 석 달 안에 다 나갔습니다. 사이트가 무사합니다.`); return go(); } drown(null, go); },
   takeback: () => { const r = st.returned; if (!r || !st.seats.some(x => x.slug === r.order.ask)) return toast(GONE); st.order = O.mend(r.order, st.seats); st.returned = null; save(); draw(true); toOrder(); toast(`친구가 정해 준 ${int(st.order.n)}개로 바꿨습니다`); }, dropback: () => { st.returned = null; save(); draw(true); toOrder(); },
+  pour: pouring,
   room: () => { const p = V.plan(st); if (!p) return; open(Room.roomBox(p), true); Room.mount(dlg.querySelector('.room'), p, (c, name) => saveAs(c, `내방에쌓은-${name.replace(/[\\/:*?"<>|]/g, '')}.png`)); },
   sheetup: () => { stage(2); paper(true); show('#slip', '#slip'); }, askfirst: () => { replied(); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
   agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; replied(); reorder(); show('#said'); },

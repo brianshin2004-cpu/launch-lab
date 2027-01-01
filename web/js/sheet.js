@@ -151,7 +151,7 @@ export function back(st) {
   return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.said(p.week)} 주에 보신 <b>${O.thing(seat.text)}</b>, 그사이 ${O.said(seat.week)} 주 측정이 나왔습니다.</p><ul class="lines"><li>AI 답변의 1위: ${name === top[0] ? h`그대로 ${name}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>` : h`${name} ${said}/${asked}번에서 <b>${top[0]} ${top[2]}/${top[3]}번</b>으로`}</li>${seat.re ? h`<li>이번 주에 부른 이름 ${seat.re[0]}개 중 <b>${seat.re[1]}개</b>는 지난 3주에 안 부르던 이름</li>` : ''}${p.best && now && p.best !== now ? h`<li>같은 조건에서 권하는 수량: ${int(p.best)}개에서 <b>${int(now)}개</b>로</li>` : ''}</ul></section>`;
 }
 export function order(st, main = true) { // 세 장면(reply.js)과 계산서. main: 이 화면의 제목인가
-  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 공장에 답하기 직전에, 안 팔릴 재고에 미리 파묻혀 보는 곳입니다.</p><p class="ord-p"><b>많이 주문하면, 안 팔린 재고가 이 사이트를 덮어 버립니다.</b></p>`;
+  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 주문 전에 살 사람을 세는 곳입니다.</p><p class="ord-p"><b>안 팔릴 재고를 친구 폰에 쏟으면, 살 것만 남기고 돌려줍니다.</b></p>`;
   if (!solve(st)) return main ? h`<section class="ord ord0" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, '')}${ring()}${empty()}</div></section>` : '';
   const at = st.at ?? (st.sheets?.length ? 2 : 0); // 계산서를 저장해 둔 사람은 이미 본 장면이다
   return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>

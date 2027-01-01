@@ -16,12 +16,12 @@ S = json.loads((ROOT / "shared/screens.json").read_text("utf8"))
 OWNER = [(name, os.environ.get(key, "").strip()) for name, key in (("google-site-verification", "GOOGLE_SITE_VERIFICATION"), ("naver-site-verification", "NAVER_SITE_VERIFICATION"))]
 # 게임 화면: 제목, 설명, 공유 그림
 GAME = {
-    "": ("내일 첫 재고, 몇 개 주문할까? | Launch Lab", "첫 재고를 주문하는 1인 판매자가 답장 직전에 여는 계산서. 답장을 누르면 석 달 뒤 안 팔릴 물건이 쏟아집니다. 몇 개로 줄일지, 무엇을 물을지 나옵니다. 출처: GenRank.com", "og-bury.png"),
+    "": ("내일 첫 재고, 몇 개 주문할까? | Launch Lab", "1인 판매자가 첫 재고를 주문하기 전에 살 사람을 셉니다. 석 달 뒤 안 팔릴 재고를 친구 폰에 쏟으면, 친구가 살 것만 남기고 돌려줍니다. 출처: GenRank.com", "og-bury.png"),
     "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
     "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og-bury.png"),
     "letter": ("2년 뒤에서 편지가 왔습니다 | 나도 CEO 재질일까?", "첫 주문을 앞둔 친구가 2년 뒤의 자신에게서 받은 편지입니다. 열어 보고, 내 주문으로도 한 통 받아 보세요. 편지 속 숫자는 가상이고 AI 추천 데이터 출처는 GenRank.com입니다.", "og-letter.png"),
 }
-NAV = [("", "창업 게임", "게임"), ("empty-seats", "주인 없는 질문", "빈자리"), ("market", "시장 탐정", "탐정"), ("test", "유형 테스트", "유형")]  # 끝은 휴대폰에서 쓰는 짧은 이름
+NAV = [("", "첫 주문", "주문"), ("empty-seats", "주인 없는 질문", "빈자리"), ("market", "시장 탐정", "탐정"), ("test", "유형 테스트", "유형")]  # 끝은 휴대폰에서 쓰는 짧은 이름
 
 
 def url(kind, slug=""):
