@@ -3,6 +3,7 @@ import { h, won, int, pct, tag, hbars } from './ui.js';
 import { MARKETS } from './markets.js';
 import { unitEconomics, bestPrice, mulOf } from './engine.js';
 import { peerOf } from './genrank.js';
+import { fieldLink } from './seen.js';
 import { FACTORS, VIS } from './labels.js';
 import { entryCost } from './state.js';
 
@@ -25,5 +26,5 @@ export function marketPanel(st, id) {
   return h`<section class="card stack" id="market"><h2>${name}: 지난달에 왜 이만큼 팔렸나 ${tag('calc')}</h2><p>방문 <b class="num">${int(x.visits)}</b>명 × 구매율 <b class="num">${pct(x.conv, 2)}</b>에 다시 산 손님을 더해 주문 <b class="num">${int(x.orders)}</b>건. 가격은 ${won(x.price ?? g.cfg.product.price * mulOf(st.plan, id))}이었고 이 시장에서 남긴 돈은 <b class="${x.profit < 0 ? 'neg' : 'pos'}">${won(x.profit)}</b>입니다.</p>
   ${fix.length ? h`<div><h3>구매율을 깎는 것부터 보기</h3><ul class="fix">${fix.map((f, i) => h`<li><div class="fk"><b>${f.k}</b><span class="tiny">지금 ${f.now}, 목표 ${f.goal}</span></div><div class="ft">${f.tips.map((t, j) => h`<div><span>${t.t}</span>${t.act ? h`<button class="btn small" data-act="fix" data-id="${i}.${j}">${t.b}</button>` : ''}</div>`)}</div></li>`)}</ul></div>` : h`<p class="note"><b>크게 모자란 항목이 없습니다.</b> 방문을 늘리는 데 집중하세요.</p>`}
   <div class="grid2"><div><h3>어디서 왔나</h3>${hbars(Object.entries(x.vis).map(([k, v]) => ({ name: VIS[k], v })), undefined, v => `${int(v)}명`)}</div><div><h3>구매율을 바꾼 것 (1보다 크면 도움)</h3><div class="fac" style="margin-top:6px">${Object.entries(x.f).filter(([k, v]) => !(k === 'ship' && v === 1) && !(k === 'event' && v === 1)).map(([k, v]) => h`<div><b class="${v < 0.7 ? 'neg' : v > 1.05 ? 'pos' : ''}">×${v.toFixed(2)}</b><span>${FACTORS[k]}</span></div>`)}</div></div></div>
-  <p><b>AI 추천:</b> 100번 물으면 ${(x.ai * 100).toFixed(1)}번 나옵니다 ${tag('calc')}. ${peer ? h`실제로 이만큼 언급되는 브랜드는 ${peer.rank}위 <b>${peer.name}</b> ${s.source === 'genrank' ? tag('real') : tag('demo')}입니다.` : s.comp.length ? '아직 50위 안의 어떤 브랜드보다도 적습니다.' : ''}</p></section>`;
+  <p><b>AI 추천:</b> 100번 물으면 ${(x.ai * 100).toFixed(1)}번 나옵니다 ${tag('calc')}. ${peer ? h`실제로 이만큼 언급되는 브랜드는 ${peer.rank}위 <b>${peer.name}</b> ${s.source === 'genrank' ? tag('real') : tag('demo')}입니다.${s.source === 'genrank' ? fieldLink(MARKETS[id].index, g.cfg.product.category?.key, s.week) : ''}` : s.comp.length ? '아직 50위 안의 어떤 브랜드보다도 적습니다.' : ''}</p></section>`;
 }

@@ -18,7 +18,7 @@ import { tally, whyText, wayCard } from './scout.js';
 import { endingOf } from './ending.js';
 const newsCount = g => newsOf(g).length > 0;
 export { solve, goalOf, slip, hadSay, checked, heard, book, orderSum, mark, back } from './sheet.js';
-export { quick, wait, reply, plan } from './reply.js';
+export { quick, seen, below, wait, reply, plan } from './reply.js';
 export { again, factHead } from './again.js';
 import { gameLetter } from './post.js';
 export { post, two, where, capOf, kindred, arrived, gameLetter, gift } from './post.js';

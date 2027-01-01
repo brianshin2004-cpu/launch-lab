@@ -7,7 +7,8 @@ import { page } from './places.js';
 import * as O from './order.js';
 import { check, lack, tidy, MAX } from './check.js';
 import { mailOf } from './post.js';
-import { night, ring, quick, wait, reply } from './reply.js';
+import { night, ring, quick, seen, below, wait, reply } from './reply.js';
+import { ask } from './seen.js';
 import { empty } from './states.js';
 import { pile } from './pile.js';
 
@@ -90,7 +91,7 @@ function needs(st, seat) {
 }
 
 // AI 추천을 주문에 어떻게 쓸까: 이번 주에 부른 이름이 지난 3주에도 있었는지(re)와 함께 말한 조건
-const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 부른 이름 ${n}개 ${fresh ? h`중 <b>${fresh}개는 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? ' 이름보다 함께 말한 조건을 먼저 확인하세요.' : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
+const turn = seat => { const [n, fresh] = seat.re; return h`AI가 이번 주에 이름을 부른 ${n}번 ${fresh ? h`중 <b>${fresh}번은 그 AI가 지난 3주에 안 부르던 이름</b>입니다.` : '모두 지난 3주에도 부른 이름입니다.'}${seat.needs ? ' 이름보다 함께 말한 조건을 먼저 확인하세요.' : fresh ? ' 이름만 보고 따라 주문하기엔 이릅니다.' : ''}`; };
 const sells = a => { const n = Math.round(a.mine.soon * 100); return n ? h`석 달 안에 100번 중 <b>${n}번</b>${n < 80 ? '만' : ''} 다 나갑니다.` : h`<b>100번 모두</b> 석 달 넘게 걸립니다.`; };
 
 // 고른 질문에서 실제로 잰 것: 이 질문의 1위와, 분야 1위가 여기서는 몇 번 나왔나
@@ -148,16 +149,16 @@ export const eve = st => { const live = st.game && !st.game.over, set = !!solve(
   <div class="row"><button type="button" class="link" data-act="own">다른 물건으로 창업하기</button>${set && !st.post?.a ? h`<button type="button" class="link" data-act="tomail">직접 하기 전에, 2년 뒤의 나에게서 편지 받기</button>` : ''}${st.game?.over ? h`<button type="button" class="link" data-go="result">지난 결과 보기: ${st.game.cfg.brand.name} ${st.game.month}개월차</button>` : ''}</div></section>`; };
 // 저장하지 않았어도, 지난번에 본 뒤 새로 잰 값이 있으면 무엇이 달라졌는지 맨 위에 적는다. 달라진 것이 없으면 적지 않는다
 export const mark = st => { const s = solve(st); return s && { ask: s.seat.slug, week: s.seat.week, top: (s.seat.top[0] || []).filter((_, i) => i !== 1), n: s.o.n, best: s.a.loss || s.a.best < 5 ? 0 : s.a.best }; };
-export function back(st) {
+export function back(st) { // 두세 줄만. 길면 쏟기 단추가 첫 화면 밖으로 밀린다
   const p = st.since, seat = p && (st.seats || []).find(x => x.slug === p.ask), top = seat?.top[0]; if (!top || !(seat.week > p.week) || !Array.isArray(p.top) || p.top.length !== 3) return '';
-  const o = O.mend(st.order, st.seats), now = o.ask === p.ask && o.n === p.n ? mark(st).best : 0, [name, said, asked] = p.top;
-  return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.said(p.week)} 주에 보신 <b>${O.thing(seat.text)}</b>, 그사이 ${O.said(seat.week)} 주 측정이 나왔습니다.</p><ul class="lines"><li>AI 답변의 1위: ${name === top[0] ? h`그대로 ${name}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>` : h`${name} ${said}/${asked}번에서 <b>${top[0]} ${top[2]}/${top[3]}번</b>으로`}</li>${seat.re ? h`<li>이번 주에 부른 이름 ${seat.re[0]}개 중 <b>${seat.re[1]}개</b>는 지난 3주에 안 부르던 이름</li>` : ''}${p.best && now && p.best !== now ? h`<li>같은 조건에서 권하는 수량: ${int(p.best)}개에서 <b>${int(now)}개</b>로</li>` : ''}</ul></section>`;
+  const o = O.mend(st.order, st.seats), now = o.ask === p.ask && o.n === p.n ? mark(st).best : 0, [name, said, asked] = p.top, cut = t => { const L = [...t]; return L.length > 14 ? `${L.slice(0, 13).join('')}…` : t; };
+  return h`<section class="back1" aria-label="지난번에 본 뒤 달라진 것"><p><b class="wk">새 측정</b> ${O.thing(seat.text)}, 그사이 ${ask(seat, `${O.said(seat.week)} 주 측정`)}이 나왔습니다. ${p.best && now && p.best !== now ? h`권하는 수량 ${int(p.best)}개에서 <b>${int(now)}개</b>로.` : name === top[0] ? h`1위 그대로 ${cut(name)}, ${said}/${asked}번에서 <b>${top[2]}/${top[3]}번</b>.` : h`1위 ${cut(name)} ${said}/${asked}번에서 <b>${cut(top[0])} ${top[2]}/${top[3]}번</b>으로.`}</p></section>`;
 }
 export function order(st, main = true) { // 세 장면(reply.js)과 계산서. main: 이 화면의 제목인가
-  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 주문 전에 살 사람을 세는 곳입니다.</p><p class="ord-p"><b>안 팔릴 재고를 친구 폰에 쏟으면, 살 것만 남기고 돌려줍니다.</b></p>`;
+  const t = 'ord-t', head = raw('내일 첫 재고,<br>몇 개 주문할까?'), title = main ? h`<h1 id="${t}">${head}</h1>` : h`<h2 class="h1" id="${t}">${head}</h2>`, about = h`<p class="ord-p">첫 발주를 앞둔 1인 판매자가 주문 전에 살 사람을 세는 곳입니다.</p>`;
   if (!solve(st)) return main ? h`<section class="ord ord0" id="order" aria-labelledby="${t}"><div class="n1">${night(st, title, '')}${ring()}${empty()}</div></section>` : '';
   const at = st.at ?? (st.sheets?.length ? 2 : 0); // 계산서를 저장해 둔 사람은 이미 본 장면이다
-  return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}${ring()}${form(st)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div></div>
+  return h`<section class="ord" id="order" data-at="${at}" aria-labelledby="${t}"><div class="n1">${night(st, title, about)}<div class="quick" id="quick" aria-live="polite">${quick(st)}</div><div class="seen" id="seen">${seen(st)}</div>${ring()}${form(st)}<div class="quick" id="below">${below(st)}</div></div>
   <section class="y1" id="wait" tabindex="-1" aria-labelledby="wait-t">${wait(st)}</section><section class="n2" id="said" tabindex="-1" aria-labelledby="said-t">${reply(st)}</section>
   ${st.ssr ? '' : h`<div class="sheet1"><details class="slipf" id="slipf" ${st.slipo ?? at < 2 ? 'open' : ''}><summary><b>첫 주문 계산서</b><span class="more">계산서 보기</span><span class="less">계산서 접기</span></summary><div class="slip" id="slip" tabindex="-1" aria-live="polite">${slip(st)}</div></details><details class="fold1 fh" data-keep="hopen" ${st.hopen ?? innerWidth > 900 ? 'open' : ''}><summary>이 질문의 1위와 분야 1위</summary><div class="heard" id="heard">${heard(st)}</div></details></div>`}</section>`; // ssr: 첫 HTML에는 세 장면만 담고, 눌러야 나오는 계산서는 스크립트가 붙인다
 }

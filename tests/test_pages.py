@@ -414,7 +414,7 @@ class T(unittest.TestCase):
     def test_front_opens_with_the_reply_scenes(self):
         """스크립트가 돌기 전의 첫 HTML에도 세 장면이 순서대로 있고, 장면의 수량이 계산서와 같다"""
         h = self.html["/"][2]
-        at = [h.index(x) for x in ("내일 첫 재고,<br>몇 개 주문할까?", "밤 11:40", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', "아직 보내지 마.", "가지만 확인할게요", 'id="fact"')]
+        at = [h.index(x) for x in ("내일 첫 재고,<br>몇 개 주문할까?", "첫 발주를 앞둔 1인 판매자가", 'class="pile"', "가방 100개를 주문하면", "석 달 뒤 창고에", 'data-act="pour"', "혼자도 됩니다.", "주에 잰 것", "일요일마다 새로 잽니다.", "밤 11:40", "사장님, 내일 첫 물건 몇 개 보낼까요?", 'id="orderform"', 'data-act="waitup"', "석 달 검색", "공장에 먼저 물을 것", 'data-act="room"', "아직 보내지 마.", "가지만 확인할게요", 'id="fact"')]
         self.assertEqual(at, sorted(at))
         best = re.search(r'data-act="agree" data-id="(\d+)">\d+개로 바꿔서 답장하기', h)[1]
         self.assertIn(f">{best}개요.</h2>", h)
@@ -423,7 +423,7 @@ class T(unittest.TestCase):
     def test_front_is_short_and_carries_its_first_style(self):
         """첫 HTML은 눌러야 나오는 것까지 담지 않고, 첫 화면의 바탕색과 글씨와 휴대폰 배치는 꾸밈 파일보다 먼저 들어 있다"""
         h = self.html["/"][2]; body = text(h[h.index("<main"):h.index("</main>")])
-        self.assertLess(len(body), 4200); self.assertNotIn('id="slip"', h)
+        self.assertLess(len(body), 4300); self.assertNotIn('id="slip"', h)
         css = re.search(r"(?s)<style>(.*?)</style>", h)[1]; self.assertLess(h.index("<style>"), h.index("css/app.css"))
         for x in (":root{--night:", ".cta{", "@media(max-width:700px){"): self.assertIn(x, css)
         self.assertEqual(css.count("{"), css.count("}")); self.assertLess(len(css), 6000); self.assertEqual([u for u in self.urls if u not in ("/", "/test", "/simulation") and "<style>" in self.html[u][2]], [])
@@ -431,12 +431,12 @@ class T(unittest.TestCase):
     def test_first_html_has_no_build_date(self):
         """첫 HTML에 만든 날이 박히지 않는다. 박히면 다음 날 prerender --check 가 어긋나고, 스크립트가 없는 방문자는 지난 날짜를 본다"""
         t = text(json.loads((ROOT / "shared/screens.json").read_text("utf8"))["home"])
-        self.assertIn("일요일마다 새로 재고, 달라진 것을 맨 위에 알려 줍니다", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
+        self.assertIn("일요일마다 새로 잽니다.", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
 
     def test_readme_opens_with_two_phones_and_real_code(self):
         """README는 두 폰을 잇는 장면으로 시작하고, 적어 둔 코드는 정말 있는 줄이다. 게임은 뒤에 나온다"""
         r = (ROOT / "README.md").read_text("utf8"); self.assertTrue(r.split("\n\n")[1].startswith("**안 팔릴 재고 80개를 친구 폰에 쏟으면")); self.assertNotRegex(r[:r.index("## 쓴 AI 도구")][:len(r) // 2], "창업가 유형|CEO 재질")
-        at = [r.index("## " + x) for x in ("젠랭크 화면에 없던", "실행 방법", "쓴 GenRank.com API", "물건, 분야", "빈 결과", "첫 화면 규칙")]; self.assertEqual(at, sorted(at)); self.assertLess(at[4], 6000)  # 오류 안내가 디자인 설명보다 앞에, 늦지 않게 나온다
+        at = [r.index("## " + x) for x in ("찾은 사실 자세히", "실행 방법", "쓴 GenRank.com API", "물건, 분야", "빈 결과", "두 폰 사이", "첫 화면 규칙")]; self.assertEqual(at, sorted(at)); self.assertLess(at[4], 5000)  # 오류 안내가 디자인 설명보다 앞에, 늦지 않게 나온다
         for kind, f in (("js", "web/js/pour.js"), ("python", "server/pour.py")):
             src = (ROOT / f).read_text("utf8"); block = next(b for b in re.findall(rf"(?s)```{kind}\n(.*?)```", r) if f in b)
             for line in block.strip().split("\n")[1:]: self.assertIn(line, src)
@@ -546,13 +546,13 @@ class T(unittest.TestCase):
         for u in ("/", "/letter", "/test", "/simulation"): t = pages.Pages().route(u)[2]; self.assertLess(t.index('src="js/boot.js"'), t.index('type="module" src="js/main.js"'))
 
     def test_last_week_is_kept_and_compared_only_when_measured(self):
-        key = "products-home-lighting"; old = json.loads(json.dumps(market.load()[key])); new = json.loads(json.dumps(old)); week = "2027-01-03"
+        key = "products-home-lighting"; old = json.loads(json.dumps(market.load()[key])); [q.pop("was", None) for q in old["questions"]]; new = json.loads(json.dumps(old)); week = (datetime.date.fromisoformat(old["questions"][0]["week"]) + datetime.timedelta(7)).isoformat()  # 저장본에 새 주가 들어와도 그대로 돈다
         for q in new["questions"]: q["week"] = week
         gone, changed = old["questions"][0]["slug"], new["questions"][1]; old["questions"] = old["questions"][1:]; changed["brands"] = [["x-1", "새 이름", 20, 24], *changed["brands"]]
         got = {q["slug"]: q for q in market.since(new, old)["questions"]}; self.assertNotIn("was", got[gone]); self.assertEqual(got[changed["slug"]]["was"], {"week": old["questions"][0]["week"], "top": old["questions"][0]["brands"][:3]})
         again = market.since(json.loads(json.dumps({**new, "questions": [{k: v for k, v in q.items() if k != "was"} for q in new["questions"]]})), new); self.assertEqual({q["slug"]: q.get("was") for q in again["questions"]}, {s: q.get("was") for s, q in got.items()})  # 같은 주를 다시 읽어도 잃지 않는다
-        x = market.seats([(key, new)])[0]; self.assertEqual([q["was"][0] for q in x["asks"] if "was" in q], [q["week"] for q in old["questions"] if q["brands"]]); self.assertFalse(any("was" in q for q in market.seats([(key, market.load()[key])])[0]["asks"])); self.assertEqual(market.since({"questions": [dict(changed)]}, None)["questions"][0]["slug"], changed["slug"])
-        c = market.load()[key]; m = market.changes(c); self.assertEqual(market.seats([(key, c)])[0]["shift"], [m["moved"], len(m["top"]), m["before"]]); self.assertNotIn("shift", market.seats([(key, {**c, "week": week})])[0]); self.assertNotIn("shift", market.seats([(key, {**c, "moves": None})])[0])
+        x = market.seats([(key, new)])[0]; self.assertEqual([q["was"][0] for q in x["asks"] if "was" in q], [q["week"] for q in old["questions"] if q["brands"]]); self.assertFalse(any("was" in q for q in market.seats([(key, {**new, "questions": [{k: v for k, v in q.items() if k != "was"} for q in new["questions"]]})])[0]["asks"])); self.assertEqual(market.since({"questions": [dict(changed)]}, None)["questions"][0]["slug"], changed["slug"])
+        c = market.load()[key]; m = market.changes(c); self.assertEqual(market.seats([(key, c)])[0]["shift"], [m["moved"], len(m["top"]), m["before"]]); self.assertNotIn("shift", market.seats([(key, {**c, "week": (datetime.date.fromisoformat(c["week"]) + datetime.timedelta(7)).isoformat()})])[0]); self.assertNotIn("shift", market.seats([(key, {**c, "moves": None})])[0])
 
     def test_long_menu_uses_short_names_between_phone_and_desktop(self):
         """게임을 시작해 메뉴가 늘면 701~880px에서 넘쳐 스크롤 막대가 생겼다"""

@@ -324,7 +324,7 @@ def seats(cats):
         "key": k, "name": c["name"], "week": c["week"], "hard": round(difficulty(c), 4), "types": [[t, round(a / b, 4)] for t, a, b in c["types"]],
         "field": [[b["name"], b["mentions"], b["trials"]] for b in c["brands"]],
         **({"shift": [m["moved"], len(m["top"]), m["before"]]} if (m := changes(c)) and m["week"] == c["week"] else {}),  # 지난 측정과 견주어 10위 안에서 순위가 달라진 이름 수
-        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": [q["needs"]["names"][i] for i in (0, 2, 1)]} if (w := wants(q)) else {}),
+        "asks": [{"slug": q["slug"], "text": q["text"], "volume": q["volume"], "found": q["found"], "week": q["week"], "top": [[n, s, a, b] for s, n, a, b in q["brands"][:3]], "lead": q["top"][0][1:] if q.get("top") else None, **({"needs": w, "of": q["needs"]["asked"], "nw": q["needs"]["week"], "nn": [q["needs"]["names"][i] for i in (0, 2, 1)]} if (w := wants(q)) else {}),
                   **({"re": [sum(x["seen"]), x["seen"][0], x["seen"][PAST], x["week"], *[[[n, c["surfaces"].get(m, m)] for n, _, m in x[k][:2]] for k in ("stay", "new")], x["kin"][0]]} if (x := q.get("again")) else {}),
                   **({"was": [q["was"]["week"], *[[n, s, a, b] for s, n, a, b in q["was"]["top"][:1]]]} if q.get("was") else {})} for q in c["questions"] if q["brands"]],
     } for k, c in cats if any(q["brands"] for q in c["questions"])]

@@ -16,7 +16,7 @@ S = json.loads((ROOT / "shared/screens.json").read_text("utf8"))
 OWNER = [(name, os.environ.get(key, "").strip()) for name, key in (("google-site-verification", "GOOGLE_SITE_VERIFICATION"), ("naver-site-verification", "NAVER_SITE_VERIFICATION"))]
 # 게임 화면: 제목, 설명, 공유 그림
 GAME = {
-    "": ("내일 첫 재고, 몇 개 주문할까? | Launch Lab", "1인 판매자가 첫 재고를 주문하기 전에 살 사람을 셉니다. 석 달 뒤 안 팔릴 재고를 친구 폰에 쏟으면, 친구가 살 것만 남기고 돌려줍니다. 출처: GenRank.com", "og-bury.png"),
+    "": ("안 팔릴 재고, 친구 폰에 쏟기 | Launch Lab", "1인 판매자가 첫 재고를 주문하기 전에 살 사람을 셉니다. 석 달 뒤 안 팔릴 재고를 친구 폰에 쏟으면, 친구가 살 것만 남기고 돌려줍니다. 출처: GenRank.com", "og-bury.png"),
     "test": ("창업가 유형 테스트 | 나도 CEO 재질일까?", "질문 10개, 1분이면 끝나는 창업가 유형 테스트. 밤샘 공방 장인부터 숫자 보는 전략가까지 여덟 유형 중 나는 누구인지 보고 어울리는 창업 아이템을 추천받으세요.", "og-types.png"),
     "simulation": ("24개월 창업 시뮬레이션 | Launch Lab", "제품, 가격, 원가, 나라를 정하고 24개월 동안 가게를 운영해 봅니다. 경쟁 브랜드와 난이도는 GenRank.com이 잰 실제 AI 추천 횟수로 정해집니다.", "og-bury.png"),
     "letter": ("2년 뒤에서 편지가 왔습니다 | 나도 CEO 재질일까?", "첫 주문을 앞둔 친구가 2년 뒤의 자신에게서 받은 편지입니다. 열어 보고, 내 주문으로도 한 통 받아 보세요. 편지 속 숫자는 가상이고 AI 추천 데이터 출처는 GenRank.com입니다.", "og-letter.png"),
@@ -339,7 +339,7 @@ class Pages:
         if rho is not None:
             word = "거의 관계가 없었습니다" if abs(rho) < .3 else "함께 가는 편이었습니다" if rho > 0 else "거꾸로 가는 편이었습니다"
             say += f" 검색량이 잡힌 질문 {len(x['seen'])}개를 모두 견주니, 많이 찾는 것과 1위가 굳은 것은 {word}(순위 상관 {rho:.2f})."
-        rows = "".join(f"""<li><a class="qn" href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a><span class="vol"><b class="num">{f"{r['q']['volume']:,}" if r['q']['volume'] else '-'}</b> 월 검색</span><span class="seat" role="img" aria-label="답변 {r['n']}번 중 1위 이름이 나온 것은 {r['a']}번">{''.join('<i class="on"></i>' if i < r['a'] else '<i></i>' for i in range(r['n']))}</span><span class="who1st">지금 1위 {e(r['name'])} {gr('e', r['slug'], '원본')}</span><span class="need">1위보다 1회 많으면 <b>{r['need']}번</b></span><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}" data-act="askpick" data-id="{e(r['q']['slug'])}">몇 개 주문할지 계산</a></li>""" for r in x["free"][:most])
+        rows = "".join(f"""<li><a class="qn" href="{self.links}{url('questions', r['q']['slug'])}">{e(r['q']['text'])}</a><span class="vol"><b class="num">{f"{r['q']['volume']:,}" if r['q']['volume'] else '-'}</b> 월 검색</span><span class="seat" role="img" aria-label="답변 {r['n']}번 중 1위 이름이 나온 것은 {r['a']}번">{''.join('<i class="on"></i>' if i < r['a'] else '<i></i>' for i in range(r['n']))}</span><span class="who1st">지금 1위 {e(r['name'])} {gr('q', r['q']['slug'], '답변 원본')}</span><span class="need">1위보다 1회 많으면 <b>{r['need']}번</b></span><a class="btn small" href="{self.links}/?ask={quote(r['q']['slug'], safe='')}" data-act="askpick" data-id="{e(r['q']['slug'])}">몇 개 주문할지 계산</a></li>""" for r in x["free"][:most])
         h = "h1" if page else "h2"
         note = f'네모 한 칸은 AI 답변 한 번이고, 칠한 칸은 지금 1위 이름이 나온 답변입니다. 검색 수는 네이버와 구글의 월 검색을 더한 값입니다. {day(top[0]["q"]["week"])} 주까지 4주 측정, 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>. 순서와 "1회 많은 횟수"는 Launch Lab이 셌습니다. 그만큼 불리면 1위가 된다는 뜻은 아닙니다. 질문 수가 적어 다른 물건까지 넓혀 말할 수는 없습니다.'
         more = "" if page else f'<p><a href="{self.links}/empty-seats">주인 없는 질문 {len(x["free"])}개 모두 보기</a></p>'
@@ -349,7 +349,7 @@ class Pages:
         L, x = self.cats(), market.empty(self.cats())
         if not x["free"]:
             return None
-        held = "".join(f'<li><a href="{url("questions", r["q"]["slug"])}">{e(r["q"]["text"])}</a> {e(r["name"])} <b class="num">{r["a"]}/{r["n"]}</b></li>' for r in sorted(x["held"], key=lambda r: -r["share"]))
+        held = "".join(f'<li><a href="{url("questions", r["q"]["slug"])}">{e(r["q"]["text"])}</a> {e(r["name"])} <b class="num">{r["a"]}/{r["n"]}</b> {gr("q", r["q"]["slug"], "답변 원본")}</li>' for r in sorted(x["held"], key=lambda r: -r["share"]))
         body = f"""{self.free(99, True)}
 <section class="card"><h2>이미 답이 굳은 질문</h2><p class="sub">답변의 절반 이상에 같은 이름이 나왔습니다. 새 가게라면 이 말로 겨루기보다 위의 질문을 노리는 편이 낫습니다.</p><ul>{held}</ul></section>
 <section class="gocard"><div><h2>고른 물건, 내일 몇 개 주문할까요?</h2><p>사 오는 값과 파는 값을 넣으면 석 달 안에 다 나갈 수량을 계산합니다.</p></div><a class="pbtn go" href="/">첫 주문 계산하기</a></section>"""
@@ -443,7 +443,7 @@ class Pages:
     def shell(self, name):
         title, desc, image = GAME[name]
         site = {"@type": "WebSite", "@id": f"{SITE}/#website", "name": "Launch Lab", "alternateName": ["나도 CEO 재질일까?", "LAUNCH LAB"], "url": f"{SITE}/", "inLanguage": "ko"}
-        about = {"@type": "WebApplication", "name": "나도 CEO 재질일까? - Launch Lab", "url": f"{SITE}/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": GAME[""][1],
+        about = {"@type": "WebApplication", "name": "Launch Lab: 안 팔릴 재고, 친구 폰에 쏟기", "url": f"{SITE}/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": GAME[""][1],
                  "image": f"{SITE}/og-bury.png", "isBasedOn": "https://www.genrank.com", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}
         data = json.dumps(market.seats(self.cats()), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         home = name in ("", "letter")  # 친구가 보낸 편지는 첫 화면 위에 놓인다. 편지 내용은 주소의 # 뒤에 있어 서버는 모른다
@@ -556,12 +556,12 @@ class Pages:
         brands = bars([(f'<a href="{url("brands", b["slug"])}">{b["rank"]}. {e(b["name"])}</a>', b["mentions"], b["trials"], f'{pct(b["mentions"], b["trials"])}번') for b in c["brands"]])
         cites = bars([(e(S["sources"].get(t, "기타")), a, b, f"{pct(a, b)}%") for t, a, b in c["types"]])
         ask = lambda q: f'<span class="sub tiny">월 검색 {q["volume"]:,}</span>' if q["volume"] else ""  # noqa: E731
-        qs = "".join(f'<li><a href="{url("questions", q["slug"])}">{e(q["text"])}</a> {ask(q)}</li>' for q in c["questions"])
+        qs = "".join(f'<li><a href="{url("questions", q["slug"])}">{e(q["text"])}</a> {ask(q)} {gr("q", q["slug"], "답변 원본")}</li>' for q in c["questions"])
         finds = "".join(self.find(f, c) for f in market.finds(key, c) if f["kind"] != "gap")
         others = ", ".join(f'<a href="{url("market", market.slug_of(k))}">{e(x["name"])}</a>' for k, x in self.cats() if k != key)
         far = ", ".join(f'<a href="{url("market", slug)}/{LANDS[lang][0]}">{LANDS[lang][1]} {e(x["name"])}</a>' for lang, k in map(market.split, market.ABROAD) if k == key and (x := self.store.get(f"{lang}:{k}")) and x["brands"])
         body = f"""{self.desk(key, c, f'{e(n)} 시장: AI는 누구를 추천할까요?', f"AI 서비스 {len(c['surfaces'])}곳에 물었을 때 나온 브랜드와, 새 가게가 들어갈 자리를 봅니다.")}
-<section class="card"><h2>여기서 가게를 연다면 {tag('calc')}</h2><p class="big">난이도 {d * 100:.0f}점 <span>{level(d)}</span></p><ul class="why">{''.join(f'<li>{f}</li>' for f in facts)}</ul></section>
+<section class="card"><h2>여기서 가게를 연다면 {tag('calc')}</h2><p class="big">난이도 {d * 100:.0f}점 <span>{level(d)}</span></p><ul class="why">{''.join(f"<li>{f} {gr('c', key, '이 분야의 답변')}</li>" for f in facts)}</ul></section>
 {self.ranking(key, c)}
 <section class="stack"><h2>이 분야에서 더 찾은 것</h2><div class="finds">{finds}</div></section>
 {self.go(key, n)}
@@ -618,11 +618,11 @@ class Pages:
         need, w = "", market.wants(q, 9)
         if w:
             x = q["needs"]
-            need = f"""<section class="card"><h2>AI들이 함께 말한 조건 {tag('calc')}</h2><p class="sub">{day(x['week'])} 주 답변 {x['asked']}개에 나온 이름은 {x['names'][0]}가지였고, 셋 중 둘 이상이 함께 말한 조건은 아래와 같습니다. 주문하기 전에 공급처에 물어보세요.</p><ul class="why">{''.join(f'<li><b>{e(t)}</b> <span class="num">{a}/{x["asked"]}</span> {e(ask)}</li>' for t, a, ask in w)}</ul><p class="tiny sub"><a href="/supplier-questions">세는 방법과 다른 물건의 조건표</a></p></section>"""
+            need = f"""<section class="card"><h2>AI들이 함께 말한 조건 {tag('calc')}</h2><p class="sub">{day(x['week'])} 주 답변 {x['asked']}개에 나온 이름은 {x['names'][0]}가지였고, 셋 중 둘 이상이 함께 말한 조건은 아래와 같습니다. 주문하기 전에 공급처에 물어보세요.</p><ul class="why">{''.join(f'<li><b>{e(t)}</b> <span class="num">{a}/{x["asked"]}</span> {e(ask)} {gr("q", slug, "답변 원본")}</li>' for t, a, ask in w)}</ul><p class="tiny sub"><a href="/supplier-questions">세는 방법과 다른 물건의 조건표</a></p></section>"""
         same, z = "", q.get("again")
         if z:
             m, names3 = sum(z["seen"]), lambda L: ", ".join(e(n) for n, _, _ in L)
-            same = f"""<section class="card"><h2>다시 물으면 같은 이름을 부를까요? {tag('calc')}</h2><p>{day(z['week'])} 주에 AI가 부른 이름 {m}개 중 <b>{z['seen'][0]}개</b>는 그 AI가 지난 3주 동안 부르지 않은 이름이고, <b>{z['seen'][market.PAST]}개</b>는 4주 내내 부른 이름입니다.{f" 내내 부른 이름: {names3(z['stay'])}." if z['stay'] else ''}</p>{'<p class="tiny sub"><a href="/ask-again">세는 방법과 다른 물건</a></p>' if market.turnover(self.cats()) else ''}</section>"""
+            same = f"""<section class="card"><h2>다시 물으면 같은 이름을 부를까요? {tag('calc')}</h2><p>{day(z['week'])} 주에 AI가 이름을 부른 {m}번 중 <b>{z['seen'][0]}번</b>은 그 AI가 지난 3주 동안 부르지 않은 이름이고, <b>{z['seen'][market.PAST]}번</b>은 4주 내내 부른 이름입니다. {gr('q', slug, '답변 원본')}{f" 내내 부른 이름: {names3(z['stay'])}." if z['stay'] else ''}</p>{'<p class="tiny sub"><a href="/ask-again">세는 방법과 다른 물건</a></p>' if market.turnover(self.cats()) else ''}</section>"""
         others = "".join(f'<li><a href="{url("questions", x["slug"])}">{e(x["text"])}</a></li>' for x in c["questions"] if x is not q)
         body = f"""<h1>"{e(q['text'])}"</h1><p class="lead">손님이 AI에게 이렇게 물으면 어떤 이름이 나올까요? {period(q)} 측정{f", 월 검색 {q['volume']:,}번" if q['volume'] else ''}. {gr('q', slug)}</p>
 <div class="grid2"><section class="card"><h2>AI가 말한 이름 {tag('real')}</h2><p class="sub tiny" style="margin:4px 0 10px">답변 가운데 이름이 나온 횟수, 많은 순서로 {len(L)}개</p>{rows}</section>

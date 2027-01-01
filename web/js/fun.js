@@ -8,6 +8,7 @@ import { TYPES, MONEY } from './guide.js';
 import { coach, here } from './tour.js';
 import { TONES, MARKETS, SOURCE_TYPES } from './markets.js';
 import { sourceFit, topCites, citesText, link } from './genrank.js';
+import { fieldLink } from './seen.js';
 import { PRESETS } from './sample.js';
 import { LEVELS, levelOf, ladder, badgesOf, newsOf } from './game.js';
 import { ceoCard, headline, battle, TIERS, ALL } from './cards.js';
@@ -125,7 +126,7 @@ export function rankCard(st, id) {
   if (!r) return '';
   const max = Math.max(...r.up.map(x => x.rate), ...r.down.map(x => x.rate), m.ai, 0.01), pc = x => (x * 100).toFixed(1), row = (x, mine) => h`<li class="${mine ? 'mine' : ''}"><span class="num">${x.rank}</span><b>${x.name}</b><i class="t"><i style="width:${Math.max(1, x.rate / max * 100).toFixed(1)}%"></i></i><span class="num">${pc(x.rate)}번</span></li>`;
   const gap = r.rival ? r.rival.rate - m.ai : 0, best = topCites(s).map(t => t.type), weak = best.length === 2 && !g.over && sourceFit(s, st.plan.focus) < sourceFit(s, best) - 0.05;
-  return h`<section class="card rank" id="rank"><div class="row between"><h2>AI 추천 순위전: ${name}</h2><b class="big">${r.out ? '순위 밖' : `${r.rank}위`}</b></div><p class="sub tiny">AI에게 ${g.cfg.product.category?.name || '이 분야'} 추천을 100번 물었을 때 이름이 나오는 횟수입니다. 경쟁 브랜드의 횟수는 ${src}, 내 가게의 횟수와 내 가게를 끼워 넣은 순위는 ${tag('calc')}입니다.</p>
+  return h`<section class="card rank" id="rank"><div class="row between"><h2>AI 추천 순위전: ${name}</h2><b class="big">${r.out ? '순위 밖' : `${r.rank}위`}</b></div><p class="sub tiny">AI에게 ${g.cfg.product.category?.name || '이 분야'} 추천을 100번 물었을 때 이름이 나오는 횟수입니다. 경쟁 브랜드의 횟수는 ${src}, 내 가게의 횟수와 내 가게를 끼워 넣은 순위는 ${tag('calc')}입니다.${s.source === 'genrank' ? fieldLink(MARKETS[id].index, g.cfg.product.category?.key, s.week) : ''}</p>
   <ol>${r.up.map(x => row(x))}${row({ rank: r.out ? '밖' : r.rank, name: g.cfg.brand.name, rate: m.ai }, true)}${r.down.map(x => row(x))}</ol>
   ${r.rival ? h`<p><b>다음 상대는 ${r.rival.name}</b>입니다. 100번 중 ${pc(gap)}번 더 불리면 제칩니다.</p>` : h`<p><b>1위입니다.</b></p>`}${weak ? h`<div class="note row between"><span>${name}에서 이 분야의 AI 답변은 <b>${best.map(t => SOURCE_TYPES[t]).join(', ')}</b>의 글을 가장 많이 인용합니다 ${src}. 여기에 글을 쓰면 순위가 빨리 오릅니다.<small>인용한 답변의 비율: ${citesText(s)}. 나라마다 다릅니다.</small></span><button class="btn small" data-act="aim" data-id="${best.join('.')}">글 쓸 곳 바꾸기</button></div>` : ''}<p class="tiny sub">새 브랜드가 이 분야에서 24개월 안에 오를 수 있는 곳은 ${r.best}위까지로 정했습니다. ${tag('guess')}</p></section>`;
 }

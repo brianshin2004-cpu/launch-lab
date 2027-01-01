@@ -46,7 +46,7 @@ function restore() { try { const d = JSON.parse(localStorage.getItem(SAVE)); if 
 function wipe(all) { Object.assign(st, { screen: 'home', params: copy(MARKETS), cfg: null, signals: null, sigFor: null, game: null, plan: null, road: [], log: [], snaps: [], fork: null }, all ? { me: null, friend: null, rival: null, invite: null, gift: null, album: null } : {}); if (all) try { localStorage.removeItem(SAVE); } catch { /* 저장을 막아 둔 브라우저 */ } else save(); }
 // 서버가 HTML에 넣어 둔 젠랭크 자료. 따로 받지 않으므로 첫 계산이 바로 나온다
 function seats() { try { st.seats = O.seatsOf(JSON.parse($('#seats').textContent)); } catch { st.seats = []; } if (st.seats.length) st.order = O.mend(st.order, st.seats); /* 첫 그림을 그리기 전에 값을 고쳐도 받을 수 있게 */ st.sheets = O.sheets(); st.came = st.sheets.map(O.idOf); st.mail = F.mails(); }
-function visited() { /* 지난번에 본 물건에 새 측정이 나왔으면 그날 하루 맨 위에 알린다. 이름과 횟수만 이 브라우저에 남는다 */ const p = st.last, x = p && st.seats.find(s => s.slug === p.ask), day = O.today(); if (x && x.week > p.week) st.since = { ...p, day }; else if (st.since?.day !== day) st.since = null; }
+function visited() { /* 지난번에 본 물건에 새 측정이 나왔으면 다음 측정이 나올 때까지 맨 위에 알린다. 이름과 횟수만 이 브라우저에 남는다 */ const p = st.last, x = p && st.seats.find(s => s.slug === p.ask), was = st.since && st.seats.find(s => s.slug === st.since.ask); if (x && x.week > p.week) st.since = { ...p, to: x.week }; else if (!was || st.since.to !== was.week) st.since = null; }
 const keepLast = () => { if (st.screen === 'home' && !st.fix && st.seats?.length) try { st.last = V.mark(st); } catch { /* 계산할 수 없으면 남기지 않는다 */ } };
 function swap(id, view) { // 달라진 칸만 다시 그리고, 누르던 단추에 초점을 돌려준다
   const box = $(id); if (!box) return; const t = String(view(st)), old = swap[id]; if (old && old.t === t && old.box === box) return; swap[id] = { t, box };
@@ -55,7 +55,7 @@ function swap(id, view) { // 달라진 칸만 다시 그리고, 누르던 단추
 const heaped = () => { const p = V.plan(st); if (p) P.change('eve', p.m.left, p.seat, O.thing(p.seat.text)); }; // 첫 화면의 더미도 지금 수량으로
 function reslip() { // 적는 칸은 두고 답만 바꾼다
   const sum = $('#ordsum'); if (sum && V.solve(st)) sum.textContent = V.orderSum(st);
-  swap('#quick', V.quick); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip); swap('#fact-h', V.factHead); heaped(); B.sync();
+  swap('#quick', V.quick); swap('#seen', V.seen); swap('#below', V.below); swap('#wait', V.wait); swap('#said', V.reply); keepLast(); save(); repost(); reagain(); swap('#heard', V.heard); swap('#slip', V.slip); swap('#fact-h', V.factHead); heaped(); B.sync();
 }
 const stage = n => { const e = $('#order'); st.at = Math.max(st.at || 0, +e?.dataset.at || 0, n); if (e) e.dataset.at = st.at; }; // 첫 화면의 장면은 누른 만큼만 나온다: 0 오늘 밤, 1 2년 뒤, 2 답장과 계산서
 const paper = on => { st.slipo = on; const e = $('#slipf'); if (e) e.open = on; }, replied = () => { if (+$('#order')?.dataset.at < 2) paper(false); stage(2); }; // 답장을 끝낸 사람에게는 계산서를 접어 둔다. 계산서부터 보려는 사람에게는 펼쳐 둔다
@@ -91,7 +91,7 @@ function reorder() { clearTimeout(st.typing); V.solve(st); const f = $('#orderfo
 // 재고에 파묻히기(bury.js). gift: 친구가 떠넘긴 주문. 없으면 지금 계산서이고, 띠에서 수량을 바꾸면 계산서도 바뀐다
 function drown(gift, done) {
   const first = gift?.order.n;
-  const now = () => { const p = V.plan(gift ? { seats: st.seats, order: gift.order } : st), had = st.had?.[p.seat.slug]; return { n: p.o.n, left: p.m.left, soon: p.m.soon, best: p.a.loss ? 0 : p.goal, seat: p.seat, needs: p.seat.needs?.filter(x => gift || !Array.isArray(had) || !had.includes(x[0])), from: gift?.from, first }; }, target = () => $('#quick [data-act="waitup"]');
+  const now = () => { const p = V.plan(gift ? { seats: st.seats, order: gift.order } : st), had = st.had?.[p.seat.slug]; return { n: p.o.n, left: p.m.left, soon: p.m.soon, best: p.a.loss ? 0 : p.goal, seat: p.seat, needs: p.seat.needs?.filter(x => gift || !Array.isArray(had) || !had.includes(x[0])), from: gift?.from, first }; }, target = () => $('#below [data-act="waitup"]');
   $('#order')?.scrollIntoView({ block: 'start' }); const low = (target()?.getBoundingClientRect().bottom || 0) + 24 - innerHeight; if (low > 0) scrollBy(0, low); // 깔고 앉을 단추가 화면 안에 있게
   if (history.state?.b !== 1) { history.scrollRestoration = 'manual'; history.pushState({ s: st.screen, b: 1 }, ''); } // 뒤로 가기를 누르면 사이트를 나가지 않고 더미만 치운다
   B.bury({ now, target, done: () => { if (history.state?.b === 1) { hop = true; history.back(); } done(); }, still: still(), title: () => titleOf(st.screen), set: n => { if (gift) { gift.order.n = O.fix('n', n); return B.sync(); } st.order.n = O.fix('n', n); reorder(); },

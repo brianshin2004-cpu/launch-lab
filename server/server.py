@@ -90,7 +90,7 @@ class Budget:
         with self.lock:
             if day != self.day:
                 self.day, self.used, self.by = day, 0, {}
-            if self.used >= self.most() or self.by.get(who, 0) >= self.each:
+            if self.used >= self.most() or who != "pages" and self.by.get(who, 0) >= self.each:
                 return False
             self.used += 1
             self.by[who] = self.by.get(who, 0) + 1

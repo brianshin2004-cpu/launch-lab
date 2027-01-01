@@ -30,3 +30,6 @@ const ROW = [-1, 0, 1, 2].flatMap(k => HOUSES.map(([x, y, w]) => [x + k * W - (k
 const DUSK = [[L, 4, WIDE, 30, EVE], [L, 34, WIDE, 20, AMBER], [L, 54, WIDE, 24, EMBER], ...ROW.flatMap(([x, y, w]) => [[x, y, w, 78 - y, ROOF], [x + 2, y - 2, w - 6, 2, ROOF]]), [L, 78, WIDE, 6, LAND], ...shop().filter(([, y]) => y < 78),
   [170, 73, 7, 5, INK], [169, 71, 2, 3, INK], [174, 71, 2, 3, INK], [171, 75, 1, 1, LIT], [174, 75, 1, 1, LIT], [177, 76, 4, 1, INK], [180, 73, 1, 4, INK]]; // 고양이는 이제 문 앞에 앉아 있다
 export const duskSvg = () => draw('eve2', L, 4, WIDE, 80, DUSK).replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ');
+
+// 재고가 친구 폰으로 다 넘어간 동안 내 폰에 드러나는 가게와 고양이. 한 칸은 폭 390에서 5px
+export const shopSvg = () => draw('shop', 91, 34, 78, 50, RECTS.filter(r => r[0] !== 0 || r[2] !== W || r[1] > 70));
