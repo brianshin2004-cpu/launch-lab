@@ -431,7 +431,14 @@ class T(unittest.TestCase):
     def test_first_html_has_no_build_date(self):
         """첫 HTML에 만든 날이 박히지 않는다. 박히면 다음 날 prerender --check 가 어긋나고, 스크립트가 없는 방문자는 지난 날짜를 본다"""
         t = text(json.loads((ROOT / "shared/screens.json").read_text("utf8"))["home"])
-        self.assertIn("매주 일요일에 AI 답변을 새로 잽니다", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
+        self.assertIn("일요일마다 새로 재고, 달라진 것을 맨 위에 알려 줍니다", t); self.assertIn("한 달 뒤", t); self.assertNotRegex(t, r"월에서 보냄|\d일 일요일")
+
+    def test_readme_shows_the_real_phone_style(self):
+        """README에 적은 휴대폰 CSS는 지금 쓰는 home.css에 있는 것만 적는다"""
+        css = re.sub(r"\s", "", (ROOT / "web/css/home.css").read_text("utf8")); block = re.sub(r"(?s)/\*.*?\*/", "", re.search(r"(?s)```css\n(.*?)```", (ROOT / "README.md").read_text("utf8"))[1])
+        for m in re.findall(r"@media[^{]+", block): self.assertIn(re.sub(r"\s", "", m), css)
+        rules = re.findall(r"(?m)^  ([^{]+)\{([^}]+)\}", block); self.assertGreaterEqual(len(rules), 4)
+        for sel, body in rules: self.assertTrue(any(all(d in x for d in re.sub(r"\s", "", body).split(";")) for x in re.findall(re.escape(re.sub(r"\s", "", sel)) + r"\{([^}]*)\}", css)), (sel, body))
 
     def test_home_style_keeps_its_own_rules(self):
         """web/css/home.css 첫머리에 적은 규칙을 스스로 지킨다: 그림자와 둥근 모서리 없음, 본문 글씨 세 크기, 픽셀 글꼴 세 크기, 색 채운 단추 하나"""

@@ -43,7 +43,7 @@ export function quick(st) {
   return h`${seek(o, seat)}${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
   <button type="button" class="cta" data-act="waitup">이대로 답장하기</button>
-  <div class="nx">${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}<p>${st.ssr ? '매주' : O.said(O.sunday(O.today()))} 일요일에 AI 답변을 새로 잽니다 <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p></div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
+  <div class="nx"><p><b>${st.ssr ? '일요일마다' : `${O.said(O.sunday(O.today()))} 일요일에`} 새로 재고, 달라진 것을 맨 위에 알려 줍니다.</b> <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p><p>상자가 내 방에 들어갈까요? <button type="button" class="ln" data-act="room">내 방에 쌓아 보기</button></p>${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}</div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
   <p class="small1">${seekSay(seat)} 100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 
@@ -75,7 +75,7 @@ export function wait(st) {
     : kind === 'short' && o.ads ? h`<button type="button" class="cta" data-act="setads" data-id="0">광고 없이 다시 계산하기</button>${again}` : h`<button type="button" class="cta" data-act="toqty">값을 다시 고르기</button>`}<button type="button" class="ln" data-act="askfirst">수량은 미루고 조건부터 묻기</button>`;
   return h`<div class="y1-h"><p class="sender"><b>2년 뒤의 나</b> ${st.ssr ? '아직 오지 않은 밤' : `${+y + 2}년 ${+mon}월`}에서 보냄</p><h2 id="wait-t">${one}<br>${two}</h2><p class="why2">${why}</p></div>
   <div class="dusk">${raw(duskSvg())}${pic(personSvg(code, `2년 뒤의 나, ${ANIMALS[code].name}`))}</div>
-  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}${sought(p)}${kind === 'over' && peak(p) ? reason(p) : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
+  <div class="y1-b">${rows.length ? h`<dl class="two">${rows.map(r => h`<div><dt>${int(r.n)}개면 ${r.left ? `${int(r.left)}개 남고` : '다 나가고'}</dt><dd>${money(r)}</dd></div>`)}</dl>` : ''}<button type="button" class="line2" data-act="room">도착하는 날 ${int(o.n)}개, 내 방에 쌓아 보기</button>${sought(p)}${kind === 'over' && peak(p) ? reason(p) : ''}<div class="acts">${act}<button type="button" class="ln" data-act="tomail">24개월 이야기를 편지로 받기</button></div>
   <p class="small1">실제 판매를 보장하지 않습니다. ${rows.length ? `돈은 석 달 동안 판 돈에서 수수료, 세금, 배송비와 ${josa(spend(o), '을', '를')} 뺀 값입니다. 첫 주문이 바로 정하는 것은 이 석 달이고, 24개월 뒤 통장은 편지에서 따로 셉니다. ` : ''}검색 수와 분야 추천 횟수는 GenRank.com이 ${O.said(seat.fw || seat.week)} 주까지 잰 값입니다. ${src(seat.key, '원본', 'c')}</p></div>`;
 }
 

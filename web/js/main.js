@@ -8,7 +8,7 @@ import { switchKind, rangeOf, TYPES } from './guide.js';
 import * as A from './advice.js';
 import * as Q from './quiz.js';
 import { levelOf, rankOf } from './game.js';
-import { shareText, shareUrl, drawReport, saveCard } from './share.js';
+import { shareText, shareUrl, drawReport, saveCard, saveAs } from './share.js';
 import { paintCards, keep, grown, standing } from './cards.js';
 import { weigh } from './partner.js';
 import { ownCash, mend } from './state.js';
@@ -30,6 +30,7 @@ import { ways, asksOf } from './scout.js';
 import { wipeAll, freshGame } from './reset.js';
 import * as B from './bury.js';
 import * as P from './pile.js';
+import * as Room from './room.js';
 
 // 시연 영상처럼 똑같이 되풀이해야 할 때: 주소 뒤에 ?demo 를 붙이면 상품, 주문, 시드가 고정된다 (docs/demo.md)
 export const DEMO = { seed: 2028, ask: 'food-snacks-best-office-snack', order: { n: 60, ads: 0 } };
@@ -307,6 +308,7 @@ const ACT = {
   waitup: () => { reslip(); if (B.open()) return B.sweep(); /* 더미를 줄이거나 밀어내고 누른 것 */ const p = V.plan(st); if (p) st.first = { ask: p.o.ask, n: p.o.n }; const go = () => { stage(1); const w = $('#wait'); w?.classList.remove('hit'); void w?.offsetWidth; w?.classList.add('hit'); show('#wait'); }; if (!p) return go();
     if (!p.m.left) { toast(`${int(p.o.n)}개는 석 달 안에 다 나갔습니다. 사이트가 무사합니다.`); return go(); } drown(null, go); },
   takeback: () => { const r = st.returned; if (!r || !st.seats.some(x => x.slug === r.order.ask)) return toast(GONE); st.order = O.mend(r.order, st.seats); st.returned = null; save(); draw(true); toOrder(); toast(`친구가 정해 준 ${int(st.order.n)}개로 바꿨습니다`); }, dropback: () => { st.returned = null; save(); draw(true); toOrder(); },
+  room: () => { const p = V.plan(st); if (!p) return; open(Room.roomBox(p), true); Room.mount(dlg.querySelector('.room'), p, (c, name) => saveAs(c, `내방에쌓은-${name.replace(/[\\/:*?"<>|]/g, '')}.png`)); },
   sheetup: () => { stage(2); paper(true); show('#slip', '#slip'); }, askfirst: () => { replied(); show('#said'); }, toqty: () => { show('#order', '#o-n'); },
   agree: d => { st.order.n = O.fix('n', d.id); st.firm = `${st.order.ask}|${st.order.n}`; replied(); reorder(); show('#said'); },
   copyreply: d => { const n = O.fix('n', d.id); if (n !== st.order.n) { st.order.n = n; reorder(); } return ACT.letter(); },

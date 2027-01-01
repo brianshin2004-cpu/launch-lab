@@ -36,20 +36,19 @@ export function split(seats) {
 // 지금 고른 물건 하나로 먼저 보여 준다: 가장 많이 겹친 이름과, 함께 말한 조건. 이름도 모두 모인 물건이거나 모두 말한 조건이 없으면 쓰지 않는다
 const row = (t, n, of, on) => h`<div class="${on ? 'on' : ''}"><dt>${t}</dt><dd><span class="six" aria-hidden="true">${Array.from({ length: of }, (_, i) => h`<b class="${i < n ? 'y' : ''}"></b>`)}</span>${of}곳 중 ${n}곳</dd></div>`;
 const rerun = st => { const x = whole(st.seats); return x && x.fresh / x.n >= 0.4 ? h`이름은 다시 물으면 또 바뀝니다. 이번 주에 부른 이름 ${int(x.n)}번 중 <b>${int(x.fresh)}번(${pct(x.fresh, x.n)})</b>은 그 AI가 지난 3주에 안 부르던 이름입니다. ` : ''; }; // 같은 AI에게 다시 물었을 때
-// 찾은 것: 검색 수가 나온 물건마다 막대 하나. 가로줄이 처음 주문하려던 100개. 지금 고른 물건은 검게
-const bars = (r, seat) => { const W = 330, H = 120, top = O.hits(r.L[0]), w = W / r.all, y = v => H - v / top * H; return raw(`<svg class="bars" viewBox="0 0 ${W} ${H + 2}" role="img" aria-label="검색 수가 나온 물건 ${r.all}개의 석 달 검색. ${r.low}개가 ${r.n}번보다 적습니다">${r.L.map((x, i) => { const v = Math.max(2, H - y(O.hits(x))); return `<path fill="${x.slug === seat?.slug ? '#1d2b38' : '#5f8f79'}" d="M${(i * w + 2).toFixed(1)} ${(H - v).toFixed(1)}h${(w - 4).toFixed(1)}v${v.toFixed(1)}h-${(w - 4).toFixed(1)}z"/>${x.slug === seat?.slug && v < 40 ? `<path fill="#1d2b38" d="M${(i * w + w / 2 - 5).toFixed(1)} ${(H - v - 13).toFixed(1)}h10l-5 8z"/>` : ''}`; }).join('')}<path d="M0 ${y(r.n).toFixed(1)}H${W}" stroke="#1d2b38" stroke-width="1.5" stroke-dasharray="5 4"/></svg>`); };
-function seekHead(st, seat) {
-  const r = O.rare(st.seats); if (!r || r.low < r.all * 0.3) return ''; const v = O.hits(seat), name = v && O.thing(seat.text), all = `검색 수가 나온 물건 ${r.all}개 중 ${r.low}개는 석 달 검색을 다 합쳐도 ${r.n}번이 안 됩니다`;
-  return h`${v ? h`<h2 id="fact-t">${name}, 석 달 검색은 ${int(v)}번. ${v < r.n ? `${r.n}개를 주문하면 찾는 횟수보다 재고가 많습니다` : `그런데 물건 ${r.all}개 중 ${r.low}개는 ${r.n}번도 안 됩니다`}</h2>` : h`<h2 id="fact-t">${all}</h2>`}
-  <figure>${bars(r, seat)}<figcaption>막대 하나가 물건 하나의 석 달 검색 수. 점선이 ${r.n}번${v ? ', 검은 막대가 지금 고른 물건' : ''}입니다.</figcaption></figure>
-  <p>${v && v < r.n ? h`<b>${all}.</b>` : `그런 물건을 ${r.n}개 주문하면 찾는 횟수보다 재고가 많습니다.`}</p><p class="small1">GenRank.com이 질문에 붙인 월 검색 수에 3을 곱했습니다. 그 질문의 검색만 센 값이며 판매량이 아닙니다.</p>`;
+// 찾은 것의 첫머리: 고른 물건에서 이번 주에 부른 이름 가운데 지난 3주에 없던 것. 이름표 하나가 이름 하나. 전체로 넷이 안 되는 주에는 이 말로 시작하지 않는다
+function freshHead(st, seat) {
+  const x = whole(st.seats), re = seat?.re; if (!x || x.fresh / x.n < 0.4) return ''; const [n, fresh] = re || [0, 0];
+  return h`<h2 id="fact-t">${n ? h`${O.thing(seat.text)}, AI가 이번 주에 부른 이름 ${n}개 중 ${fresh ? `${fresh}개는 지난 3주에 안 부르던 이름입니다` : '처음 부른 이름은 없습니다'}` : `AI가 이번 주에 부른 이름의 ${pct(x.fresh, x.n)}는 지난 3주에 안 부르던 이름입니다`}</h2>
+  ${n ? h`<figure><div class="tgs" aria-hidden="true">${Array.from({ length: n }, (_, i) => h`<i class="${i < n - fresh ? 'was' : ''}"></i>`)}</div><figcaption>검은 이름표가 지난 3주에 없던 이름입니다. 같은 이름도 AI마다 따로 셉니다.</figcaption></figure>` : ''}
+  <p>물건 ${x.q}개를 합치면 이름 ${int(x.n)}번 중 <b>${int(x.fresh)}번(${pct(x.fresh, x.n)})</b>은 그 AI가 지난 3주에 안 부르던 이름입니다. 오늘 AI가 부른 이름을 따라 주문하면, 도착할 때는 부르지 않는 이름일 수 있습니다.</p>`;
 }
 export function factHead(st) {
   const seat = solve(st)?.seat, m = meet(st.seats); if (!m) return ''; const [lo, hi] = m.of, where = lo === hi ? `${['네', '다섯', '여섯', '일곱', '여덟'][hi - 4] || hi} 곳` : `${lo}~${hi}곳`, apart = m.alone / m.all >= 0.6 && m.need >= m.name * 2, d = split(st.seats), told = apart && d.no >= 5 && d.need >= d.no * 0.6, every = d.need === d.no;
-  const lead = seekHead(st, seat), H = t => lead ? h`<h3>${t}</h3>` : h`<h2 id="fact-t">${t}</h2>`; // 검색 수로 말할 것이 있으면 그것이 제목이고, 조건은 그다음이다
+  const lead = freshHead(st, seat), H = t => lead ? h`<h3>${t}</h3>` : h`<h2 id="fact-t">${t}</h2>`; // 다시 물으면 바뀌는 이름이 제목이고, 그래도 모이는 조건은 그다음이다
   if (!told) return h`${lead}${H(`공급처에 먼저 물을 조건, 물건 ${m.q}개 중 ${m.need}개에서 찾았습니다`)}<p>GenRank.com이 잰 답변 원문을 물건마다 읽고, 답한 AI ${where}이 <b>모두 말한 조건</b>만 남겼습니다. 주문하기 전에 되는지 물어볼 만합니다.</p>`;
   const one = seat?.of >= 4 && seat.nn?.length === 3 && seat.needs?.length, same = one && seat.nn[1] === seat.of, top = one && seat.needs[0][0], had = one && seat.needs[0][1], full = one && had === seat.of, all = `AI ${where}이 이름은 하나로 못 모은 물건 ${d.no}개, 조건은 ${every ? `${d.no}개 모두에서` : `그중 ${d.need}개에서`} 모았습니다`;
-  return h`${lead}${one ? h`${H(h`${lead ? '몇 개보다 먼저 물을 것. ' : `${O.thing(seat.text)}, `}${same ? `${seat.of}곳이 모두 부른 이름이 있는 드문 물건입니다.` : `같은 이름을 부른 AI는 많아야 ${seat.nn[1]}곳,`} ${josa(top, '은', '는')} ${full ? `${seat.of}곳이 모두` : `${had}곳이`} 말했습니다`)}<dl class="sixes">${row('가장 많이 겹친 이름', seat.nn[1], seat.of)}${seat.needs.map(([t, n]) => row(t, n, seat.of, true))}</dl><p><b>${all}.</b> ` : h`${H(all)}<p>`}${lead ? '' : `${where}이 모두 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. `}${rerun(st)}그래서 답장에는 유명한 이름 대신 <b>모두 말한 조건</b>을 묻습니다.</p><p class="small1">조건 낱말은 저희가 답변을 읽고 골랐습니다. 숫자만으로도 걸리는 낱말을 빼면 ${d.no}개 중 ${d.firm}개입니다. 더 팔린다는 뜻은 아닙니다.</p>`;
+  return h`${lead}${one ? h`${H(h`${lead ? '그런데 조건은 모입니다. ' : `${O.thing(seat.text)}, `}${same ? `${seat.of}곳이 모두 부른 이름이 있는 드문 물건입니다.` : `같은 이름을 부른 AI는 많아야 ${seat.nn[1]}곳,`} ${josa(top, '은', '는')} ${full ? `${seat.of}곳이 모두` : `${had}곳이`} 말했습니다`)}<dl class="sixes">${row('가장 많이 겹친 이름', seat.nn[1], seat.of)}${seat.needs.map(([t, n]) => row(t, n, seat.of, true))}</dl><p><b>${all}.</b> ` : h`${H(all)}<p>`}${lead ? '' : `${where}이 모두 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. `}${lead ? '' : rerun(st)}그래서 답장에는 유명한 이름 대신 <b>모두 말한 조건</b>을 묻습니다.</p><p class="small1">조건 낱말은 저희가 답변을 읽고 골랐습니다. 숫자만으로도 걸리는 낱말을 빼면 ${d.no}개 중 ${d.firm}개입니다. 더 팔린다는 뜻은 아닙니다.</p>`;
 }
 export function fact(st) {
   const m = meet(st.seats); if (!m || m.need < m.q * 0.6) return ''; const apart = m.alone / m.all >= 0.6 && m.need >= m.name * 2, d = split(st.seats), told = apart && d.no >= 5 && d.need >= d.no * 0.6;
