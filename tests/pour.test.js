@@ -39,6 +39,22 @@ const room = (stock, guests, hold = -1) => ({ o: [100, 9000, 27000, 0, 27000], a
     const c = B.world(k, w, y, y * 0.3, 12); c.L = []; for (let i = 0, left = k; i < 420; i++) { if (left) { const m = Math.min(left, 2); left -= m; U.enter(c, m, side); } B.step(c); } ok(`들어오기 ${w} ${k} ${side}`, c.L.length === k && c.L.every(b => !b.in && b.x >= c.r - 1 && b.x <= w - c.r + 1 && b.y <= y - c.r + 1), c.L.filter(b => b.in).length);
   }
 }
+{ // 쏟는 순간 단계가 바뀌어 통의 크기가 달라져도, 한순간에 바뀌지 않고 쏟아진다. 화면을 흉내 내어 통을 통째로 돌려 본다
+  const was = { R: globalThis.ResizeObserver, q: globalThis.requestAnimationFrame, c: globalThis.cancelAnimationFrame, p: globalThis.performance, d: document.createElement }; let now = 0, due = null, drawn = 0; globalThis.devicePixelRatio = 1;
+  const pen = new Proxy({}, { get: (_, k) => k === 'drawImage' ? () => { drawn++; } : none, set: () => true }); document.createElement = () => ({ getContext: () => pen, getBoundingClientRect: () => ({ left: 0, top: 0 }) });
+  globalThis.performance = { now: () => now }; globalThis.requestAnimationFrame = f => { due = f; return 1; }; globalThis.cancelAnimationFrame = () => { due = null; };
+  const made = (w, y) => { const e = { clientWidth: w, clientHeight: y, replaceChildren: none }; let see; globalThis.ResizeObserver = class { constructor(f) { see = f; } observe() { see(); } disconnect() {} }; const T = U.tray(e, s, 80, false); return { T, to(w, y) { e.clientWidth = w; e.clientHeight = y; see(); } }; };
+  const run = k => { const L = []; for (let i = 0; i < k; i++) { now += 1000 / 60; const f = due; due = null; if (f) { drawn = 0; f(now); } L.push(drawn); } return L; }, smooth = (L, a, b) => L.at(-1) === b && L.every((x, i) => !i || Math.abs(x - L[i - 1]) <= 20) && L.filter(x => x !== a && x !== b).length >= 15;
+  for (const [t, w0, y0, w1, y1] of [['같은 크기', 390, 413, 390, 413], ['휴대폰', 390, 497, 390, 295], ['커질 때', 390, 295, 390, 441], ['폭도', 320, 300, 640, 420]]) for (const side of [1, -1]) {
+    due = null; const a = made(w0, y0); a.T.show(80, 0); due = null; a.T.show(0, side); a.to(w1, y1); const A = run(240); ok(`통이 변해도 쏟아져 나감 ${t} ${side}`, A[0] >= 60 && smooth(A, 80, 0), A.filter((_, i) => i % 10 === 0)); a.T.stop();
+    due = null; const b = made(w0, y0); b.T.show(80, side); b.to(w1, y1); const B1 = run(600); ok(`통이 변해도 쏟아져 들어옴 ${t} ${side}`, B1[0] <= 20 && smooth(B1, 0, 80), B1.filter((_, i) => i % 10 === 0)); ok(`다 들어오면 멈춤 ${t} ${side}`, due === null);
+    b.T.pins(2); run(60); b.T.show(2, -side); b.to(w0, y0); const C = run(240); ok(`살 것만 남기고 돌려줌 ${t} ${side}`, C[0] >= 60 && smooth(C, 80, 2), C.filter((_, i) => i % 10 === 0)); b.T.stop();
+  }
+  due = null; const q = made(165, 280); q.T.show(80, 0); due = null; q.T.show(0, 1); run(20); q.T.show(80, 0); drawn = 0; q.to(390, 413); ok('쏟는 중에 진짜 친구가 들어오면 다시 다 채움', drawn === 80 && run(60).every(x => x === 80), drawn); q.T.stop();
+  due = null; const u = made(390, 295); u.T.show(80, 0); u.T.pins(2); run(30); u.T.pins(0); u.T.show(0, -1); u.to(390, 441); { const L = run(240); ok('도로 가져가면 고르던 것까지 쏟아져 나감', smooth(L, 80, 0), L.filter((_, i) => i % 10 === 0)); } u.T.stop();
+  due = null; const z = made(390, 413); z.T.show(80, 0); due = null; drawn = 0; z.to(390, 300); ok('멈춰 있을 때 크기가 바뀌면 쌓인 모습 그대로', drawn === 80 && due === null, drawn); z.T.stop();
+  globalThis.ResizeObserver = was.R; globalThis.requestAnimationFrame = was.q; globalThis.cancelAnimationFrame = was.c; globalThis.performance = was.p; document.createElement = was.d;
+}
 { // QR: 맥의 판독기로 읽어 확인한 그림과 같은가, 너무 길면 그리지 않는가
   const m = Q.qr('https://launch-lab-x0og.onrender.com/#pour=AbC_12-xYz'), sum = m.flat().reduce((a, x) => (a * 33 + x + 1) % 4294967291, 7); ok('QR 그림', m.length === 33 && sum === 2819125679, [m.length, sum]); ok('세 모서리', [[0, 0], [0, 26], [26, 0]].every(([r, c]) => m[r].slice(c, c + 7).join('') === '1111111' && m[r + 1].slice(c, c + 7).join('') === '1000001')); ok('길면 없음', Q.qr('x'.repeat(107)) === null && Q.qrSvg('x'.repeat(107)) === '' && Q.qr('x'.repeat(106)).length === 41);
   ok('QR에 담기는 주소', U.urlOf('AbC_12-xYz') === 'https://launch-lab-x0og.onrender.com/#pour=AbC_12-xYz' && U.codeOf('#pour=AbC_12-xYz') === 'AbC_12-xYz'); for (const x of ['', '#pour=', '#pour=short', '#pour=AbC_12-xYz9', '#pour=AbC_12<xYz', '#bury=AbC_12-xYz']) ok(`이상한 주소 ${x}`, U.codeOf(x) === null);
