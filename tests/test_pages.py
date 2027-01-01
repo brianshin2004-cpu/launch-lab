@@ -542,6 +542,7 @@ class T(unittest.TestCase):
         self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', t), [pages.SITE + "/"]); self.assertNotIn("/letter<", pages.Pages().sitemap()); self.assertEqual(t.count("<h1"), 1)
 
     def test_page_trouble_is_announced_before_the_app_loads(self):
+        self.assertNotIn("addEventListener('load'", (ROOT / "web/js/boot.js").read_text("utf8"))  # 파일 하나가 오다 멈추면 load 가 오지 않아 안내도 못 나온다
         for u in ("/", "/letter", "/test", "/simulation"): t = pages.Pages().route(u)[2]; self.assertLess(t.index('src="js/boot.js"'), t.index('type="module" src="js/main.js"'))
 
     def test_last_week_is_kept_and_compared_only_when_measured(self):

@@ -68,7 +68,10 @@ class T(unittest.TestCase):
         for bad in ([3], ["0"], [True], "0", None, [0] * 6, [{}], ["<b>"]): self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": bad})[0], 409, bad)
         self.assertEqual(j(at, {"k": a["k"], "do": "why", "why": [0]})[0], 409); self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": [8, 0, 0]})[1]["guests"][0]["why"], [0, 8]); self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": []})[1]["guests"][0]["why"], [])
         self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 0})[0], 409)
-        h = j(at, {"do": "join"})[1]; j(at, {"k": a["k"], "do": "pour"}); r = j(at, {"k": a["k"], "do": "recall"})[1]; self.assertEqual((r["stock"], r["hold"], len(r["guests"])), (62, -1, 1)); self.assertEqual(j(f"{at}?k={h['k']}&v=0")[1]["code"], "GONE"); self.assertEqual(j("/api/pour/nope")[0], 404); self.assertEqual(HITS, [])
+        m = j(at, {"do": "join"})[1]; j(at, {"k": a["k"], "do": "pour"})  # 고르며 누른 조건
+        for bad in (3, -1, "0", True, [0]): self.assertEqual(j(at, {"k": m["k"], "do": "back", "keep": 1, "must": bad})[0], 409, bad)
+        self.assertEqual([(g1["must"], g1["why"]) for g1 in [j(at, {"k": m["k"], "do": "back", "keep": 0, "must": 1})[1]["guests"][1]]], [(None, [1])])  # 안 사면 까닭이 된다
+        h = j(at, {"do": "join"})[1]; j(at, {"k": a["k"], "do": "pour"}); r = j(at, {"k": a["k"], "do": "recall"})[1]; self.assertEqual((r["stock"], r["hold"], len(r["guests"])), (62, -1, 2)); self.assertEqual(j(f"{at}?k={h['k']}&v=0")[1]["code"], "GONE"); self.assertEqual(j("/api/pour/nope")[0], 404); self.assertEqual(HITS, [])
 
     def test_rooms_have_limits(self):
         """방은 두 시간 뒤 사라지고, 한 사람이 끝없이 만들 수 없고, 한 방의 친구 수에도 끝이 있다"""

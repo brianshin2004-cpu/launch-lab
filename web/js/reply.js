@@ -9,7 +9,7 @@ import { ANIMALS } from './animals.js';
 import { duskSvg, nightSvg } from './night.js';
 import { friends, goalOf, solve, refSay } from './sheet.js';
 import { pile } from './pile.js';
-import { noted, wondered } from './pour.js';
+import { asking, noted, risk, wantOf, wondered } from './pour.js';
 import * as O from './order.js';
 
 const pic = s => raw(String(s)), src = (slug, t, k = 'q') => h`<a href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
@@ -44,7 +44,7 @@ export function quick(st) {
   return h`${seek(o, seat)}${kind === 'loss' ? h`<p class="now1"><strong>한 개 팔 때마다 ${won(-a.margin)} 손해</strong></p><p>수수료, 세금, 배송비까지 내려면 ${won(a.floor)}에는 팔아야 합니다.</p>`
     : h`<p class="now1">${m.left ? h`<span>석 달 뒤 창고에</span> <b>${int(m.left)}</b> <span>개 남음</span>` : h`<strong>석 달 안에 ${int(o.n)}개 다 나감</strong>`}</p><p>${josa(spend(o), '을', '를')} 빼면 <b>${josa(won(Math.abs(m.money)), '이', '가')} ${m.money < 0 ? '빕니다' : '남습니다'}</b>.</p>`}
   ${m.left && kind !== 'loss' ? h`<div class="go2"><button type="button" class="cta" data-act="pour"><span class="cnt">${int(m.left)}개, </span>친구 폰에 쏟기</button><button type="button" class="line2" data-act="waitup">이대로 답장하기</button></div>` : h`<button type="button" class="cta" data-act="waitup">이대로 답장하기</button>`}
-  <div class="nx">${asked ? h`<p><b>${asked}</b> 산다는 말이고 실제 판매는 아닙니다.${ask1 ? ` ${ask1} 공장에 물어보세요.` : ''}</p>` : ''}<p><b>${st.ssr ? '일요일마다' : `${O.said(O.sunday(O.today()))} 일요일에`} 새로 재고, 달라진 것을 맨 위에 알려 줍니다.</b> <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p><p>상자가 내 방에 들어갈까요? <button type="button" class="ln" data-act="room">내 방에 쌓아 보기</button></p>${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${seat.needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}</div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
+  <div class="nx">${asked ? h`<p><b>${asked}${risk(st.poll, seat) ? ` ${risk(st.poll, seat)}` : ''}</b> 산다는 말이고 실제 판매는 아닙니다.${ask1 ? ` ${ask1} 공장에 물어보세요.` : ''}</p>` : ''}<p><b>${st.ssr ? '일요일마다' : `${O.said(O.sunday(O.today()))} 일요일에`} 새로 재고, 달라진 것을 맨 위에 알려 줍니다.</b> <a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></p><p>상자가 내 방에 들어갈까요? <button type="button" class="ln" data-act="room">내 방에 쌓아 보기</button></p>${seat.needs?.length ? h`<p>공장에 먼저 물을 것: <b>${asking(st.poll, seat).needs.map(x => x[0]).join(', ')}</b></p><p>공장 답을 받았다면 <button type="button" class="ln" data-act="paste">붙여 넣기</button></p>` : ''}</div><button type="button" class="ln peek" data-act="sheetup">계산서부터 보기</button>
   <p class="small1">${seekSay(seat)} 100번 돌린 가운데 값, ${refSay(st)}. 계산에 넣은 GenRank.com 측정값: ${seat.volume ? `월 검색 ${int(seat.volume)}번` : '월 검색 자료 없음'}${seat.field.length ? `, ${seat.cat} 분야 상위 이름의 추천 횟수` : ''} (${O.said(seat.fw || seat.week)} 주) ${src(seat.key, '원본', 'c')}</p>`;
 }
 
@@ -82,12 +82,12 @@ export function wait(st) {
 
 // ---- 셋째 장면: 보낼 답장과, 왜 그 조건을 묻는지
 export function reply(st) {
-  const p = plan(st); if (!p) return ''; const { o, seat, open, say } = p, L = seat.needs || [], n = L.length, name = O.thing(seat.text), least = n && Math.min(...L.map(x => x[1])), most = seat.nn?.[1], now = O.today();
+  const p = plan(st); if (!p) return ''; const { o, open, say } = p, seat = asking(st.poll, p.seat), want = wantOf(st.poll, p.seat) >= 0 && (st.poll.asked ? '친구가 꼽은 조건' : '내가 꼽은 조건'), L = seat.needs || [], n = L.length, name = O.thing(seat.text), least = n && Math.min(...L.map(x => x[1])), most = seat.nn?.[1], now = O.today();
   return h`<div class="n2-l"><p class="clock"><span>박 공장장</span> 밤 11:42</p>
-  <div class="mymsg"><h2 id="said-t">${open ? '수량은 내일 정할게요.' : `${int(say)}개요.`}</h2>${n ? h`<p>그 전에 ${said(n)} 가지만 확인할게요.</p><ol>${L.map(x => h`<li>${x[2]}</li>`)}</ol>` : h`<p>그 전에 한 개 값, 최소 수량, 받는 날, 불량 교환을 알려 주세요.</p>`}</div>
+  <div class="mymsg"><h2 id="said-t">${open ? '수량은 내일 정할게요.' : `${int(say)}개요.`}</h2>${n ? h`<p>그 전에 ${said(n)} 가지만 확인할게요.</p><ol>${L.map((x, i) => h`<li>${x[2]}${want && !i ? h` <small>${want}</small>` : ''}</li>`)}</ol>` : h`<p>그 전에 한 개 값, 최소 수량, 받는 날, 불량 교환을 알려 주세요.</p>`}</div>
   <button type="button" class="cta" data-act="copyreply" data-id="${open ? o.n : say}">답장 복사하기</button><p class="small1">최소 수량, 받는 날, 불량 교환까지 질문 ${4 + n}개를 공급처에 그대로 보낼 글로 복사합니다.</p>
   <button type="button" class="line2" data-act="orderplay">이 주문으로 24개월 버텨 보기</button></div>
-  ${n ? h`<div class="n2-r"><h3>왜 이 ${said(n)} 가지를 물을까요?</h3>${wondered(st.poll, seat) ? h`<p><b>${wondered(st.poll, seat)}</b></p>` : ''}<p>${most < seat.of ? h`${said(seat.of)} 곳이 모두 부른 ${josa(name, '은', '는')} 없었어요. 그런데 ` : ''}<b>이 ${said(n)} 가지는 ${least === seat.of ? `${said(seat.of)} 곳이 모두` : `${said(least)} 곳 이상이 함께`} 말했어요.</b></p>
+  ${n ? h`<div class="n2-r"><h3>왜 이 ${said(n)} 가지를 물을까요?</h3>${wondered(st.poll, p.seat) ? h`<p><b>${wondered(st.poll, p.seat)}</b></p>` : ''}<p>${most < seat.of ? h`${said(seat.of)} 곳이 모두 부른 ${josa(name, '은', '는')} 없었어요. 그런데 ` : ''}<b>이 ${said(n)} 가지는 ${least === seat.of ? `${said(seat.of)} 곳이 모두` : `${said(least)} 곳 이상이 함께`} 말했어요.</b></p>
   <p class="small1">AI ${seat.of}곳 가운데 ${L.map(([t, c]) => `${t} ${c}곳`).join(', ')}. ${O.said(seat.nw)} 주 답변을 Launch Lab이 셌습니다. 많이 말한 조건이 더 팔린다는 뜻은 아닙니다. 출처: GenRank.com ${src(seat.slug, '원본 답변')}</p></div>` : ''}
   <div class="next3"><h3>다음에 다시 열 때</h3><ol>${n ? h`<li><b>공장 답이 오면</b><span>받은 설명을 붙여 넣으면 빠진 조건을 찾습니다.</span><button type="button" class="ln" data-act="paste">붙여 넣기</button></li>` : ''}
   <li><b>${st.ssr ? '다음' : O.said(O.sunday(now))} 일요일</b><span>AI 답변을 새로 잽니다. 이 물건에서 달라진 것을 맨 위에 적어 둡니다.</span><a class="ln" href="${page('sunday.ics')}">달력에 넣기</a></li>

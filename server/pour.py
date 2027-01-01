@@ -40,7 +40,7 @@ class Rooms:
 
     def view(self, r, now):
         """두 폰이 같이 보는 모습. hold: 지금 재고를 든 쪽(-1 은 내 폰, 0부터는 친구), side: 마지막으로 기울인 쪽"""
-        return {"v": r["v"], "q": r["q"], "o": r["o"], "all": r["all"], "stock": r["stock"], "hold": r["hold"], "side": r["side"], "guests": [{"kept": g["kept"], "why": g["why"], "on": now - g["seen"] < AWAY} for g in r["guests"]]}
+        return {"v": r["v"], "q": r["q"], "o": r["o"], "all": r["all"], "stock": r["stock"], "hold": r["hold"], "side": r["side"], "guests": [{"kept": g["kept"], "why": g["why"], "must": g["must"], "on": now - g["seen"] < AWAY} for g in r["guests"]]}
 
     def act(self, code, d):
         with self.turn:
@@ -51,7 +51,7 @@ class Rooms:
             if do == "join":
                 if len(r["guests"]) >= GUESTS:
                     return 429, {"error": f"한 방에는 친구 {GUESTS}명까지 들어옵니다.", "code": "FULL"}
-                r["guests"].append({"key": secrets.token_urlsafe(12), "kept": None, "why": [], "seen": now})
+                r["guests"].append({"key": secrets.token_urlsafe(12), "kept": None, "why": [], "must": None, "seen": now})
                 return self.done(r, now, {"k": r["guests"][-1]["key"], "i": len(r["guests"]) - 1})
             me = self.whose(r, key)
             if me is None or side not in (1, -1):
@@ -63,8 +63,9 @@ class Rooms:
                     return 409, {"error": "기다리는 친구가 없습니다.", "code": "NOBODY"}
                 r.update(hold=here[0], side=side)
                 return self.done(r, now)
-            if do == "back" and me >= 0 and r["hold"] == me and whole(d.get("keep"), 0, r["stock"]):
+            if do == "back" and me >= 0 and r["hold"] == me and whole(d.get("keep"), 0, r["stock"]) and (d.get("must") is None or whole(d["must"], 0, 2)):
                 r["guests"][me]["kept"] = d["keep"]
+                r["guests"][me].update(must=d.get("must")) if d["keep"] else r["guests"][me].update(why=[] if d.get("must") is None else [d["must"]])  # 안 사면서 고른 조건은 안 산 까닭이다
                 r.update(stock=r["stock"] - d["keep"], hold=-1, side=side)
                 return self.done(r, now)
             why = d.get("why")

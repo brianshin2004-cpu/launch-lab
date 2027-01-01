@@ -18,5 +18,5 @@
   addEventListener('unhandledrejection', function (e) {
     var r = e.reason; if (r instanceof Error && !(r instanceof DOMException) && String(r.stack).indexOf(here) >= 0) say(root.dataset.on ? BROKE : LOST); // 공유 창을 닫거나 소리가 막힌 것은 오류가 아니다
   });
-  addEventListener('load', function () { setTimeout(function () { if (!root.dataset.on) say('화면을 준비하는 데 오래 걸리고 있습니다. 계속 이러면 새로 고쳐 주세요.'); }, 12000); });
+  setTimeout(function () { if (!root.dataset.on) say('화면을 준비하는 데 오래 걸리고 있습니다. 계속 이러면 새로 고쳐 주세요.'); }, 12000); // load 를 기다리지 않는다. 파일 하나가 오다 멈추면 load 도 오지 않는다
 })();

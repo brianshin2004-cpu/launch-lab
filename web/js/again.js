@@ -36,17 +36,17 @@ export function split(seats) {
 // 지금 고른 물건 하나로 먼저 보여 준다: 가장 많이 겹친 이름과, 함께 말한 조건. 이름도 모두 모인 물건이거나 모두 말한 조건이 없으면 쓰지 않는다
 const row = (t, n, of, on) => h`<div class="${on ? 'on' : ''}"><dt>${t}</dt><dd><span class="six" aria-hidden="true">${Array.from({ length: of }, (_, i) => h`<b class="${i < n ? 'y' : ''}"></b>`)}</span>${of}곳 중 ${n}곳</dd></div>`;
 const rerun = st => { const x = whole(st.seats); return x && x.fresh / x.n >= 0.4 ? h`이름은 다시 물으면 또 바뀝니다. 이번 주에 부른 이름 ${int(x.n)}번 중 <b>${int(x.fresh)}번(${pct(x.fresh, x.n)})</b>은 그 AI가 지난 3주에 안 부르던 이름입니다. ` : ''; }; // 같은 AI에게 다시 물었을 때
-// 찾은 것의 첫머리: 고른 물건에서 이번 주에 부른 이름 가운데 지난 3주에 없던 것. 이름표 하나가 이름 하나. 전체로 넷이 안 되는 주에는 이 말로 시작하지 않는다
-function freshHead(st, seat) {
-  const x = whole(st.seats), re = seat?.re; if (!x || x.fresh / x.n < 0.4) return ''; const [n, fresh] = re || [0, 0];
-  return h`<h2 id="fact-t">${n ? h`${O.thing(seat.text)}, AI가 이번 주에 부른 이름 ${n}개 중 ${fresh ? `${fresh}개는 지난 3주에 안 부르던 이름입니다` : '처음 부른 이름은 없습니다'}` : `AI가 이번 주에 부른 이름의 ${pct(x.fresh, x.n)}는 지난 3주에 안 부르던 이름입니다`}</h2>
-  ${n ? h`<figure><div class="tgs" aria-hidden="true">${Array.from({ length: n }, (_, i) => h`<i class="${i < n - fresh ? 'was' : ''}"></i>`)}</div><figcaption>GenRank.com이 잰 답변. 검은 이름표가 지난 3주에 없던 이름입니다.</figcaption></figure>` : ''}
-  <p>물건 ${x.q}개를 합치면 ${int(x.n)}번 중 <b>${int(x.fresh)}번(${pct(x.fresh, x.n)})</b>입니다. 이름을 따라 주문하면 도착할 때는 안 부를 수 있습니다.</p>`;
+// 찾은 것의 첫머리: 찾는 검색, AI가 권한 이름, 내 주문을 나란히. 이름표 하나가 이름 하나이고, 검은 것은 AI 한 곳만 부른 이름이다
+function lead3(st, s) {
+  const { seat, o } = s || {}, nn = seat?.nn; if (!(seat?.of >= 4 && nn?.length === 3 && nn[0])) return ''; const [n, , alone] = nn, v = O.hits(seat);
+  return h`<h2 id="fact-t">${josa(O.thing(seat.text), '을', '를')} ${v ? `찾는 검색은 석 달에 ${int(v)}번` : '찾는 검색은 너무 적어 수가 안 잡힘'}. AI가 이번 주에 권한 이름만 ${int(n)}개. ${v > o.n ? '' : '그런데 '}나는 ${int(o.n)}개를 주문하려 합니다</h2>
+  <figure><div class="tgs" aria-hidden="true">${Array.from({ length: n }, (_, i) => h`<i class="${i < n - alone ? 'was' : ''}"></i>`)}</div><figcaption>${alone ? `검은 이름표 ${int(alone)}개는 AI ${seat.of}곳 중 한 곳만 불렀습니다.` : '이름표 하나가 이름 하나입니다.'}</figcaption></figure>
+  <p>GenRank.com ${O.said(seat.nw || seat.week)} 주. 검색은 이 질문 하나의 월 검색 수에 3을 곱한 값이고 <b>판매량이 아닙니다.</b></p>`;
 }
 const placed = m => { const [lo, hi] = m.of; return lo === hi ? `${['네', '다섯', '여섯', '일곱', '여덟'][hi - 4] || hi} 곳` : `${lo}~${hi}곳`; }; // 답한 AI가 몇 곳인가
 export function factHead(st) {
-  const seat = solve(st)?.seat, m = meet(st.seats); if (!m) return ''; const where = placed(m), apart = m.alone / m.all >= 0.6 && m.need >= m.name * 2, d = split(st.seats), told = apart && d.no >= 5 && d.need >= d.no * 0.6, every = d.need === d.no;
-  const lead = freshHead(st, seat), H = t => lead ? h`<h3>${t}</h3>` : h`<h2 id="fact-t">${t}</h2>`; // 다시 물으면 바뀌는 이름이 제목이고, 그래도 모이는 조건은 그다음이다
+  const s = solve(st), seat = s?.seat, m = meet(st.seats); if (!m) return ''; const where = placed(m), apart = m.alone / m.all >= 0.6 && m.need >= m.name * 2, d = split(st.seats), told = apart && d.no >= 5 && d.need >= d.no * 0.6, every = d.need === d.no;
+  const lead = lead3(st, s), H = t => lead ? h`<h3>${t}</h3>` : h`<h2 id="fact-t">${t}</h2>`; // 검색, 이름, 내 주문이 제목이고, AI끼리 모이는 조건은 그다음이다
   if (!told) return h`${lead}${H(`공급처에 먼저 물을 조건, 물건 ${m.q}개 중 ${m.need}개에서 찾았습니다`)}<p>GenRank.com이 잰 답변 원문을 물건마다 읽고, 답한 AI ${where}이 <b>모두 말한 조건</b>만 남겼습니다. 주문하기 전에 되는지 물어볼 만합니다.</p>`;
   const one = seat?.of >= 4 && seat.nn?.length === 3 && seat.needs?.length, same = one && seat.nn[1] === seat.of, top = one && seat.needs[0][0], had = one && seat.needs[0][1], full = one && had === seat.of, all = `AI ${where}이 이름은 하나로 못 모은 물건 ${d.no}개, 조건은 ${every ? `${d.no}개 모두에서` : `그중 ${d.need}개에서`} 모았습니다`;
   return h`${lead}${one ? h`${H(h`${lead ? '그런데 조건은 모입니다. ' : `${O.thing(seat.text)}, `}${same ? `${seat.of}곳이 모두 부른 이름이 있는 드문 물건입니다.` : `같은 이름을 부른 AI는 많아야 ${seat.nn[1]}곳,`} ${josa(top, '은', '는')} ${full ? `${seat.of}곳이 모두` : `${had}곳이`} 말했습니다`)}<dl class="sixes">${row('가장 많이 겹친 이름', seat.nn[1], seat.of)}${seat.needs.map(([t, n]) => row(t, n, seat.of, true))}</dl><p>` : h`${H(all)}<p>`}${lead ? '' : `${where}이 모두 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. `}${lead ? '' : rerun(st)}그래서 이름 대신 <b>함께 말한 조건</b>을 공장에 묻습니다.</p>`;
@@ -58,8 +58,9 @@ export function fact(st) {
   return h`<section class="fact" id="fact" aria-labelledby="fact-t"><div class="fact-h" id="fact-h">${factHead(st)}</div>
   <details class="fold1 more1" data-keep="whyn" ${st.whyn ? 'open' : ''}><summary>다른 물건과 센 방법 보기</summary>
   ${told ? h`<p><b>AI ${placed(m)}이 이름은 하나로 못 모은 물건 ${d.no}개, 조건은 ${every ? `${d.no}개 모두에서` : `그중 ${d.need}개에서`} 모았습니다.</b> 조건 낱말은 저희가 답변을 읽고 골랐습니다. 숫자만으로도 걸리는 낱말을 빼면 ${d.no}개 중 ${d.firm}개입니다. 더 팔린다는 뜻은 아닙니다.</p>` : ''}
-  <div class="fact-l"><h3>내 물건을 누르면 그 물건으로 다시 계산합니다</h3><ul>${L.map(x => h`<li><button type="button" class="ln" data-act="askpick" data-id="${x.slug}">${O.thing(x.text)}</button><span>${x.needs.filter(n => n[1] === x.of).map(n => n[0]).join(', ')}</span><a class="ln" href="${link('ko', 'q', x.slug)}" target="_blank" rel="noopener" aria-label="${O.thing(x.text)} 답변 원본">원본</a></li>`)}</ul><a class="ln" href="${page('supplier-questions')}">물건 ${m.q}개의 조건 모두 보기</a></div>
-  <div class="fact-n">${apart ? h`<h3>왜 유명한 이름을 달라고 하지 않나요?</h3><div class="why1"><p>같은 답변에서 나온 이름 ${int(m.all)}가지 가운데 <b>${int(m.alone)}가지(${pct(m.alone, m.all)})</b>는 한 곳만 불렀습니다. 모두가 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다. 그 이름을 닮은 물건을 받아도 다른 AI를 쓰는 손님은 못 들어 봤을 수 있습니다.</p><figure>${wall(m.alone, m.all)}<figcaption>네모 하나가 이름 하나. 검은 네모는 한 곳만 부른 이름입니다.</figcaption></figure></div>` : ''}
+  ${rerun(st) ? h`<p>${rerun(st)}</p>` : ''}
+  <div class="fact-l"><h3>물건을 누르면 그 물건으로 다시 계산합니다</h3><ul>${L.map(x => h`<li><button type="button" class="ln" data-act="askpick" data-id="${x.slug}">${O.thing(x.text)}</button><span>${x.needs.filter(n => n[1] === x.of).map(n => n[0]).join(', ')}</span><a class="ln" href="${link('ko', 'q', x.slug)}" target="_blank" rel="noopener" aria-label="${O.thing(x.text)} 답변 원본">원본</a></li>`)}</ul><a class="ln" href="${page('supplier-questions')}">물건 ${m.q}개의 조건 모두 보기</a></div>
+  <div class="fact-n">${apart ? h`<h3>왜 유명한 이름을 달라고 하지 않나요?</h3><div class="why1"><p>같은 답변에서 나온 이름 ${int(m.all)}가지 가운데 <b>${int(m.alone)}가지(${pct(m.alone, m.all)})</b>는 한 곳만 불렀습니다. 모두가 부른 이름이 있는 물건은 ${m.q}개 중 ${m.name}개뿐입니다.</p><figure>${wall(m.alone, m.all)}<figcaption>검은 네모는 한 곳만 부른 이름입니다.</figcaption></figure></div>` : ''}
   <p class="small1">${O.said(m.week)} 주까지의 답변을 Launch Lab이 셌습니다. ${told ? `이름까지 모인 물건을 더하면 ${m.q}개 중 ${m.need}개에 모두 말한 조건이 있습니다. ` : ''}젠랭크 화면에는 없는 값입니다. ${told ? '' : '많이 말한 조건을 갖추면 추천되거나 더 팔린다는 뜻은 아닙니다. '}<a href="${page('supplier-questions')}">센 방법</a></p></div></details></section>`;
 }
 
