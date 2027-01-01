@@ -175,7 +175,10 @@ dialog.pour[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template
 @media(min-width:1100px){.home .slip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home .slip>:is(.slip-h){grid-column:1/-1}.home .slip>.needs{grid-column:2;grid-row:2/span 9;margin:16px 0 0;align-self:start}.home .slip>:not(.slip-h,.needs,.calc2,.slip-a,.tiny){grid-column:1}.home .slip>:is(.calc2,.slip-a,.tiny){grid-column:1/-1}.calc2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px}.calc2>.cols{grid-row:1/3;align-self:start}.calc2>:not(.cols){grid-column:2}.home .heard{display:block;columns:2;column-gap:56px}.heard>*+*{margin-top:12px}.heard>.ask1{break-inside:avoid;break-after:avoid}}
 @media(max-width:700px) and (max-height:720px){.n1{--low:max(54px,14vw);--heap:clamp(var(--low),calc(100dvh - 592px),130px)}.msg span{display:none}.msg{align-items:center}.msg .who{width:28px;justify-self:end}.msg p{padding-block:6px 7px}}
 @media(max-width:700px) and (max-height:650px){.home .ord h1{font-size:24px}}
-@media(max-width:389px){.ord-p{letter-spacing:-.04em}.go2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.go2 :is(.cta,.line2){padding:2px 4px;line-height:1.2;white-space:nowrap}.go2 .cnt{display:none}}
+/* 글꼴이 다르면 글자 폭이 다르다. 어느 폰에서도 단추 글이 한 줄에 들도록 여유를 둔다 */
+@media(max-width:480px){.go2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px}.go2 :is(.cta,.line2){padding:2px 4px;font-size:var(--m);line-height:1.2;white-space:nowrap}.go2 .big{display:none}}
+@media(max-width:389px){.ord-p{letter-spacing:-.04em}}
+@media(max-width:359px){.go2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.go2 .cnt{display:none}}
 @media(max-width:359px){body:has(.home) .bar.slim{gap:4px;padding-inline:12px}body:has(.home) .bar.slim nav :is(a,button){padding-inline:4px}.home .ord h1{font-size:24px}.bury-q{grid-template-columns:48px minmax(0,1fr) 48px;gap:4px}.bury-q b{font-size:36px}.bury-q p{font-size:var(--m)}.qty input,.now1 b{font-size:36px}.qty>span{gap:4px}.bury-h{padding-inline:12px}.bury-a :is(.line2,.cta){padding-inline:12px}}
 @media(pointer:coarse){.qty input{font-size:48px!important}.ord-f .what select{font-size:20px!important}}
 body:has(.home) #foot .row :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding-block:0}

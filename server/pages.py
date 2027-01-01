@@ -436,7 +436,7 @@ class Pages:
         idx = "".join(f'<li><a href="{self.links}{url("market", market.slug_of(k))}"><b>{e(c["name"])}</b></a> ' + ", ".join(f'<a href="{self.links}{url("questions", q["slug"])}">{e(q["text"])}</a>' for q in c["questions"]) + (f""" / 분야 1위 <a href="{self.links}{url('brands', c['brands'][0]['slug'])}">{e(c['brands'][0]['name'])}</a>""" if c["brands"] else "") + f" {gr('c', k, '원본')}</li>" for k, c in self.cats())
         week = day(max(c["week"] for _, c in self.cats()))
         total, free = sum(len(c["questions"]) for _, c in self.cats()), market.empty(self.cats())["free"]
-        own = f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">물건, 분야, 브랜드마다 제 주소가 있습니다. 이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다. {week} 주까지 측정, 출처 GenRank.com</p><ul class="idx">{idx}</ul></details>""" if total else ""
+        own = f"""<details class="more1"><summary>물건 {total}개와 분야 {len(self.cats())}개를 따로 보기</summary><p class="sub">이름, 함께 말한 조건, 다시 물었을 때의 결과를 한 페이지에 모았습니다. {week} 주까지 측정, 출처 GenRank.com</p><ul class="idx">{idx}</ul></details>""" if total else ""
         road = [("/market", f"분야 {len(self.cats())}개의 AI 추천 브랜드")] + ([("/ask-again", "다시 물으면 바뀌는 이름")] if market.turnover(self.cats()) else []) + ([("/market#leaders", "분야 1위와 질문 1위가 다른 물건")] if self.lead(3) else []) + ([("/empty-seats", f"많이 찾는데 아직 주인 없는 질문 {len(free)}개")] if free else [])
         return f"""{own}<p class="lns">{''.join(f'<a class="ln" href="{self.links}{p}">{t}</a>' for p, t in road)}</p>"""
 

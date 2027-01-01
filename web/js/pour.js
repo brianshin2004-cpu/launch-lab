@@ -40,7 +40,7 @@ export function wondered(p, seat) { // 가장 많이 꼽은 조건 한두 가지
 }
 export const risk = (p, seat) => { const i = p && (!p.ask || p.ask === seat.slug) ? top(p.cut) : -1, c = conds(seat)[i], n = c && p.cut[i]; return !c ? '' : n >= p.kept ? `${unless(c[0])} 0개입니다.` : `${unless(c[0])} ${int(p.kept)}개 중 ${int(n)}개가 빠집니다.`; };
 export const quiz = (p, seat) => { const c = conds(seat)[Math.max(0, wantOf(p, seat))]; return c ? `공장에 물을 것: "${c[2]}"` : ''; };
-export const whySay = (t, seat) => { const w = wondered(t, seat), c = i => t.why[i] || 0, who = n => t.asked > 1 ? `친구 ${int(t.asked)}명 중 ${int(n)}명이` : '친구가'; return w ? `${w} ${quiz(t, seat)}` : c(PRICE) ? `${who(c(PRICE))} 값이 비싸다고 했습니다. 파는 값을 다시 보세요.` : c(NONE) ? `${who(c(NONE))} 지금은 필요 없다고 했습니다.` : '친구가 안 산 까닭을 고르면 여기에 나옵니다.'; };
+export const whySay = (t, seat) => { const w = wondered(t, seat), c = i => t.why[i] || 0, who = n => t.asked > 1 ? `친구 ${int(t.asked)}명 중 ${int(n)}명이` : '친구가'; return w ? `${w} ${quiz(t, seat)}` : c(PRICE) ? `${who(c(PRICE))} 값이 비싸다고 했습니다. 파는 값을 다시 보세요.` : c(NONE) ? `${who(c(NONE))} 지금은 필요 없다고 했습니다.` : `친구가 고른 조건이 없습니다. ${quiz(t, seat)}`.trim(); };
 export const free = r => r.guests.some(g => g.kept == null && g.on);
 export const stepOf = (r, { solo, next } = {}) => solo ? (solo.hold ? 'pick' : 'tried') : !r ? 'wait' : r.hold >= 0 ? 'away' : free(r) ? 'ready' : r.guests.some(g => g.kept != null) && !next ? 'back' : 'wait';
 export function words(step, x) { // x: { name, price, n 쏟을(돌아온) 수, keep, t: tally }. [제목, 설명]
