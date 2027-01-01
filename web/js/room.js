@@ -26,7 +26,7 @@ export function verdict(s) { // 얼마나 큰지 아는 물건에 대어 말한�
   return s.d > 300 ? h`<b>방을 넘칩니다.</b> ${size}. 1인용 침대 ${int(Math.round(bed))}개 자리라 창고가 필요합니다.` : s.area >= 0.3 ? h`<b>1인용 침대 ${bed < 10 ? bed.toFixed(1) : int(Math.round(bed))}개 자리</b>가 없어집니다. ${size}.` : h`<b>A4 종이 ${int(Math.max(1, Math.ceil(s.area / 0.0624)))}장 자리</b>면 됩니다. ${size}. ${s.area < 0.1 ? '둘 곳은 걱정하지 않아도 됩니다.' : ''}`;
 }
 // 견줄 세 수: 공장에서 온 날의 전부, 석 달 뒤 남는 수, 권하는 수. 같은 수는 한 번만
-export const counts = p => [['come', p.o.n, '도착하는 날'], ['left', p.m.left, '석 달 뒤'], ['best', p.a.loss ? 0 : p.a.best, '권하는 수량']].filter(([, n], i, L) => n > 0 && L.findIndex(x => x[1] === n) === i);
+export const counts = p => [['come', p.o.n, '도착하는 날'], ['left', p.m.left, '석 달 뒤'], ['best', p.a.loss ? 0 : p.goal, '권하는 수량']].filter(([, n], i, L) => n > 0 && L.findIndex(x => x[1] === n) === i);
 
 export const roomBox = (p, L = counts(p), b = boxOf(p.seat)) => h`<div class="room"><h2 id="room-t"></h2>
   <canvas id="room-c" width="1080" height="860" role="img" tabindex="0"></canvas>

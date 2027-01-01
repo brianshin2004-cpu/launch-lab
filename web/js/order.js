@@ -22,7 +22,9 @@ export const KIND = { 'products-home-decor': 'home', 'products-home-lighting': '
 // 서버가 HTML에 넣어 준 자료(#seats)를 질문마다 한 자리로 편다
 export const seatsOf = cats => (cats || []).flatMap(c => c.asks.map(q => ({ ...q, key: c.key, cat: c.name, type: KIND[c.key] || 'home', fw: c.week, field: c.field, types: c.types, hard: c.hard, shift: c.shift })));
 // 처음 보일 질문: 가장 많이 찾는 것
-export const first = seats => [...seats].sort((a, b) => b.volume - a.volume)[0];
+// 처음 여는 물건: 검색 수가 잡힌 것 가운데 가장 적게 찾는 것. 찾는 사람보다 시킬 재고가 많다는 것이 첫눈에 보인다
+const OPEN = 'fashion-bags-best-work-bags-2';
+export const first = seats => seats.find(s => s.slug === OPEN) || [...seats].filter(s => s.volume).sort((a, b) => a.volume - b.volume)[0] || seats[0];
 // 이 질문의 석 달 검색: 젠랭크가 붙인 월 검색 수에 3을 곱한 것. 판매량이 아니고, 수량 계산의 상한도 아니다 (0은 검색 수가 잡히지 않은 것)
 export const hits = seat => (seat?.volume || 0) * SOON;
 export function mend(o, seats) { // 저장된 값이 낡았거나 깨졌으면 고친다

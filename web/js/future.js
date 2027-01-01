@@ -86,14 +86,14 @@ export function advice(o, seat, base, cap, params, best) {
   const top = list.filter(x => x.wins >= SURE && x.med > 0).sort((a, b) => b.med - a.med)[0], one = list.find(x => x.id === 'best'); return { tried: list.length, top: top || null, first: one ? { n: best, med: one.med } : null };
 }
 // 첫 주문이 바로 정하는 것은 처음 석 달이다. 계산서와 같은 식(order.js)으로 세어, 편지와 계산서가 같은 수량을 두고 다른 말을 하지 않게 한다
-export function near(o, seat, params = MARKETS) {
-  const a = answer(o, seat, params), k = r => ({ n: r.n, left: r.left, money: Math.round(r.money) }); return { mine: k(a.mine), best: !a.loss && a.best >= 5 && a.best !== o.n ? k(a.row(a.best)) : null };
+export function near(o, seat, params = MARKETS, best = 0) { // best: 친구가 산다는 수까지 더해 권한 수. 없으면 계산이 권하는 수
+  const a = answer(o, seat, params), to = Math.max(a.best, best || 0), k = r => ({ n: r.n, left: r.left, money: Math.round(r.money) }); return { mine: k(a.mine), best: !a.loss && a.best >= 5 && to !== o.n ? k(a.row(to)) : null };
 }
 
 // ---- 편지
 export function send(o, seat, { cap = CAP, code = 'TCW', params = MARKETS, best = 0, k = null, from = null, kind = 'order', now = today() } = {}) {
   const all = lives(o, seat, cap, params), i = k ?? all.k; const { slug, text, key, cat, type, volume, week, fw, hard, field, types, top } = seat, kr = ruleOf(params);
-  const r = { kind, rule: RULES, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), near: near(o, seat, params), best, from, read: false };
+  const r = { kind, rule: RULES, at: now, code, cap, o: { ...o }, seat: { slug, text, key, cat, type, volume, week, fw, hard, field, types, top }, ...(kr && { kr }), k: i, sum: sum(live(o, seat, i, cap, params)), odds: all.odds, tip: advice(o, seat, all, cap, params, best), near: near(o, seat, params, best), best, from, read: false };
   return { ...r, id: idOf(r) };
 }
 const hash = t => { let x = 5381; for (const c of t) x = (x * 33 ^ c.codePointAt(0)) | 0; return (x >>> 0).toString(36); };

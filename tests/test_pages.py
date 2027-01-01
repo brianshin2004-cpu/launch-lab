@@ -435,7 +435,8 @@ class T(unittest.TestCase):
 
     def test_readme_opens_with_two_phones_and_real_code(self):
         """README는 두 폰을 잇는 장면으로 시작하고, 적어 둔 코드는 정말 있는 줄이다. 게임은 뒤에 나온다"""
-        r = (ROOT / "README.md").read_text("utf8"); self.assertTrue(r.split("\n\n")[1].startswith("**안 팔릴 재고 64개를 친구 폰에 쏟으면")); self.assertNotRegex(r[:r.index("## 쓴 AI 도구")][:len(r) // 2], "창업가 유형|CEO 재질")
+        r = (ROOT / "README.md").read_text("utf8"); self.assertTrue(r.split("\n\n")[1].startswith("**안 팔릴 재고 80개를 친구 폰에 쏟으면")); self.assertNotRegex(r[:r.index("## 쓴 AI 도구")][:len(r) // 2], "창업가 유형|CEO 재질")
+        at = [r.index("## " + x) for x in ("젠랭크 화면에 없던", "실행 방법", "쓴 GenRank.com API", "물건, 분야", "빈 결과", "첫 화면 규칙")]; self.assertEqual(at, sorted(at)); self.assertLess(at[4], 6000)  # 오류 안내가 디자인 설명보다 앞에, 늦지 않게 나온다
         for kind, f in (("js", "web/js/pour.js"), ("python", "server/pour.py")):
             src = (ROOT / f).read_text("utf8"); block = next(b for b in re.findall(rf"(?s)```{kind}\n(.*?)```", r) if f in b)
             for line in block.strip().split("\n")[1:]: self.assertIn(line, src)

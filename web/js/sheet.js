@@ -24,6 +24,9 @@ export function solve(st) { // 같은 조건은 다시 계산하지 않는다
   const seats = st.seats || []; if (!seats.length) return null; const o = st.order = O.mend(st.order, seats), seat = seats.find(x => x.slug === o.ask), key = JSON.stringify([{ ...o, n: 0 }, seat.week, st.params]);
   if (memo.key !== key) { memo.key = key; memo.C = O.curves(o, seat, st.params || MARKETS); } return { o, seat, a: O.answer(o, seat, st.params || MARKETS, memo.C) };
 }
+// 권하는 수에 더할 몫: 이 물건을 친구 폰에 쏟아 보고(pour.js) 산다고 들은 수
+export const friends = (st, { o, a }) => st.poll?.ask === o.ask && !a.loss && a.best >= 5 ? Math.max(0, Math.round(+st.poll.kept) || 0) : 0;
+export const goalOf = (st, s) => s.a.best + friends(st, s); // 답장, 편지, 공급처 글이 모두 이 수를 권한다
 // 다시 올 이유: 지난 측정과 견주어 실제로 바뀐 것과 다음 측정 날. 견줄 자료가 없으면 적지 않는다
 const next = () => h`다음 측정은 ${O.said(O.sunday(O.today()))} 일요일. <a href="${page('sunday.ics')}">달력에 넣기</a>`;
 export function weekly(seat) {
@@ -36,12 +39,12 @@ const span = m => m > O.SPAN ? '1년 넘게' : `${m}달`;
 const src = (k, slug, t) => h`<a class="src" href="${link('ko', k, slug)}" target="_blank" rel="noopener">${t}</a>`;
 
 export function slip(st) {
-  const s = solve(st); if (!s) return ''; const { o, seat, a } = s, m = a.mine, over = o.n > a.best, cols = [...new Set([a.loss ? 0 : a.best, o.n, Math.max(a.best, o.n) * 2])].filter(x => x >= 1).sort((x, y) => x - y).map(a.row);
+  const s = solve(st); if (!s) return ''; const { o, seat, a } = s, m = a.mine, pal = friends(st, s), goal = goalOf(st, s), over = o.n > goal, cols = [...new Set([a.loss ? 0 : a.best, o.n, Math.max(a.best, o.n) * 2])].filter(x => x >= 1).sort((x, y) => x - y).map(a.row);
   const none = a.loss || a.best < 5, b = a.row(Math.max(1, a.best)), sunk = !none && o.ads > 0 && b.money < 0 && b.money + O.SOON * o.ads >= 0, head = a.loss ? h`<p class="upto stop">이 값이면 팔수록 손해입니다</p>` : a.best < 5 ? h`<p class="upto stop">지금은 재고를 쌓지 마세요</p>` : h`<p class="upto"><span>${b.money < 0 ? '재고만 보면' : '내일은'}</span> ${digits(a.best)} <span>개까지</span></p>`;
   return h`<div class="slip-h"><b>첫 주문 계산서</b><span>${O.thing(seat.text)}</span></div>
-  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`${int(a.best)}개는 100번 돌려 80번 이상 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
+  ${head}<dl class="judge"><div><dt>재고</dt><dd>${a.loss ? `한 개를 팔 때마다 ${won(-a.margin)}씩 잃습니다. 수수료, 세금, 배송비까지 내려면 적어도 ${won(a.floor)}에는 팔아야 합니다.` : a.best < 5 ? '석 달에 다섯 개도 못 파는 판이 100번 중 20번입니다. 파는 값이나 광고비를 바꿔 보세요.' : h`${int(a.best)}개는 100번 돌려 80번 이상 석 달 안에 다 나가는 수량입니다(재고 소진 기준). ${pal ? `친구가 산다는 ${int(pal)}개를 더하면 ${int(goal)}개입니다. ` : ''}${o.n === a.best ? '지금 적은 수량과 같습니다.' : h`지금 적은 ${int(o.n)}개는 ${sells(a)}`}`}</dd></div>
   <div><dt>수익성</dt><dd>${a.loss ? h`<b class="neg">팔수록 적자, 주문 보류</b>. 수량을 줄여도 해결되지 않습니다.` : none ? h`<b class="neg">판단 보류</b>. 팔리는 수가 너무 적습니다.` : b.money < 0 ? h`<b class="neg">적자 위험, 주문 보류 검토</b>. ${int(b.n)}개를 다 팔아도 ${won(-b.money)}이 빕니다. ${sunk ? h`석 달 광고비 ${won(O.SOON * o.ads)}이 남는 돈보다 큽니다. <button type="button" class="link" data-act="setads" data-id="0">광고 없이 계산하기</button>` : ''}` : h`<b class="pos">석 달 안에 돈이 남는 주문</b>. ${int(b.n)}개 기준으로 ${won(b.money)}이 손에 남습니다.`}</dd></div>${seat.re ? h`<div class="aiw"><dt>AI 추천</dt><dd>${turn(seat)} <button type="button" class="link" data-act="toward" data-id="again">맞춰 보기</button></dd></div>` : ''}</dl>
-  ${a.loss ? h`<button type="button" class="btn fixn" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로</button>` : !none && o.n !== a.best ? h`<button type="button" class="btn fixn" data-act="setn" data-id="${a.best}">${int(a.best)}개로 ${over ? '줄이기' : '늘리기'}</button>` : ''}
+  ${a.loss ? h`<button type="button" class="btn fixn" data-act="setprice" data-id="${a.floor}">파는 값을 ${won(a.floor)}으로</button>` : !none && (over || o.n < a.best) ? h`<button type="button" class="btn fixn" data-act="setn" data-id="${goal}">${int(goal)}개로 ${over ? '줄이기' : '늘리기'}</button>` : ''}
   ${weekly(seat)}
   ${needs(st, seat)}<button type="button" class="btn deepb" data-act="deep" aria-expanded="${!!st.deep}" aria-controls="calc2">${st.deep ? '자세한 계산 접기' : '수량별로 자세히 보기'}</button><div class="calc2 ${st.deep ? 'on' : ''}" id="calc2"><table class="cols"><thead><tr><th scope="col">주문 수량</th>${cols.map(c => h`<th scope="col" class="${c.n === o.n ? 'me' : ''}">${int(c.n)}개${c.n === o.n ? h`<small>내 수량</small>` : c.n === a.best && !none ? h`<small>권하는 수량</small>` : ''}</th>`)}</tr></thead><tbody>
   <tr><th scope="row">내일 낼 돈</th>${cols.map(c => h`<td class="${c.n === o.n ? 'me' : ''}">${won(c.pay)}</td>`)}</tr>
@@ -60,19 +63,19 @@ export const hadOf = (st, seat) => { const L = st.had?.[seat.slug]; return Array
 export const hadSay = (st, seat) => { const n = hadOf(st, seat), all = seat.needs.length; return n ? `${all}개 중 ${n}개 확인` : '된다는 답을 받으면 표시하세요'; };
 const apart = s => s.nn[1] * 3 < s.of * 2; // 조건과 같은 잣대: 셋 중 둘이 함께 부른 이름이 없으면 갈렸다고 한다
 // 공급처가 보낸 설명을 붙여 넣으면 빠진 조건을 찾는다(check.js). 글은 이 화면에만 있고 저장하지 않는다
-const bulk = (o, a, c) => { // "100개부터만 돼요": 그 수량을 받아도 되는 한 개 값
+const bulk = (o, a, c, best) => { // "100개부터만 돼요": 그 수량을 받아도 되는 한 개 값
   const n = c.moq, most = O.mostCost(o, a, n), now = c.cost || o.cost, left = a.row(n).left;
-  return h`<div class="moq"><p><b>최소 수량 ${int(n)}개는 내일 주문해도 되는 ${int(a.best)}개보다 많습니다.</b> ${most < 100 ? '한 개 값을 아무리 깎아도 석 달 안에는 돈이 빕니다. 더 적게 되는지만 물어보세요.' : now <= most ? `한 개 ${int(now)}원이면 석 달 뒤 돈은 비지 않지만 ${int(left)}개가 창고에 남습니다.` : h`${int(n)}개를 받으려면 <b>한 개 값이 ${int(most)}원 이하여야 합니다.</b> 그래야 석 달 안에 돈이 비지 않습니다. 그때도 ${int(left)}개는 남습니다.`} ${tag('calc')}</p>
+  return h`<div class="moq"><p><b>최소 수량 ${int(n)}개는 내일 주문해도 되는 ${int(best)}개보다 많습니다.</b> ${most < 100 ? '한 개 값을 아무리 깎아도 석 달 안에는 돈이 빕니다. 더 적게 되는지만 물어보세요.' : now <= most ? `한 개 ${int(now)}원이면 석 달 뒤 돈은 비지 않지만 ${int(left)}개가 창고에 남습니다.` : h`${int(n)}개를 받으려면 <b>한 개 값이 ${int(most)}원 이하여야 합니다.</b> 그래야 석 달 안에 돈이 비지 않습니다. 그때도 ${int(left)}개는 남습니다.`} ${tag('calc')}</p>
   ${most >= 100 && now > most ? h`<button type="button" class="pbtn" data-act="haggle">깎아 달라는 글 복사</button>` : ''}${n !== o.n && O.fix('n', n) === n ? h`<button type="button" class="link" data-act="setn" data-id="${n}">${int(n)}개를 주문하면?</button>` : ''}</div>`;
 };
 const SAY = { yes: '적혀 있음', part: '더 물어보기', no: '안 된다고 적힘', miss: '안 적혀 있음' };
 export function checked(st) {
-  const { o, seat, a } = solve(st), t = st.sup?.[seat.slug] || '', c = check(t, seat, o); if (!c) return '';
-  const L = lack(c, st.had?.[seat.slug], a.best), yes = c.rows.filter(r => r.s === 'yes').length, over = t.length > MAX, best = a.best;
+  const s = solve(st), { o, seat, a } = s, t = st.sup?.[seat.slug] || '', c = check(t, seat, o); if (!c) return '';
+  const best = goalOf(st, s), L = lack(c, st.had?.[seat.slug], best), yes = c.rows.filter(r => r.s === 'yes').length, over = t.length > MAX;
   return h`${st.supeg?.[seat.slug] === t ? h`<p class="tiny"><b>지어낸 예시 글입니다.</b> 받은 글로 바꿔 붙여 넣으세요.</p>` : ''}<p class="sup-n"><b>${c.rows.length}가지 중 ${yes}가지가 적혀 있습니다.</b>${over ? ` 글이 길어 앞 ${int(MAX)}자만 읽었습니다.` : ''}</p>
   <ul class="sup-l">${c.rows.map(r => h`<li class="s-${r.s}"><b>${r.k}</b><span>${SAY[r.s]}</span>${r.q ? h`<q>${r.q[0]}<mark>${r.q[1]}</mark>${r.q[2]}</q>` : ''}</li>`)}</ul>
   ${c.cost && c.cost !== o.cost && O.fix('cost', c.cost) === c.cost ? h`<p>설명의 한 개 값은 ${int(c.cost)}원, 계산서에 넣은 값은 ${int(o.cost)}원입니다. <button type="button" class="link" data-act="setcost" data-id="${c.cost}">${int(c.cost)}원으로 다시 계산</button></p>` : ''}
-  ${c.moq > best && best > 0 ? bulk(o, a, c) : ''}
+  ${c.moq > best && best > 0 ? bulk(o, a, c, best) : ''}
   ${L.length ? h`<button type="button" class="pbtn go" data-act="askmiss">빠진 것만 물어볼 글 복사<small>질문 ${L.length}개</small></button>` : '<p>물어볼 것이 남지 않았습니다. 적힌 내용이 맞는지는 견본을 받아 확인하세요.</p>'}`;
 }
 const supply = (st, seat) => h`<details class="sup" data-fold="sup" ${st.folds?.sup ? 'open' : ''}><summary>공급처 설명을 받았다면: 빠진 조건 찾기</summary><div><label for="suptext">받은 설명이나 견적 글을 붙여 넣으세요</label><textarea id="suptext" rows="5" autocomplete="off" spellcheck="false">

@@ -63,7 +63,11 @@ class T(unittest.TestCase):
         g = j(at, {"do": "join"})[1]; self.assertEqual(j(at, {"k": g["k"], "do": "pour"})[0], 409); self.assertEqual(j(at, {"k": "x", "do": "pour"})[0], 403); self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 1})[0], 409)
         box = {}; w = threading.Thread(target=lambda: box.update(r=(j(f"{at}?k={g['k']}&v={g['v']}"), time.time()))); w.start(); time.sleep(0.4); self.assertFalse(box); t = time.time(); self.assertEqual(j(at, {"k": a["k"], "do": "pour", "side": 1})[1]["hold"], 0); w.join(3); self.assertLess(box["r"][1] - t, 0.5); self.assertEqual((box["r"][0][1]["hold"], box["r"][0][1]["i"], box["r"][0][1]["side"]), (0, 0, 1))
         for bad in (65, -1, 1.5, "2", None, True): self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": bad})[0], 409, bad)
-        b = j(at, {"k": g["k"], "do": "back", "keep": 2, "side": -1})[1]; self.assertEqual((b["stock"], b["hold"], b["side"], b["guests"][0]["kept"]), (62, -1, -1, 2)); self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 0})[0], 409)
+        self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": [0]})[0], 409)  # 돌려주기 전에는 까닭을 받지 않는다
+        b = j(at, {"k": g["k"], "do": "back", "keep": 2, "side": -1})[1]; self.assertEqual((b["stock"], b["hold"], b["side"], b["guests"][0]["kept"]), (62, -1, -1, 2))
+        for bad in ([3], ["0"], [True], "0", None, [0] * 6, [{}], ["<b>"]): self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": bad})[0], 409, bad)
+        self.assertEqual(j(at, {"k": a["k"], "do": "why", "why": [0]})[0], 409); self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": [8, 0, 0]})[1]["guests"][0]["why"], [0, 8]); self.assertEqual(j(at, {"k": g["k"], "do": "why", "why": []})[1]["guests"][0]["why"], [])
+        self.assertEqual(j(at, {"k": g["k"], "do": "back", "keep": 0})[0], 409)
         h = j(at, {"do": "join"})[1]; j(at, {"k": a["k"], "do": "pour"}); r = j(at, {"k": a["k"], "do": "recall"})[1]; self.assertEqual((r["stock"], r["hold"], len(r["guests"])), (62, -1, 1)); self.assertEqual(j(f"{at}?k={h['k']}&v=0")[1]["code"], "GONE"); self.assertEqual(j("/api/pour/nope")[0], 404); self.assertEqual(HITS, [])
 
     def test_rooms_have_limits(self):
